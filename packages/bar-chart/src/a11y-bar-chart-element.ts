@@ -492,7 +492,7 @@ export class A11yBarChartElement extends HTMLElement {
     explain.type = 'button';
     explain.className = 'a11y-bar-chart__action';
     explain.dataset.focusKey = 'explain';
-    explain.append(actionIcon('toggle', this.#explanationOpen), document.createTextNode(this.#text(this.#explanationOpen ? 'hideExplanation' : 'explain')));
+    explain.append(actionIcon('toggle', this.#explanationOpen), document.createTextNode(this.#text('explain')));
     explain.setAttribute('aria-expanded', String(this.#explanationOpen));
     explain.setAttribute('aria-controls', `${this.instanceId}-explanation`);
     explain.addEventListener('click', () => {
@@ -504,13 +504,15 @@ export class A11yBarChartElement extends HTMLElement {
       this.#queueRender();
     });
     if (config.showExplanation && model) actions.append(explain);
-    if (config.showGlossary && model?.rows.some((row) => row.definition)) {
+    const definitionIds = Array.from(root.querySelectorAll('.a11y-bar-chart__definition'), (definition) => definition.id);
+    if (definitionIds.length) {
       const glossary = document.createElement('button');
       glossary.type = 'button';
       glossary.className = 'a11y-bar-chart__action';
       glossary.dataset.focusKey = 'glossary';
-      glossary.append(actionIcon('toggle', this.#glossaryOpen), document.createTextNode(this.#text(this.#glossaryOpen ? 'hideGlossary' : 'glossary')));
+      glossary.append(actionIcon('toggle', this.#glossaryOpen), document.createTextNode(this.#text('glossary')));
       glossary.setAttribute('aria-expanded', String(this.#glossaryOpen));
+      glossary.setAttribute('aria-controls', definitionIds.join(' '));
       glossary.addEventListener('click', () => {
         this.#glossaryOpen = !this.#glossaryOpen;
         this.#dispatchDisclosureChange('glossary', this.#glossaryOpen);
@@ -623,6 +625,14 @@ export class A11yBarChartElement extends HTMLElement {
         heading.append(hint);
       }
       item.append(heading);
+      if (row.definition && config.showGlossary) {
+        const definition = document.createElement('div');
+        definition.className = 'a11y-bar-chart__definition';
+        definition.id = `${this.instanceId}-category-${index}-definition`;
+        definition.hidden = !this.#glossaryOpen;
+        definition.append(renderRichContent(row.definition));
+        item.append(definition);
+      }
       const value = document.createElement(config.showDetails ? 'button' : 'div');
       value.className = 'a11y-bar-chart__bar-line';
       const trackWrap = document.createElement('span');
@@ -721,13 +731,6 @@ export class A11yBarChartElement extends HTMLElement {
         // The interactive bar already includes this sentence in its accessible name.
         if (config.showDetails) targetText.setAttribute('aria-hidden', 'true');
         item.append(targetText);
-      }
-      if (row.definition && this.#glossaryOpen && config.showGlossary) {
-        const definition = document.createElement('div');
-        definition.className = 'a11y-bar-chart__definition';
-        definition.id = `${this.instanceId}-category-${index}-definition`;
-        definition.append(renderRichContent(row.definition));
-        item.append(definition);
       }
       if (value instanceof HTMLButtonElement) {
         const definitionText = richContentToText(row.definition);

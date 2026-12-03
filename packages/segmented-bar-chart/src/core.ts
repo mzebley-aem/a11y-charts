@@ -144,6 +144,7 @@ export const ENGLISH_MESSAGES = {
   contextLabel: 'Context', dataNoteLabel: 'Data note',
   showData: 'View complete data', close: 'Close', explain: 'Explain', hideExplanation: 'Hide explanation',
   glossary: 'Glossary', hideGlossary: 'Hide glossary',
+  plainLanguageSummary: 'Plain language summary',
   dataDialogTitle: '{title}: complete data', dataTableCaption: '{title}: complete data', dataInlineSummary: 'View complete data',
   exportCsv: 'Download CSV',
   detailsAction: 'Details for {label}', detailsHelp: 'Hover or focus a category for details. Activate to keep details open; press Escape to close. Use the arrow keys, Home and End to move between categories.',

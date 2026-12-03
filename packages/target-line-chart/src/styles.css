@@ -268,6 +268,15 @@ a11y-target-line-chart :is(.a11y-target-line-chart__actions button, .a11y-target
 a11y-target-line-chart :is(.a11y-target-line-chart__actions button, .a11y-target-line-chart__export):hover { background: color-mix(in srgb, CanvasText 8%, Canvas); }
 a11y-target-line-chart :is(.a11y-target-line-chart__actions button, .a11y-target-line-chart__export):active { transform: translateY(1px); }
 a11y-target-line-chart :is(.a11y-target-line-chart__explanation, .a11y-target-line-chart__glossary) { margin-block: 0.75rem; }
+a11y-target-line-chart .a11y-target-line-chart__actions:has(+ .a11y-target-line-chart__explanation:not([hidden])) { margin-block-end: 0; }
+a11y-target-line-chart .a11y-target-line-chart__actions + .a11y-target-line-chart__explanation { margin-block-start: 0; }
+a11y-target-line-chart .a11y-target-line-chart__actions button[aria-expanded="true"] { background: color-mix(in srgb, CanvasText 10%, Canvas); }
+a11y-target-line-chart .a11y-target-line-chart__plain-language { padding: 1rem; background: var(--a11y-charts-plain-language-background, #e7f6f8); }
+a11y-target-line-chart .a11y-target-line-chart__plain-language-title { margin: 0 0 .5rem; font-size: 1.125rem; }
+a11y-target-line-chart .a11y-target-line-chart__plain-language > :last-child { margin-block-end: 0; }
+a11y-target-line-chart .a11y-target-line-chart__definitions { margin: 0; }
+a11y-target-line-chart .a11y-target-line-chart__definitions dt { font-weight: 650; }
+a11y-target-line-chart .a11y-target-line-chart__definitions dd { margin: 0 0 .5rem; }
 a11y-target-line-chart :is(.a11y-target-line-chart__explanation, .a11y-target-line-chart__glossary) > summary { align-items: center; cursor: pointer; display: flex; font-weight: 650; min-height: 44px; width: fit-content; }
 a11y-target-line-chart :is(.a11y-target-line-chart__data-context, .a11y-target-line-chart__data-note, .a11y-target-line-chart__suppression-note, .a11y-target-line-chart__explanation-context) { margin-block: 0.75rem; }
 a11y-target-line-chart .a11y-target-line-chart__filtered,

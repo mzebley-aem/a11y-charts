@@ -183,7 +183,7 @@ a11y-bar-chart {
 .a11y-bar-chart__value { display: flex; min-width: 0; min-height: var(--a11y-bar-chart-bar-height); flex-direction: var(--a11y-bar-chart-value-layout); align-items: center; justify-content: center; gap: var(--a11y-bar-chart-value-gap); text-align: end; font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: anywhere; }
 .a11y-bar-chart__percentage { padding: var(--a11y-bar-chart-percentage-padding); border: 1px solid var(--a11y-bar-chart-percentage-border); border-radius: var(--a11y-bar-chart-percentage-radius); background: var(--a11y-bar-chart-percentage-surface); font-size: var(--a11y-bar-chart-percentage-font-size); color: var(--a11y-bar-chart-percentage-color); overflow-wrap: anywhere; }
 .a11y-bar-chart__count { font-size: var(--a11y-bar-chart-value-font-size); font-weight: var(--a11y-bar-chart-count-font-weight); overflow-wrap: anywhere; }
-.a11y-bar-chart__definition { margin: 0.5rem 0 0 0.75rem; padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--a11y-bar-chart-border); overflow-wrap: anywhere; }
+.a11y-bar-chart__definition { margin: 0 0 0.25rem; overflow-wrap: anywhere; }
 .a11y-bar-chart__definition a,
 .a11y-bar-chart__context a { overflow-wrap: anywhere; }
 .a11y-bar-chart__zero-note { margin-block: 0.75rem 0; color: var(--a11y-bar-chart-muted); font-size: 0.875rem; overflow-wrap: anywhere; }

@@ -1133,11 +1133,8 @@ export class A11yTargetLineChartElement extends HTMLElement {
   }
 
   #disclosureAction(name: 'explanation' | 'glossary'): HTMLButtonElement {
-    const labelFor = (expanded: boolean): string => this.#t(name === 'explanation'
-      ? (expanded ? 'hideExplanation' : 'explain')
-      : (expanded ? 'hideGlossary' : 'glossary'));
     const initialExpanded = name === 'explanation' ? this.#explanationOpen : this.#glossaryOpen;
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = labelFor(initialExpanded);
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = this.#t(name === 'explanation' ? 'explain' : 'glossary');
     button.dataset['focusKey'] = `${name}-action`; button.setAttribute('aria-controls', `${this.instanceId}-${name}`);
     const initialContent = this.querySelector<HTMLElement>(`#${this.instanceId}-${name}`);
     if (initialContent) setDisclosure(button, initialContent, initialExpanded);
@@ -1146,7 +1143,6 @@ export class A11yTargetLineChartElement extends HTMLElement {
       const content = this.querySelector<HTMLElement>(`#${this.instanceId}-${name}`);
       const expanded = content ? toggleDisclosure(button, content) : button.getAttribute('aria-expanded') !== 'true';
       if (name === 'explanation') this.#explanationOpen = expanded; else this.#glossaryOpen = expanded;
-      button.textContent = labelFor(expanded);
       if (content) content.hidden = !expanded;
       else button.setAttribute('aria-expanded', String(expanded));
       this.dispatchEvent(new CustomEvent<A11yTargetLineChartDisclosureChangeDetail>('a11y-target-line-chart-disclosure-change', { bubbles: true, detail: { disclosure: name, expanded } }));
@@ -1175,14 +1171,23 @@ export class A11yTargetLineChartElement extends HTMLElement {
     const details = document.createElement(hasAction ? 'section' : 'details'); details.className = 'a11y-target-line-chart__explanation'; details.id = `${this.instanceId}-explanation`;
     if (hasAction) (details as HTMLElement).hidden = !this.#explanationOpen;
     else (details as HTMLDetailsElement).open = this.#explanationOpen;
-    const heading = document.createElement('h3'); heading.className = 'a11y-target-line-chart__visually-hidden'; heading.textContent = this.#t('explanationHeading'); details.append(heading);
     if (!hasAction) { const summary = document.createElement('summary'); summary.textContent = this.#t('explain'); details.append(summary); }
-    const main = document.createElement('p'); main.textContent = model.summary.text; details.append(main);
+    const panel = document.createElement('div');
+    panel.className = 'a11y-target-line-chart__plain-language';
+    const heading = document.createElement(`h${Math.min(6, config.headingLevel + 1)}`);
+    heading.className = 'a11y-target-line-chart__plain-language-title';
+    heading.id = `${details.id}-title`;
+    heading.textContent = this.#t('explanationHeading');
+    if (hasAction) details.setAttribute('aria-labelledby', heading.id);
+    const main = document.createElement('p');
+    main.textContent = model.summary.text;
+    panel.append(heading, main);
+    details.append(panel);
     const context = this.#authoredContext(config);
-    if (config.showContext && context) details.append(this.#richBlock(context, 'a11y-target-line-chart__explanation-context'));
+    if (config.showContext && context) panel.append(this.#richBlock(context, 'a11y-target-line-chart__explanation-context'));
     const list = document.createElement('ol'); list.setAttribute('aria-label', this.#t('periodExplanations'));
     for (const point of model.points) { const li = document.createElement('li'); li.textContent = point.narrative; list.append(li); }
-    details.append(list);
+    panel.append(list);
     if (!hasAction) details.addEventListener('toggle', () => {
       const expanded = (details as HTMLDetailsElement).open;
       if (this.#explanationOpen === expanded) return;
@@ -1196,9 +1201,15 @@ export class A11yTargetLineChartElement extends HTMLElement {
     const details = document.createElement(hasAction ? 'section' : 'details'); details.className = 'a11y-target-line-chart__glossary'; details.id = `${this.instanceId}-glossary`;
     if (hasAction) (details as HTMLElement).hidden = !this.#glossaryOpen;
     else (details as HTMLDetailsElement).open = this.#glossaryOpen;
-    const heading = document.createElement('h3'); heading.className = 'a11y-target-line-chart__visually-hidden'; heading.textContent = this.#t('glossaryHeading'); details.append(heading);
     if (!hasAction) { const summary = document.createElement('summary'); summary.textContent = this.#t('glossary'); details.append(summary); }
+    const heading = document.createElement(`h${Math.min(6, config.headingLevel + 1)}`);
+    heading.className = 'a11y-target-line-chart__visually-hidden';
+    heading.id = `${details.id}-title`;
+    heading.textContent = this.#t('glossaryHeading');
+    if (hasAction) details.setAttribute('aria-labelledby', heading.id);
+    details.append(heading);
     const list = document.createElement('dl');
+    list.className = 'a11y-target-line-chart__definitions';
     for (const [index, definition] of this.#definitions.entries()) {
       const term = document.createElement('dt'); term.id = `${this.instanceId}-definition-${index}`; term.textContent = definition.label;
       const description = document.createElement('dd'); description.append(renderLineRichContent(definition.definition)); list.append(term, description);

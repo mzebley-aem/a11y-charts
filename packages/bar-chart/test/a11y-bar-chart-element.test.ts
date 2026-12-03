@@ -40,7 +40,11 @@ describe('a11y-bar-chart custom element', () => {
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
     toggle?.click();
     await flush();
-    expect(chart.querySelector('.a11y-bar-chart__definition')?.textContent).toContain('First group.');
+    const definition = chart.querySelector<HTMLElement>('.a11y-bar-chart__definition')!;
+    expect(definition.textContent).toContain('First group.');
+    expect(definition.hidden).toBe(false);
+    expect(definition.previousElementSibling?.className).toBe('a11y-bar-chart__row-heading');
+    expect(chart.querySelector('[data-focus-key="glossary"]')?.getAttribute('aria-controls')).toBe(definition.id);
     expect(chart.querySelectorAll('.a11y-bar-chart__definition')).toHaveLength(1);
     expect(chart.querySelector('.a11y-bar-chart__definition script')).toBeNull();
   });

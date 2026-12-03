@@ -273,25 +273,28 @@ describe('A11yTargetLineChartElement foundation', () => {
     expect(element.querySelector('.a11y-target-line-chart__explanation summary')).toBeNull();
     explain.click();
     expect(explain.getAttribute('aria-expanded')).toBe('true');
-    expect(element.querySelector<HTMLElement>('.a11y-target-line-chart__explanation')?.hidden).toBe(false);
+    const explanation = element.querySelector<HTMLElement>('.a11y-target-line-chart__explanation')!;
+    expect(explanation.hidden).toBe(false);
+    expect(explanation.previousElementSibling?.className).toBe('a11y-target-line-chart__actions');
+    expect(explanation.querySelector('h3')?.textContent).toBe('Plain language summary');
     expect(events).toHaveLength(1);
     expect(events[0]?.detail).toEqual({ disclosure: 'explanation', expanded: true });
   });
 
-  it('toggles the Explain button label with its expanded state', async () => {
+  it('keeps the Explain button label stable as its state changes', async () => {
     const element = document.createElement(A11Y_TARGET_LINE_CHART_TAG_NAME) as A11yTargetLineChartElement;
     element.data = [{ x: 'Q1', actual: 1, target: 2 }]; document.body.append(element); await settle();
     const explain = element.querySelector<HTMLButtonElement>('[data-focus-key="explanation-action"]')!;
     expect(explain.textContent).toBe('Explain');
     explain.click();
     expect(explain.getAttribute('aria-expanded')).toBe('true');
-    expect(explain.textContent).toBe('Hide explanation');
+    expect(explain.textContent).toBe('Explain');
     explain.click();
     expect(explain.getAttribute('aria-expanded')).toBe('false');
     expect(explain.textContent).toBe('Explain');
   });
 
-  it('toggles the Glossary button label with its expanded state', async () => {
+  it('keeps the Glossary button label stable as its state changes', async () => {
     const element = document.createElement(A11Y_TARGET_LINE_CHART_TAG_NAME) as A11yTargetLineChartElement;
     element.definitions = [{ id: 'one', label: 'Term', definition: 'Meaning' }];
     element.data = [{ x: 'Q1', actual: 1, target: 2 }]; document.body.append(element); await settle();
@@ -299,7 +302,7 @@ describe('A11yTargetLineChartElement foundation', () => {
     expect(glossary.textContent).toBe('Glossary');
     glossary.click();
     expect(glossary.getAttribute('aria-expanded')).toBe('true');
-    expect(glossary.textContent).toBe('Hide glossary');
+    expect(glossary.textContent).toBe('Glossary');
     glossary.click();
     expect(glossary.textContent).toBe('Glossary');
   });
