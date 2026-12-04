@@ -1,7 +1,5 @@
 export interface FloatingCardClassNames {
   activeRoot?: string;
-  above?: string;
-  inFlow?: string;
 }
 
 export interface FloatingCardEntry {
@@ -121,7 +119,6 @@ export class FloatingCardController {
     this.#active = undefined; this.#pinned = false;
     entry.card.hidden = true;
     if (this.#options.classNames?.activeRoot) entry.root.classList.remove(this.#options.classNames.activeRoot);
-    for (const name of [this.#options.classNames?.above, this.#options.classNames?.inFlow]) if (name) entry.card.classList.remove(name);
     entry.trigger?.setAttribute('aria-expanded', 'false'); entry.trigger?.setAttribute('aria-pressed', 'false');
   }
 
@@ -135,18 +132,7 @@ export class FloatingCardController {
   reposition(): void {
     const entry = this.#active;
     const anchor = entry?.anchor?.() ?? (entry?.root.isConnected ? entry.root.getBoundingClientRect() : undefined);
-    if (!entry || !anchor) return;
-    if (entry.position) { entry.position(anchor); return; }
-    const above = this.#options.classNames?.above;
-    const inFlow = this.#options.classNames?.inFlow;
-    if (above) entry.card.classList.remove(above);
-    if (inFlow) entry.card.classList.remove(inFlow);
-    if (window.matchMedia?.('(max-width: 36rem)').matches) return;
-    const height = entry.card.getBoundingClientRect().height;
-    if (window.innerHeight - anchor.bottom < height + 16) {
-      if (anchor.top >= height + 16 && above) entry.card.classList.add(above);
-      else if (inFlow) entry.card.classList.add(inFlow);
-    }
+    if (entry && anchor) entry.position?.(anchor);
   }
 
   destroy(): void {

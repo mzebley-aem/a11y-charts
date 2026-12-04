@@ -1,4 +1,4 @@
-import { positionSegmentDetails } from './position-details.js';
+import { positionFloatingCard } from '../../chart-core/src/ui/position-floating-card.js';
 import { CSV_BYTE_ORDER_MARK } from '../../chart-core/src/csv.js';
 import {
   buildSegmentedBarModel,
@@ -579,7 +579,7 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
         let anchor: HTMLElement = button;
         const entry = { root: li, card, trigger: button, status,
           anchor: () => anchor.getBoundingClientRect(),
-          position: (rect: DOMRect) => positionSegmentDetails(card, rect, anchor === button ? 'below' : 'above'),
+          position: (rect: DOMRect) => positionFloatingCard(card, rect, anchor === button ? 'below' : 'above'),
           onDismiss: () => { if (card.contains(document.activeElement)) button.focus(); }
         };
         // Set the anchor before the shared controller opens/repositions a card.
