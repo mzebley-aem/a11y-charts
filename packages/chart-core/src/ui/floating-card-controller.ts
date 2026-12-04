@@ -48,7 +48,10 @@ export class FloatingCardController {
       if (this.#active && event.target instanceof Node && !this.#active.root.contains(event.target)) this.hide();
     }, { signal });
     window.addEventListener('resize', () => this.reposition(), { signal });
-    document.addEventListener('scroll', () => this.reposition(), { signal, capture: true });
+    document.addEventListener('scroll', (event) => {
+      if (event.target instanceof Node && this.#active?.card.contains(event.target)) return;
+      this.reposition();
+    }, { signal, capture: true });
   }
 
   register(entry: FloatingCardEntry): () => void {

@@ -1,17 +1,20 @@
-/** Position a desktop detail card beside its active hover or focus anchor.
- * Retain ordinary flow on small screens or when a tall card cannot fit safely.
+/** Position a detail card beside its active hover or focus anchor.
+ * Charts can opt into an in-flow fallback or size the overlay to the available space.
  */
-export function positionFloatingCard(card: HTMLElement, anchor: DOMRect, preferredSide: 'above' | 'below' = 'below', inFlowClass = 'in-flow'): void {
-  card.classList.remove('above', inFlowClass);
+export function positionFloatingCard(card: HTMLElement, anchor: DOMRect, preferredSide: 'above' | 'below' = 'below', inFlowClass?: string): void {
+  card.classList.remove('above');
+  if (inFlowClass) card.classList.remove(inFlowClass);
   for (const property of ['left', 'right', 'top', 'bottom', 'inset-inline-start', 'inset-inline-end', 'inset-block-start', 'inset-block-end']) card.style.removeProperty(property);
   // The stylesheet decides the compact layout (viewport or container query); a static card stays in flow.
   if (getComputedStyle(card).position === 'static') return;
 
   const gap = 8;
   const size = card.getBoundingClientRect();
-  const below = window.innerHeight - anchor.bottom - gap;
-  const above = anchor.top - gap;
-  if (size.height > window.innerHeight - 2 * gap || (size.height > below && size.height > above)) {
+  const below = Math.max(0, Math.min(window.innerHeight - 2 * gap, window.innerHeight - anchor.bottom - gap));
+  const above = Math.max(0, Math.min(window.innerHeight - 2 * gap, anchor.top - gap));
+  const naturalHeight = Math.max(size.height, card.scrollHeight + card.offsetHeight - card.clientHeight);
+  const fits = naturalHeight <= below || naturalHeight <= above;
+  if (!fits && inFlowClass) {
     card.classList.add(inFlowClass);
     return;
   }
@@ -22,8 +25,13 @@ export function positionFloatingCard(card: HTMLElement, anchor: DOMRect, preferr
   const minimumLeft = Math.max(gap, bounds.left);
   const maximumLeft = Math.max(minimumLeft, Math.min(window.innerWidth - gap, bounds.right) - size.width);
   const left = Math.max(minimumLeft, Math.min(anchor.left, maximumLeft));
-  const placeAbove = size.height <= above && (preferredSide === 'above' || size.height > below);
-  const top = placeAbove ? anchor.top - gap - size.height : anchor.bottom + gap;
+  const placeAbove = fits
+    ? naturalHeight <= above && (preferredSide === 'above' || naturalHeight > below)
+    : above > below;
+  if (!inFlowClass) card.style.maxHeight = `${placeAbove ? above : below}px`;
+  const height = card.getBoundingClientRect().height;
+  const anchorTop = placeAbove ? anchor.top - gap - height : anchor.bottom + gap;
+  const top = inFlowClass ? anchorTop : Math.max(gap, Math.min(anchorTop, window.innerHeight - gap - height));
   card.style.insetInlineStart = 'auto';
   card.style.insetInlineEnd = 'auto';
   card.style.insetBlockStart = 'auto';

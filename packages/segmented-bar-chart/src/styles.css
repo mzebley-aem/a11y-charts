@@ -109,18 +109,18 @@ a11y-segmented-bar-chart a:hover { text-decoration: underline; }
 a11y-segmented-bar-chart button:active { transform: translateY(1px); }
 a11y-segmented-bar-chart button:focus-visible,
 a11y-segmented-bar-chart a:focus-visible,
-a11y-segmented-bar-chart summary:focus-visible { outline: 3px solid var(--segmented-focus); outline-offset: 3px; }
+a11y-segmented-bar-chart summary:focus-visible,
+a11y-segmented-bar-chart .a11y-segmented-bar-chart__card:focus-visible { outline: 3px solid var(--segmented-focus); outline-offset: 3px; }
 a11y-segmented-bar-chart .a11y-segmented-bar-chart__card-link::after { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: var(--a11y-segmented-bar-chart-border-radius, .375rem); }
 a11y-segmented-bar-chart .a11y-segmented-bar-chart__card-link:focus-visible::after { outline: 3px solid var(--segmented-focus); outline-offset: 3px; }
 a11y-segmented-bar-chart .a11y-segmented-bar-chart__card {
   grid-column: 1 / -1;
   position: absolute; z-index: 10; top: 100%; inset-inline-start: 0;
-  width: max-content; min-width: min(14rem, 100%); max-width: min(24rem, 100%);
+  width: max-content; min-width: min(14rem, 100%, calc(100vw - 1rem)); max-width: min(24rem, 100%, calc(100vw - 1rem));
+  overflow: auto;
   padding: var(--segmented-space); background: var(--segmented-surface); border: 1px solid var(--segmented-border);
   border-radius: .25rem; box-shadow: 0 3px 8px #0003; box-sizing: border-box;
 }
-a11y-segmented-bar-chart .a11y-segmented-bar-chart__card.a11y-segmented-bar-chart__above { top: auto; bottom: 100%; }
-a11y-segmented-bar-chart .a11y-segmented-bar-chart__card.a11y-segmented-bar-chart__in-flow { position: static; }
 a11y-segmented-bar-chart [hidden] { display: none !important; }
 a11y-segmented-bar-chart .a11y-segmented-bar-chart__status { font-size: .875rem; color: var(--segmented-muted); }
 a11y-segmented-bar-chart table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
@@ -140,7 +140,6 @@ a11y-segmented-bar-chart .a11y-segmented-bar-chart__compact .a11y-segmented-bar-
 }
 @media (max-width: 36rem) {
   a11y-segmented-bar-chart .a11y-segmented-bar-chart__legend { display: grid; grid-template-columns: minmax(0, 1fr); }
-  a11y-segmented-bar-chart .a11y-segmented-bar-chart__card { position: static; width: 100%; max-width: 100%; }
   a11y-segmented-bar-chart dialog { padding: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {

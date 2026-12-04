@@ -1,4 +1,4 @@
-import { positionSegmentDetails, SEGMENTED_IN_FLOW_CLASS } from './position-details.js';
+import { positionSegmentDetails } from './position-details.js';
 import { CSV_BYTE_ORDER_MARK } from '../../chart-core/src/csv.js';
 import {
   buildSegmentedBarModel,
@@ -499,7 +499,6 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
     this.#card = new FloatingCardController({
       previewText: t('detailsPreview'),
       pinnedText: t('detailsPinned'),
-      classNames: { above: 'a11y-segmented-bar-chart__above', inFlow: SEGMENTED_IN_FLOW_CLASS },
     });
     for (const [index, display] of model.displaySegments.entries()) {
       const row = display.kind === 'category' ? display.row : display;
@@ -531,7 +530,11 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
         card.className = 'a11y-segmented-bar-chart__card';
         card.id = `segmented-detail-${this.#id}-${index}`;
         button.setAttribute('aria-controls', card.id);
-        card.append(el('strong', row.label));
+        const cardTitle = el('strong', row.label);
+        cardTitle.id = `${card.id}-title`;
+        card.setAttribute('role', 'region');
+        card.setAttribute('aria-labelledby', cardTitle.id);
+        card.append(cardTitle);
         if (c.showCounts || (row.status !== 'reported' && (!c.showPercentages || row.valueText !== row.percentageText)))
           card.append(el('p', `${this.#valueLabel || t('countHeader')}: ${row.valueText}`));
         if (c.showPercentages)
