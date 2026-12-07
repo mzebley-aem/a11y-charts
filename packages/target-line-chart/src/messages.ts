@@ -19,7 +19,7 @@ export const ENGLISH_TARGET_LINE_CHART_MESSAGES = {
   dataAction: 'View complete data', dataHeading: 'Chart data', closeData: 'Close data', inlineData: 'View complete data',
   exportCsv: 'Download CSV', exportUnavailable: 'CSV export is unavailable in this browser.',
   explain: 'Explain', hideExplanation: 'Hide explanation', glossary: 'Glossary', hideGlossary: 'Hide glossary', filteredIndicator: 'Filtered data', suppressionIndicator: 'Suppressed', suppressionNote: 'Some values are suppressed to protect privacy.',
-  explanationHeading: 'Chart explanation', glossaryHeading: 'Chart glossary',
+  explanationHeading: 'Plain language summary', glossaryHeading: 'Chart glossary',
   periodExplanations: 'Period explanations',
   suppressed: 'Suppressed', contextLabel: 'Context', dataNoteLabel: 'Data note',
   actualSuppressed: '{series} value suppressed.',

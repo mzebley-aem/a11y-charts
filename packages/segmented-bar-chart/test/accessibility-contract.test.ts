@@ -100,6 +100,15 @@ describe('segmented chart accessibility contract', () => {
     chart.querySelector<HTMLButtonElement>('[data-focus-key="explanation"]')!.click();
     chart.querySelector<HTMLButtonElement>('[data-focus-key="glossary"]')!.click();
     expect(changes).toEqual([{ disclosure: 'explanation', expanded: true }, { disclosure: 'glossary', expanded: true }]);
+    const panel = chart.querySelector<HTMLElement>('.a11y-segmented-bar-chart__plain-language')!;
+    expect(panel.hidden).toBe(false);
+    expect(panel.querySelector('h3')?.textContent).toBe('Plain language summary');
+    expect(panel.previousElementSibling?.className).toBe('a11y-segmented-bar-chart__toolbar');
+    const glossary = chart.querySelector<HTMLButtonElement>('[data-focus-key="glossary"]')!;
+    const [definitionId] = glossary.getAttribute('aria-controls')!.split(' ');
+    const definition = document.getElementById(definitionId!)!;
+    expect(definition.hidden).toBe(false);
+    expect(definition.parentElement?.className).toBe('a11y-segmented-bar-chart__legend-item');
     chart.totalLabel = 'Items';
     await settled();
     expect(chart.querySelector('[data-focus-key="explanation"]')!.getAttribute('aria-expanded')).toBe('true');

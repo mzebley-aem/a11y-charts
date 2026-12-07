@@ -184,12 +184,20 @@ test('regrouping and long member lists retain keyboard access without overflow',
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const trigger = chart.locator('[data-focus-key="group:other"]');
+    const card = chart.locator('[data-group-members] .a11y-segmented-bar-chart__card');
+    await trigger.scrollIntoViewIfNeeded();
+    const originalHeight = (await chart.boundingBox())!.height;
     await trigger.focus();
     await page.keyboard.press('Enter');
+    await expect(card).toHaveCSS('position', 'absolute');
+    expect((await chart.boundingBox())!.height).toBe(originalHeight);
+    await page.keyboard.press('Tab');
+    await expect(card).toBeFocused();
     const lastLink = chart.locator('.a11y-segmented-bar-chart__group-members a').last();
     await lastLink.focus();
     await expect(lastLink).toBeFocused();
     await expect(lastLink).toBeInViewport();
+    expect(await card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     await expect(chart.locator('.a11y-segmented-bar-chart__group-members > li')).toHaveCount(40);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.keyboard.press('Escape');
@@ -245,4 +253,25 @@ test('detail cards follow their segment or legend trigger and clamp at the right
   await page.keyboard.press('Escape');
   await expect(button).toBeFocused();
   await expect(card).toBeHidden();
+});
+
+test('touch opens the detail overlay without moving the chart', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 700 }, hasTouch: true });
+  try {
+    await page.goto('/examples/segmented-bar-charts/');
+    const chart = page.locator('#grouping a11y-segmented-bar-chart');
+    const trigger = chart.locator('[data-focus-key="group:other"]');
+    const card = chart.locator('[data-group-members] .a11y-segmented-bar-chart__card');
+    await trigger.scrollIntoViewIfNeeded();
+    const originalHeight = (await chart.boundingBox())!.height;
+    await trigger.tap();
+    await expect(trigger).toHaveAttribute('aria-pressed', 'true');
+    await expect(card).toHaveCSS('position', 'absolute');
+    await expect(card).toBeInViewport();
+    expect((await chart.boundingBox())!.height).toBe(originalHeight);
+    await trigger.tap();
+    await expect(card).toBeHidden();
+  } finally {
+    await page.close();
+  }
 });

@@ -1,4 +1,4 @@
-import { positionSegmentDetails, SEGMENTED_IN_FLOW_CLASS } from './position-details.js';
+import { positionFloatingCard } from '../../chart-core/src/ui/position-floating-card.js';
 import { CSV_BYTE_ORDER_MARK } from '../../chart-core/src/csv.js';
 import {
   buildSegmentedBarModel,
@@ -495,10 +495,10 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
     const legend = el('ul');
     legend.className = 'a11y-segmented-bar-chart__legend';
     const detailTriggers: HTMLButtonElement[] = [];
+    const definitions: HTMLElement[] = [];
     this.#card = new FloatingCardController({
       previewText: t('detailsPreview'),
       pinnedText: t('detailsPinned'),
-      classNames: { above: 'a11y-segmented-bar-chart__above', inFlow: SEGMENTED_IN_FLOW_CLASS },
     });
     for (const [index, display] of model.displaySegments.entries()) {
       const row = display.kind === 'category' ? display.row : display;
@@ -530,7 +530,11 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
         card.className = 'a11y-segmented-bar-chart__card';
         card.id = `segmented-detail-${this.#id}-${index}`;
         button.setAttribute('aria-controls', card.id);
-        card.append(el('strong', row.label));
+        const cardTitle = el('strong', row.label);
+        cardTitle.id = `${card.id}-title`;
+        card.setAttribute('role', 'region');
+        card.setAttribute('aria-labelledby', cardTitle.id);
+        card.append(cardTitle);
         if (c.showCounts || (row.status !== 'reported' && (!c.showPercentages || row.valueText !== row.percentageText)))
           card.append(el('p', `${this.#valueLabel || t('countHeader')}: ${row.valueText}`));
         if (c.showPercentages)
@@ -575,7 +579,7 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
         let anchor: HTMLElement = button;
         const entry = { root: li, card, trigger: button, status,
           anchor: () => anchor.getBoundingClientRect(),
-          position: (rect: DOMRect) => positionSegmentDetails(card, rect, anchor === button ? 'below' : 'above'),
+          position: (rect: DOMRect) => positionFloatingCard(card, rect, anchor === button ? 'below' : 'above'),
           onDismiss: () => { if (card.contains(document.activeElement)) button.focus(); }
         };
         // Set the anchor before the shared controller opens/repositions a card.
@@ -600,6 +604,27 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
           li.dispatchEvent(new Event('pointerleave'));
         });
       } else li.append(el('span', label));
+
+      if (c.showGlossary && c.showActions) {
+        const definition = display.kind === 'category' ? el('div') : el('dl');
+        definition.className = 'a11y-segmented-bar-chart__definition';
+        definition.id = `segmented-definition-${this.#id}-${index}`;
+        if (display.kind === 'category' && display.row.definition) {
+          definition.append(renderSafeHtml(display.row.definition));
+        } else if (display.kind === 'other') {
+          for (const member of display.members) {
+            if (!member.definition) continue;
+            const description = el('dd');
+            description.append(renderSafeHtml(member.definition));
+            definition.append(el('dt', member.label), description);
+          }
+        }
+        if (definition.hasChildNodes()) {
+          // Keep the glossary in the legend's reading order, ahead of the optional details card.
+          li.insertBefore(definition, li.querySelector('.a11y-segmented-bar-chart__card'));
+          definitions.push(definition);
+        }
+      }
       legend.append(li);
     }
     breakdown.append(legend);
@@ -609,12 +634,16 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
       button.type = 'button';
       button.dataset.focusKey = 'explanation';
       const content = el('div');
+      content.className = 'a11y-segmented-bar-chart__plain-language';
+      content.setAttribute('role', 'group');
       content.id = `segmented-explanation-${this.#id}`;
+      const heading = el(`h${Math.min(6, c.headingLevel + 1)}` as 'h2', t('plainLanguageSummary'));
+      heading.className = 'a11y-segmented-bar-chart__plain-language-title';
+      heading.id = `${content.id}-title`;
+      content.setAttribute('aria-labelledby', heading.id);
+      content.append(heading);
       if (this.#explanation) content.append(renderSafeHtml(this.#explanation));
-      else
-        content.textContent = [model.summary, model.warning]
-          .filter(Boolean)
-          .join(' ');
+      else content.append(el('p', [model.summary, model.warning].filter(Boolean).join(' ')));
       button.setAttribute('aria-controls', content.id);
       setDisclosure(
         button,
@@ -633,33 +662,20 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
         );
       });
       toolbar.append(button);
-      wrap.append(content);
+      toolbar.after(content);
     }
-    if (
-      c.showActions &&
-      c.showGlossary &&
-      model.rows.some((row) => row.definition)
-    ) {
+    if (definitions.length) {
       const button = el('button', t('glossary'));
       button.type = 'button';
       button.dataset.focusKey = 'glossary';
-      const definitions = el('dl');
-      definitions.id = `segmented-glossary-${this.#id}`;
-      for (const row of model.rows) {
-        if (row.definition) {
-          const definition = el('dd');
-          definition.append(renderSafeHtml(row.definition));
-          definitions.append(el('dt', row.label), definition);
-        }
-      }
-      button.setAttribute('aria-controls', definitions.id);
-      setDisclosure(
-        button,
-        definitions,
-        hadGlossary && !this.#resetGlossary ? glossaryOpen : c.glossaryExpanded,
-      );
+      button.setAttribute('aria-controls', definitions.map(definition => definition.id).join(' '));
+      const setGlossary = (expanded: boolean) => {
+        for (const definition of definitions) setDisclosure(button, definition, expanded);
+      };
+      setGlossary(hadGlossary && !this.#resetGlossary ? glossaryOpen : c.glossaryExpanded);
       button.addEventListener('click', () => {
-        const expanded = toggleDisclosure(button, definitions);
+        const expanded = button.getAttribute('aria-expanded') !== 'true';
+        setGlossary(expanded);
         this.dispatchEvent(
           new CustomEvent('a11y-segmented-bar-chart-disclosure-change', {
             bubbles: true,
@@ -668,7 +684,6 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
         );
       });
       toolbar.append(button);
-      wrap.append(definitions);
     }
     if (this.#dataNote) {
       const note = el('div');

@@ -197,3 +197,59 @@ test('bar details anchor to hover location or keyboard trigger and stay inside t
   await expect(card).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+test('long bar details float inside a narrow chart and can be scrolled by keyboard', async ({ page }) => {
+  await mountBar(page, {}, [{
+    id: 'alpha', label: 'Alpha', value: 3,
+    definition: 'A long description of the reported measure and how it is calculated. '.repeat(45)
+  }]);
+  const chart = page.locator('a11y-bar-chart');
+  const trigger = chart.locator('.a11y-bar-chart__details-trigger');
+  const card = chart.locator('.a11y-bar-chart__details');
+  for (const width of [1440, 375, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    // Exercise narrow report columns on a wide screen as well as mobile.
+    await chart.evaluate(element => { element.style.maxWidth = '25rem'; });
+    await trigger.scrollIntoViewIfNeeded();
+    const height = (await chart.boundingBox())!.height;
+    await trigger.focus();
+    if (await card.isHidden()) await page.keyboard.press('Enter');
+    await expect(card).toBeVisible();
+    await expect(card).toHaveCSS('position', 'absolute');
+    expect((await chart.boundingBox())!.height).toBe(height);
+    const bounds = (await card.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(700 + 1);
+    await page.keyboard.press('Tab');
+    await expect(card).toBeFocused();
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.blur();
+  }
+});
+
+test('tapping a bar on mobile pins its detail overlay without changing the chart height', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 375, height: 700 }, hasTouch: true });
+  try {
+    await page.goto('/packages/target-line-chart/browser-tests/fixture.html');
+    await page.waitForFunction(() => customElements.get('a11y-bar-chart'));
+    await mountBar(page);
+    const chart = page.locator('a11y-bar-chart');
+    const trigger = chart.locator('.a11y-bar-chart__details-trigger').first();
+    const card = chart.locator('.a11y-bar-chart__details').first();
+    const height = (await chart.boundingBox())!.height;
+    await trigger.tap();
+    await expect(trigger).toHaveAttribute('aria-pressed', 'true');
+    await expect(card).toHaveCSS('position', 'absolute');
+    await expect(card).toBeInViewport();
+    expect((await chart.boundingBox())!.height).toBe(height);
+    await trigger.tap();
+    await expect(card).toBeHidden();
+  } finally {
+    await page.close();
+  }
+});

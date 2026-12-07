@@ -53,7 +53,7 @@ test('keyboard navigation, deep links, history, display preferences and chart di
   await expect(data).toBeFocused();
   const explain = page.locator('a11y-bar-chart').first().getByRole('button', { name: 'Explain', exact: true });
   await explain.click();
-  await expect(page.locator('a11y-bar-chart').first().getByRole('button', { name: 'Hide explanation', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('a11y-bar-chart').first().getByRole('button', { name: 'Explain', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await data.click();
   const download = page.waitForEvent('download');
   await page.getByRole('dialog').getByRole('button', { name: 'Download CSV', exact: true }).click();

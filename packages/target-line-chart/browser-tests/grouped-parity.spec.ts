@@ -55,9 +55,9 @@ test('multi-section disclosure, persistent chart state, dialog Escape, focus ret
   const group = article.locator('a11y-bar-chart-group');
   const chart = group.locator('a11y-bar-chart');
   await group.getByRole('button', { name: 'Explain' }).click();
-  await expect(group.getByRole('button', { name: 'Hide explanation' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(group.getByRole('button', { name: 'Explain' })).toHaveAttribute('aria-expanded', 'true');
   await group.getByRole('button', { name: 'Glossary', exact: true }).click();
-  await expect(group.getByRole('button', { name: 'Hide glossary' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(group.getByRole('button', { name: 'Glossary' })).toHaveAttribute('aria-expanded', 'true');
   await page.evaluate((element) => { (window as Window & { __persistentChart?: Element }).__persistentChart = element; }, await chart.elementHandle());
 
   const ageDisclosure = group.getByRole('button', { name: 'Collapse Age range' });
@@ -73,8 +73,8 @@ test('multi-section disclosure, persistent chart state, dialog Escape, focus ret
   await expect(group.getByRole('radio', { name: 'All Race/Ethnicities' })).toBeChecked();
   expect(await chart.evaluate((element) => (window as Window & { __persistentChart?: Element }).__persistentChart === element)).toBe(true);
   await group.getByRole('radio', { name: 'Black or African American' }).check();
-  await expect(chart.getByRole('button', { name: 'Hide explanation' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(chart.getByRole('button', { name: 'Hide glossary' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(chart.getByRole('button', { name: 'Explain' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(chart.getByRole('button', { name: 'Glossary' })).toHaveAttribute('aria-expanded', 'true');
 
   const dataTrigger = chart.getByRole('button', { name: 'View complete data' });
   await dataTrigger.focus();

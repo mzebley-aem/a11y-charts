@@ -10,11 +10,7 @@ export class BarDetailsController {
     this.#controller = new FloatingCardController({
       previewText,
       pinnedText,
-      classNames: {
-        activeRoot: 'a11y-bar-chart__row--active',
-        above: 'a11y-bar-chart__details--above',
-        inFlow: 'a11y-bar-chart__details--in-flow'
-      }
+      classNames: { activeRoot: 'a11y-bar-chart__row--active' }
     });
   }
 
@@ -44,7 +40,8 @@ export class BarDetailsController {
         const rect = trigger.getBoundingClientRect();
         return pointerX === undefined ? rect : new DOMRect(rect.left + pointerX, rect.top, 0, rect.height);
       },
-      position: anchor => positionFloatingCard(card, anchor, 'below', 'a11y-bar-chart__details--in-flow')
+      position: anchor => positionFloatingCard(card, anchor),
+      onDismiss: () => { if (card.contains(document.activeElement)) trigger.focus(); }
     }));
   }
 
