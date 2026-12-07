@@ -633,8 +633,9 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
       const button = el('button', t('explain'));
       button.type = 'button';
       button.dataset.focusKey = 'explanation';
-      const content = el('section');
+      const content = el('div');
       content.className = 'a11y-segmented-bar-chart__plain-language';
+      content.setAttribute('role', 'group');
       content.id = `segmented-explanation-${this.#id}`;
       const heading = el(`h${Math.min(6, c.headingLevel + 1)}` as 'h2', t('plainLanguageSummary'));
       heading.className = 'a11y-segmented-bar-chart__plain-language-title';

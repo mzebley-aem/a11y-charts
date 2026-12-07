@@ -1168,7 +1168,7 @@ export class A11yTargetLineChartElement extends HTMLElement {
   }
 
   #createExplanation(config: ResolvedA11yTargetLineChartConfig, model: A11yTargetLineChartSemanticModel, hasAction: boolean): HTMLElement {
-    const details = document.createElement(hasAction ? 'section' : 'details'); details.className = 'a11y-target-line-chart__explanation'; details.id = `${this.instanceId}-explanation`;
+    const details = document.createElement(hasAction ? 'div' : 'details'); details.className = 'a11y-target-line-chart__explanation'; details.id = `${this.instanceId}-explanation`;
     if (hasAction) (details as HTMLElement).hidden = !this.#explanationOpen;
     else (details as HTMLDetailsElement).open = this.#explanationOpen;
     if (!hasAction) { const summary = document.createElement('summary'); summary.textContent = this.#t('explain'); details.append(summary); }
@@ -1178,7 +1178,10 @@ export class A11yTargetLineChartElement extends HTMLElement {
     heading.className = 'a11y-target-line-chart__plain-language-title';
     heading.id = `${details.id}-title`;
     heading.textContent = this.#t('explanationHeading');
-    if (hasAction) details.setAttribute('aria-labelledby', heading.id);
+    if (hasAction) {
+      details.setAttribute('role', 'group');
+      details.setAttribute('aria-labelledby', heading.id);
+    }
     const main = document.createElement('p');
     main.textContent = model.summary.text;
     panel.append(heading, main);
@@ -1198,7 +1201,7 @@ export class A11yTargetLineChartElement extends HTMLElement {
   }
 
   #createGlossary(config: ResolvedA11yTargetLineChartConfig, hasAction: boolean): HTMLElement {
-    const details = document.createElement(hasAction ? 'section' : 'details'); details.className = 'a11y-target-line-chart__glossary'; details.id = `${this.instanceId}-glossary`;
+    const details = document.createElement(hasAction ? 'div' : 'details'); details.className = 'a11y-target-line-chart__glossary'; details.id = `${this.instanceId}-glossary`;
     if (hasAction) (details as HTMLElement).hidden = !this.#glossaryOpen;
     else (details as HTMLDetailsElement).open = this.#glossaryOpen;
     if (!hasAction) { const summary = document.createElement('summary'); summary.textContent = this.#t('glossary'); details.append(summary); }
@@ -1206,7 +1209,10 @@ export class A11yTargetLineChartElement extends HTMLElement {
     heading.className = 'a11y-target-line-chart__visually-hidden';
     heading.id = `${details.id}-title`;
     heading.textContent = this.#t('glossaryHeading');
-    if (hasAction) details.setAttribute('aria-labelledby', heading.id);
+    if (hasAction) {
+      details.setAttribute('role', 'group');
+      details.setAttribute('aria-labelledby', heading.id);
+    }
     details.append(heading);
     const list = document.createElement('dl');
     list.className = 'a11y-target-line-chart__definitions';
