@@ -40,5 +40,9 @@ An open view stays usable when the data changes: a dialog keeps the same modal a
 
 - `showActions: false` hides the action strip, including the dialog's **View complete data** action. It doesn't hide an inline disclosure.
 - `showExport: false` removes the CSV action from either view.
-- Change the action's label through `messages`: `showData` on the bar and segmented charts, `dataAction` on the target line chart. See [Text and localization](/guides/text-and-localization/#common-keys).
+- Change the labels through `messages`. Each view has its own key:
+  - Dialog action: `showData` on the bar and segmented charts, `dataAction` on the target line chart.
+  - Inline disclosure: `dataInlineSummary` on the bar and segmented charts, `inlineData` on the target line chart.
+
+  See [Text and localization](/guides/text-and-localization/#common-keys).
 - `context` and `dataNote` appear with the table, so readers who open the data see the same caveats as the chart.
