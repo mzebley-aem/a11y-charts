@@ -28,7 +28,11 @@ export function positionFloatingCard(card: HTMLElement, anchor: DOMRect, preferr
   card.style.insetBlockEnd = 'auto';
   card.style.right = 'auto';
   card.style.bottom = 'auto';
-  card.style.left = `${left - bounds.left - parent.clientLeft + parent.scrollLeft}px`;
+  // Clamp in CSS as well, so the card stays inside its container between a
+  // layout change (such as a narrower viewport) and the next reposition.
+  // Without it, a stale offset can widen the page and cause horizontal scrolling.
+  const offset = left - bounds.left - parent.clientLeft + parent.scrollLeft;
+  card.style.left = `max(0px, min(${offset}px, 100% - ${size.width}px))`;
   card.style.top = `${top - bounds.top - parent.clientTop + parent.scrollTop}px`;
   card.tabIndex = card.scrollHeight > card.clientHeight ? 0 : -1;
 }
