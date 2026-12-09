@@ -58,10 +58,7 @@ function standalone(title: string, reportPresentation = false): A11yBarChartElem
     showExplanation: true, explanationExpanded: false, showGlossary: true,
     showDetails: false, dataView: 'dialog', showTotal: true
   };
-  chart.messages = {
-    explain: 'Explain', hideExplanation: 'Explain',
-    glossary: 'Glossary', hideGlossary: 'Glossary', showData: 'Data'
-  };
+  chart.messages = { showData: 'Data' };
   chart.explanation = 'During this reporting period, 14 children were male and 13 children were female. Together, the categories account for all 27 children.';
   return chart;
 }

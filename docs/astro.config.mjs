@@ -17,7 +17,7 @@ export default defineConfig({
 		starlight({
 			title: 'A11y Charts',
 			description:
-				'Framework-free, accessible chart components for ADAPT reports: line, bar, and segmented bar charts.',
+				'Framework-free, accessible chart components for ADAPT reports: target line, bar, grouped bar, and segmented bar charts.',
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/mzebley-aem/a11y-charts' },
 			],

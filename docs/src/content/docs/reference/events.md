@@ -71,7 +71,7 @@ Fires when a reader opens or closes the data dialog or inline table, or when swi
 
 ### `-disclosure-change`
 
-Fires when a reader expands or collapses the Explain or Glossary section.
+Fires when a reader expands or collapses the **Explain** section (the plain language summary) or the **Glossary**.
 
 | Field | Type |
 | --- | --- |
