@@ -28,7 +28,7 @@ import ChartExample from '../../../components/ChartExample.astro';
 
 ## Data
 
-Each record has a stable, non-empty `id`, a `label`, and a nonnegative `value` or `null` for missing. Add an optional `definition` (sanitized rich text) to put the category in the glossary.
+Each record has a stable, non-empty `id`, a `label`, and a nonnegative `value` or `null` for missing. Add an optional `definition` (sanitized rich text) to put the category in the glossary. The **Glossary** action then shows each definition directly under its category's label.
 
 Supply an authoritative `total` when you have one, especially when values are suppressed. Without one, the chart can't report percentages for an incomplete set.
 

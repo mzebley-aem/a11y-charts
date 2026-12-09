@@ -9,8 +9,8 @@ Every chart can present its complete data as a table, with CSV export. `dataView
 
 | Value | What readers get |
 | --- | --- |
-| `dialog` (default) | A visible **Data** action that opens a native modal dialog with the table and CSV export. Escape closes it and focus returns to the action. |
-| `inline` | The same table in a native disclosure directly under the chart. |
+| `dialog` (default) | A visible **View complete data** action that opens a native modal dialog with the table and CSV export. Escape closes it and focus returns to the action. |
+| `inline` | The same table in a native disclosure, also labeled **View complete data**, directly under the chart. |
 | `none` | No table, no data action, and no CSV. Use only when the same data is available elsewhere on the page. |
 
 With `dialog` and `inline`, a visually hidden copy of the table is always present for screen readers, so the numbers are reachable without opening anything. `none` is the only way to remove it.
@@ -38,6 +38,11 @@ An open view stays usable when the data changes: a dialog keeps the same modal a
 
 ## Related options
 
-- `showActions: false` hides the action strip, including the dialog's **Data** action. It doesn't hide an inline disclosure.
+- `showActions: false` hides the action strip, including the dialog's **View complete data** action. It doesn't hide an inline disclosure.
 - `showExport: false` removes the CSV action from either view.
+- Change the labels through `messages`. Each view has its own key:
+  - Dialog action: `showData` on the bar and segmented charts, `dataAction` on the target line chart.
+  - Inline disclosure: `dataInlineSummary` on the bar and segmented charts, `inlineData` on the target line chart.
+
+  See [Text and localization](/guides/text-and-localization/#common-keys).
 - `context` and `dataNote` appear with the table, so readers who open the data see the same caveats as the chart.

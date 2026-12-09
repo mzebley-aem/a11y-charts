@@ -100,7 +100,7 @@ function addSingleValueBreakdown(panel: Panel) {
   chart.context = `Reporting period: 2022–23. Base: ${count(panel.base)} ${panel.baseLabel}.`;
   chart.explanation = `<p>${sentenceText}</p>${isComparison ? '' : `<p>${remainderText}</p>`}`;
   chart.config = { mode: isComparison ? 'comparison' : 'breakdown', presentation: 'full', headingLevel: 3, percentageDecimals: 1, announceChanges: false, highlightedId: `${panel.id}-0`, showDetails: true, showSummary: false, showTotal: true, showContext: false, dataView: 'dialog' };
-  chart.messages = { total: panel.baseLabel, showData: 'Data', explain: 'Explain', glossary: 'Glossary', hideGlossary: 'Hide glossary' };
+  chart.messages = { total: panel.baseLabel, showData: 'Data' };
   chart.data = [
     { id: `${panel.id}-0`, label: copy.label ?? panel.rows[0][0], value, definition: copy.definition },
     ...(isComparison ? [] : [{ id: `${panel.id}-other`, label: copy.remainderLabel, value: remainder, definition: remainderText }]),

@@ -69,10 +69,15 @@ The bar and segmented charts share most key names. The target line chart names s
 
 | Text | Target line chart | Bar and segmented charts |
 | --- | --- | --- |
-| Open the data view | `dataAction` | `showData` |
+| Open the data dialog | `dataAction` | `showData` |
+| Inline data disclosure | `inlineData` | `dataInlineSummary` |
 | Close the data dialog | `closeData` | `close` |
 | Download CSV | `exportCsv` | `exportCsv` |
 | Suppression note above the table | `suppressionNote` | `suppressionNote` |
+| Explain action | `explain` | `explain` |
+| Glossary action | `glossary` | `glossary` |
+
+The **Explain** and **Glossary** actions keep the same label whether they're open or closed; screen readers hear the state from `aria-expanded`. The catalogs still include `hideExplanation` and `hideGlossary`, but no chart displays them, so you don't need to translate them.
 
 Check a key against the chart's own catalog before using it.
 

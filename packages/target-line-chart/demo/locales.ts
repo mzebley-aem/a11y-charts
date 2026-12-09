@@ -20,7 +20,7 @@ export const LINE_DEMO_MESSAGES: Record<DemoLocale, CompleteDemoMessages> = {
     invalidBaseline: '{message} Le graphique reste disponible sans contexte de référence ; vérifiez la référence fournie au graphique.',
     previous: 'Précédent', next: 'Suivant', navigationLabel: 'Navigation entre les périodes du graphique', previousPeriod: 'Période précédente', previousPeriodAt: 'Période précédente : {period}', nextPeriod: 'Période suivante', nextPeriodAt: 'Période suivante : {period}',
     dataAction: 'Voir les données complètes', dataHeading: 'Données du graphique', closeData: 'Fermer les données', inlineData: 'Voir les données complètes',
-    exportCsv: 'Télécharger le CSV', exportUnavailable: 'L’export CSV n’est pas disponible dans ce navigateur.', explain: 'Explications', hideExplanation: 'Masquer les explications', glossary: 'Glossaire', hideGlossary: 'Masquer le glossaire', explanationHeading: 'Explication du graphique', glossaryHeading: 'Glossaire du graphique', filteredIndicator: 'Données filtrées', suppressionIndicator: 'Certaines valeurs sont masquées.', suppressionNote: 'Certaines valeurs sont masquées pour protéger la confidentialité.', suppressed: 'Valeur masquée', contextLabel: 'Contexte', dataNoteLabel: 'Note sur les données', periodExplanations: 'Explications par période',
+    exportCsv: 'Télécharger le CSV', exportUnavailable: 'L’export CSV n’est pas disponible dans ce navigateur.', explain: 'Explications', hideExplanation: 'Masquer les explications', glossary: 'Glossaire', hideGlossary: 'Masquer le glossaire', explanationHeading: 'Résumé en langage clair', glossaryHeading: 'Glossaire du graphique', filteredIndicator: 'Données filtrées', suppressionIndicator: 'Certaines valeurs sont masquées.', suppressionNote: 'Certaines valeurs sont masquées pour protéger la confidentialité.', suppressed: 'Valeur masquée', contextLabel: 'Contexte', dataNoteLabel: 'Note sur les données', periodExplanations: 'Explications par période',
     actualSuppressed: 'La valeur de {series} est masquée.', summaryAllSuppressed: 'Les valeurs publiées pour {period} sont protégées ; le résultat par rapport à l’objectif ne peut pas être déterminé.', summaryLatestSuppressed: 'La dernière valeur de {series} pour {period} est masquée ; aucune comparaison n’est disponible.',
     chartRole: 'série chronologique interactive', invalidMessages: 'L’attribut messages doit contenir un JSON valide avec des clés de message prises en charge et des valeurs textuelles.',
     dataCaption: '{actual} et {target} sous forme de {unit} par période.', dataCaptionBaseline: '{actual} et {target} sous forme de {unit} par période. {baseline} : {period}, {value}.',
@@ -60,7 +60,7 @@ export const LINE_DEMO_MESSAGES: Record<DemoLocale, CompleteDemoMessages> = {
     invalidBaseline: '{message} El gráfico sigue disponible sin el contexto de referencia; revise la referencia proporcionada.',
     previous: 'Anterior', next: 'Siguiente', navigationLabel: 'Navegación por periodos del gráfico', previousPeriod: 'Periodo anterior', previousPeriodAt: 'Periodo anterior: {period}', nextPeriod: 'Periodo siguiente', nextPeriodAt: 'Periodo siguiente: {period}',
     dataAction: 'Ver datos completos', dataHeading: 'Datos del gráfico', closeData: 'Cerrar los datos', inlineData: 'Ver datos completos',
-    exportCsv: 'Descargar CSV', exportUnavailable: 'La exportación CSV no está disponible en este navegador.', explain: 'Explicación', hideExplanation: 'Ocultar explicación', glossary: 'Glosario', hideGlossary: 'Ocultar glosario', explanationHeading: 'Explicación del gráfico', glossaryHeading: 'Glosario del gráfico', filteredIndicator: 'Datos filtrados', suppressionIndicator: 'Algunos valores están protegidos.', suppressionNote: 'Algunos valores están protegidos para preservar la privacidad.', suppressed: 'Valor protegido', contextLabel: 'Contexto', dataNoteLabel: 'Nota sobre los datos', periodExplanations: 'Explicaciones por periodo',
+    exportCsv: 'Descargar CSV', exportUnavailable: 'La exportación CSV no está disponible en este navegador.', explain: 'Explicación', hideExplanation: 'Ocultar explicación', glossary: 'Glosario', hideGlossary: 'Ocultar glosario', explanationHeading: 'Resumen en lenguaje claro', glossaryHeading: 'Glosario del gráfico', filteredIndicator: 'Datos filtrados', suppressionIndicator: 'Algunos valores están protegidos.', suppressionNote: 'Algunos valores están protegidos para preservar la privacidad.', suppressed: 'Valor protegido', contextLabel: 'Contexto', dataNoteLabel: 'Nota sobre los datos', periodExplanations: 'Explicaciones por periodo',
     actualSuppressed: 'El valor de {series} está protegido.', summaryAllSuppressed: 'Los valores informados para {period} están protegidos; no se puede determinar el resultado respecto a la meta.', summaryLatestSuppressed: 'El último valor de {series} para {period} está protegido; no hay comparación disponible.',
     chartRole: 'serie temporal interactiva', invalidMessages: 'El atributo messages debe contener JSON válido con claves de mensaje admitidas y valores de texto.',
     dataCaption: '{actual} y {target} expresados como {unit} por periodo.', dataCaptionBaseline: '{actual} y {target} expresados como {unit} por periodo. {baseline}: {period}, {value}.',
@@ -121,14 +121,14 @@ export interface LineDemoContent {
 /** Authored demo copy kept separate from generated chart messages. */
 export const LINE_DEMO_CONTENT: Record<DemoLocale, LineDemoContent> = {
   'en-US': {
-    documentTitle: 'Accessible target line chart Web Component parity fixture', pageTitle: 'Accessible target line chart examples',
+    documentTitle: 'Accessible target line chart examples', pageTitle: 'Accessible target line chart examples',
     introduction: 'Compare reported results with goals, inspect a target range, and try the data views and language controls.',
     controlsHeading: 'Demo controls', languageLabel: 'Language', languageOptions: ['English (United States)', 'French', 'Spanish'], dialogButton: 'Use data dialog', inlineButton: 'Use inline data', updateButton: 'Update chart data',
     updateHelp: 'Keep the data dialog open while updating the chart to hear one concise update and confirm focus stays on Close data.',
     sharedOptionsLegend: 'Shared chart options', sharedOptions: ['Show summary', 'Show context', 'Show action strip', 'Show explanations', 'Show glossary', 'Show CSV export', 'Mark data as filtered', 'Suppress a sample value'],
     dataNote: 'Values are <strong>shown as reported</strong>; suppressed values remain in the period list.', definitionLabel: 'Reported result', definitionText: 'The observed value for each reporting period.',
     chartTitles: ['Actual vs Target Performance', 'Assessment Data (Historical + Targets)', 'Performance within a target range'],
-    subtitles: ['Prototype accessible chart component', 'Second instance proof of concept', 'Dashed boundaries and shading show the inclusive target range'],
+    subtitles: ['Annual results compared with planned targets', 'A second measure with its own baseline', 'Dashed boundaries and shading show the inclusive target range'],
     contextNotes: [
       'Targets after 2020 are planned values; actual results have not yet been reported.',
       'Compare this second measure with its own reporting history and baseline.',
@@ -149,7 +149,7 @@ export const LINE_DEMO_CONTENT: Record<DemoLocale, LineDemoContent> = {
     sharedOptionsLegend: 'Options communes des graphiques', sharedOptions: ['Afficher le résumé', 'Afficher le contexte', 'Afficher les actions', 'Afficher les explications', 'Afficher le glossaire', 'Afficher l’export CSV', 'Signaler des données filtrées', 'Masquer une valeur exemple'],
     dataNote: 'Les valeurs sont <strong>présentées telles que publiées</strong> ; les valeurs masquées restent dans la liste des périodes.', definitionLabel: 'Résultat publié', definitionText: 'Valeur observée pour chaque période de publication.',
     chartTitles: ['Résultats réels et objectifs', 'Données d’évaluation (historique et objectifs)', 'Résultats dans une plage cible'],
-    subtitles: ['Prototype de composant de graphique accessible', 'Deuxième instance de démonstration', 'Les limites en pointillés et la zone ombrée indiquent la plage cible inclusive'],
+    subtitles: ['Résultats annuels comparés aux objectifs prévus', 'Une deuxième mesure avec sa propre référence', 'Les limites en pointillés et la zone ombrée indiquent la plage cible inclusive'],
     contextNotes: [
       'Les objectifs après 2020 sont des valeurs prévues ; les résultats réels ne sont pas encore publiés.',
       'Comparez cette deuxième mesure à son historique et à sa propre référence.',
@@ -170,7 +170,7 @@ export const LINE_DEMO_CONTENT: Record<DemoLocale, LineDemoContent> = {
     sharedOptionsLegend: 'Opciones comunes de los gráficos', sharedOptions: ['Mostrar resumen', 'Mostrar contexto', 'Mostrar acciones', 'Mostrar explicaciones', 'Mostrar glosario', 'Mostrar exportación CSV', 'Marcar datos como filtrados', 'Proteger un valor de ejemplo'],
     dataNote: 'Los valores se <strong>muestran tal como se informaron</strong>; los valores protegidos permanecen en la lista de periodos.', definitionLabel: 'Resultado informado', definitionText: 'Valor observado para cada periodo de informe.',
     chartTitles: ['Resultados reales y metas', 'Datos de evaluación (históricos y metas)', 'Resultados dentro de un rango meta'],
-    subtitles: ['Prototipo de componente accesible de gráficos', 'Segunda instancia de demostración', 'Los límites discontinuos y el sombreado muestran el rango meta inclusivo'],
+    subtitles: ['Resultados anuales comparados con las metas previstas', 'Una segunda medida con su propia referencia', 'Los límites discontinuos y el sombreado muestran el rango meta inclusivo'],
     contextNotes: [
       'Las metas posteriores a 2020 son valores planificados; todavía no se han informado resultados reales.',
       'Compare esta segunda medida con su propio historial y referencia.',
