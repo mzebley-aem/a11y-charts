@@ -1,0 +1,23 @@
+---
+// A full-page example report, outside the docs layout. Its markup is kept as
+// written in body.html; the script below renders the charts.
+import body from '../../../examples/spp-apr-part-c/body.html?raw';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light" />
+		<meta name="description" content="Example Part C SPP/APR report for Hawaii, FFY 2023: Indicator 5, Child Find for infants from birth to age one. Illustrative data." />
+		<link rel="icon" href="data:," />
+		<title>Indicator 5: Child Find · Part C SPP/APR · Example report</title>
+	</head>
+	<body>
+		<Fragment set:html={body} />
+		<script>
+			import '../../../examples/spp-apr-part-c/main.ts';
+		</script>
+	</body>
+</html>

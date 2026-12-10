@@ -1,7 +1,10 @@
 import '@mzebley-aem/target-line-chart/define';
 import '@mzebley-aem/target-line-chart/styles.css';
+import '@mzebley-aem/bar-chart/define';
+import '@mzebley-aem/bar-chart/styles.css';
 import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
-import './report-demo.css';
+import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
+import './report.css';
 
 const chart = document.querySelector<A11yTargetLineChartElement>('a11y-target-line-chart');
 
@@ -186,4 +189,66 @@ if (chart) {
   ];
 
   queueMicrotask(applyReportChartControls);
+}
+
+// FFY 2023 result: the prior year, the target, and the actual rate on one
+// percentage scale. These are independent rates, not shares of a total.
+const rateComparison = document.querySelector<A11yBarChartElement>('#rate-comparison');
+if (rateComparison) {
+  rateComparison.chartTitle = 'Rate comparison';
+  rateComparison.config = {
+    headingLevel: 4,
+    scaleMode: 'largest',
+    inferTotal: false,
+    showTotal: false,
+    showPercentages: false,
+    showCounts: true,
+    countDecimals: 2,
+    showSummary: false,
+    showActions: true,
+    showExplanation: true,
+    showGlossary: false,
+    showDetails: false,
+    showExport: false,
+    dataView: 'dialog'
+  };
+  rateComparison.messages = { countHeader: 'Rate', categoryHeader: 'Value' };
+  rateComparison.explanation =
+    '<p>The FFY 2023 rate was 0.83%, 0.16 percentage points below the 0.99% target and 0.20 percentage points below the FFY 2022 rate of 1.03%. Higher is better.</p>';
+  rateComparison.formatValue = ({ value }) => `${value.toFixed(2)}%`;
+  rateComparison.theme = { color: '#1f4093' };
+  rateComparison.data = [
+    { id: 'previous', label: 'FFY 2022 actual', value: 1.03 },
+    { id: 'target', label: 'FFY 2023 target', value: 0.99 },
+    { id: 'actual', label: 'FFY 2023 actual', value: 0.83 }
+  ];
+}
+
+// Where the 125 infants with IFSPs primarily received services.
+const settings = document.querySelector<A11yBarChartElement>('#settings-chart');
+if (settings) {
+  settings.chartTitle = 'Infants by primary service setting, FFY 2023';
+  settings.total = 125;
+  settings.config = {
+    headingLevel: 4,
+    scaleMode: 'population-share',
+    inferTotal: false,
+    showTotal: true,
+    showCounts: true,
+    showPercentages: true,
+    percentageDecimals: 1,
+    showSummary: true,
+    showActions: true,
+    showExplanation: false,
+    showGlossary: true,
+    showDetails: true,
+    dataView: 'dialog'
+  };
+  settings.messages = { total: 'Infants with IFSPs' };
+  settings.theme = { color: '#1f4093' };
+  settings.data = [
+    { id: 'home', label: 'Home', value: 89, definition: 'Services provided in the child’s home.' },
+    { id: 'community', label: 'Community-based setting', value: 25, definition: 'Services in a community setting, such as a child care program.' },
+    { id: 'other', label: 'Other setting', value: 11, definition: 'Services provided in any other setting.' }
+  ];
 }

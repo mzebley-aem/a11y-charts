@@ -1,43 +1,56 @@
 ---
 title: A11y Charts
-description: Framework-free, accessible chart components for ADAPT reports.
+description: Accessible chart components for ADAPT reports, with live examples of every chart and full example reports.
 template: splash
 hero:
-  tagline: Framework-free chart components for ADAPT reports, built to work with keyboards, screen readers, braille, magnification, forced colors, and touch.
+  tagline: Charts for ADAPT reports that work for everyone, whether they use a mouse, a keyboard, a screen reader, braille, magnification, high-contrast colors, or a phone.
   actions:
+    - text: See the charts in action
+      link: '#see-the-charts-in-action'
+      icon: down-arrow
+    - text: Open an example report
+      link: /reports/spp-apr/
+      variant: secondary
     - text: Install the packages
       link: /getting-started/installation/
-      icon: right-arrow
-    - text: Build your first chart
-      link: /getting-started/first-chart/
       variant: minimal
+      icon: right-arrow
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Showcase from '../../components/Showcase.astro';
 
-## The charts
+## See the charts in action
 
-Each chart is a standard custom element that renders into the page's Light DOM. They work in any framework, or none, and every chart includes a summary, a complete data table, and CSV export.
+Every example is live. Open one and try it the way your readers will: tab to it, use the arrow keys, zoom in, or open the complete data.
 
-<CardGrid>
-	<Card title="Target line chart">
-		Actual versus target over time. Answers one question first: was the target met in the latest
-		reported period?
-	</Card>
-	<Card title="Bar chart">
-		Horizontal category counts and population shares, with definitions, suppression, and grouped
-		population views.
-	</Card>
-	<Card title="Grouped bar chart">
-		One bar chart with a population selector, so readers can switch between related breakdowns on a
-		shared scale.
-	</Card>
-	<Card title="Segmented bar chart">
-		The breakdown of a total, or a single value compared with a reference total.
-	</Card>
-</CardGrid>
+<Showcase set="charts" />
 
-## Start here
+## Example reports
+
+Full report pages built only from these charts, with illustrative data. They show how the charts read together, at desktop and phone widths.
+
+<Showcase set="reports" />
+
+## Try the accessibility features
+
+Each link opens a live example that shows one feature.
+
+<div class="try-list not-content">
+
+- [**Move through a chart with the arrow keys**](/examples/bar-charts/#bar-counts-with-details) and get the details for each bar as you go.
+- [**Tell results apart without relying on color**](/examples/bar-charts/#bar-target-ranges-patterns): met and missed targets also differ by pattern and by text.
+- [**Read every value in a table**](/examples/target-line-charts/#line-compact-inline), right below the chart, and download it as a CSV file.
+- [**See missing and privacy-suppressed values explained**](/examples/target-line-charts/#line-missing-and-suppressed) instead of drawn as zero.
+- [**Switch between groups of people**](/examples/grouped-bar-charts/#grouped-sections) on the same scale, without losing your place.
+- [**Read a chart in English, French, or Spanish**](/examples/segmented-bar-charts/) using the language setting above the examples.
+- [**Compare color themes side by side**](/examples/theme-comparison/), including the ADAPT report theme.
+
+</div>
+
+## For developers
+
+Each chart is a standard custom element. It works in any framework, or none, and includes a summary, a complete data table, and CSV export.
 
 <CardGrid>
 	<LinkCard
@@ -46,13 +59,18 @@ Each chart is a standard custom element that renders into the page's Light DOM. 
 		href="/getting-started/installation/"
 	/>
 	<LinkCard
+		title="Your first chart"
+		description="Place a chart, give it data, and listen for its events."
+		href="/getting-started/first-chart/"
+	/>
+	<LinkCard
 		title="Data views"
 		description="How readers reach the complete data: dialog, inline, or none."
 		href="/guides/data-views/"
 	/>
 	<LinkCard
-		title="Examples"
-		description="Live examples of every chart, with settings to try, and full report prototypes."
+		title="All examples"
+		description="Every example, with settings to try live."
 		href="/examples/"
 	/>
 </CardGrid>

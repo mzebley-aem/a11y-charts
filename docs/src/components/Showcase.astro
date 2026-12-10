@@ -1,0 +1,208 @@
+---
+/**
+ * The home page showcase: a picture of each chart and example report, linked to
+ * the live version. Written for people who want to see what the charts do
+ * before reading any code.
+ */
+import { Image } from 'astro:assets';
+import targetLine from '../assets/showcase/target-line-chart.png';
+import bar from '../assets/showcase/bar-chart.png';
+import grouped from '../assets/showcase/grouped-bar-chart.png';
+import segmented from '../assets/showcase/segmented-bar-chart.png';
+import sppApr from '../assets/showcase/report-spp-apr.png';
+import sppAprPartC from '../assets/showcase/report-spp-apr-part-c.png';
+import disputeResolution from '../assets/showcase/report-dispute-resolution.png';
+
+interface Props {
+	/** `charts` for the four chart types, `reports` for the full example reports. */
+	set: 'charts' | 'reports';
+}
+
+const sets = {
+	charts: [
+		{
+			title: 'Target line chart',
+			question: 'Did we meet our target, and how has that changed over time?',
+			image: targetLine,
+			alt: 'A line chart of actual results against a dashed target line over five years, with a baseline marker.',
+			href: '/examples/target-line-charts/',
+		},
+		{
+			title: 'Bar chart',
+			question: 'How do categories compare, and which met their targets?',
+			image: bar,
+			alt: 'Horizontal bars for four request types. Bars that met their target are green with dots; the one that missed is red with stripes.',
+			href: '/examples/bar-charts/',
+		},
+		{
+			title: 'Grouped bar chart',
+			question: 'How does the picture change for different groups of people?',
+			image: grouped,
+			alt: 'A list of age ranges beside a bar chart for the selected range, showing counts and percentages by service setting.',
+			href: '/examples/grouped-bar-charts/',
+		},
+		{
+			title: 'Segmented bar chart',
+			question: 'What makes up the total?',
+			image: segmented,
+			// A short, wide picture: show all of it rather than crop the legend.
+			fit: 'contain',
+			alt: 'A single bar split into resolved, pending, and withdrawn requests, beside a total of 100 and a labeled legend.',
+			href: '/examples/segmented-bar-charts/',
+		},
+	],
+	reports: [
+		{
+			title: 'State Performance Plan report',
+			question: 'Target line and bar charts across several indicators, with measures to switch between.',
+			image: sppApr,
+			alt: 'A drop-out rate trend from 2018 to 2023, with the actual rate below a declining target line.',
+			href: '/reports/spp-apr/',
+		},
+		{
+			title: 'Part C Child Find report',
+			question: 'One infant and toddler indicator in depth, with every target line chart display setting.',
+			image: sppAprPartC,
+			alt: 'Child Find rates from 2018 to 2025 with filled actual and target areas, a dip in 2020, and a 2018 baseline line.',
+			href: '/reports/spp-apr-part-c/',
+		},
+		{
+			title: 'Dispute resolution report',
+			question: 'Segmented and bar charts that summarize complaints, mediation, and hearings.',
+			image: disputeResolution,
+			alt: 'Overview cards for written complaints, mediation, and due process, each with a large total and a segmented status bar.',
+			href: '/reports/dispute-resolution/',
+		},
+	],
+} as const;
+
+const items = sets[Astro.props.set];
+---
+
+<ul class={`showcase showcase--${Astro.props.set} not-content`} role="list">
+	{
+		items.map((item) => (
+			<li class="showcase__item">
+				<a class="showcase__link" href={item.href}>
+					<span class="showcase__frame">
+						<Image src={item.image} alt={item.alt} widths={[480, 800]} sizes="(min-width: 72rem) 34rem, (min-width: 40rem) 50vw, 100vw" class={`showcase__image${'fit' in item ? ' showcase__image--contain' : ''}`} />
+					</span>
+					<span class="showcase__title">{item.title}</span>
+				</a>
+				<p class="showcase__question">{item.question}</p>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.showcase {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 60rem) {
+		.showcase--reports {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.showcase {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.showcase__item {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0 0 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		background: var(--sl-color-black);
+		overflow: hidden;
+	}
+
+	.showcase__item:hover {
+		border-color: var(--sl-color-accent);
+	}
+
+	.showcase__item:focus-within {
+		outline: 3px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+	}
+
+	.showcase__link {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+
+	/* The whole card is the link's hit area; the link text stays the title. */
+	.showcase__link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.showcase__link:focus-visible {
+		outline: none;
+	}
+
+	/* Charts have no dark theme yet, so their pictures sit on white in both site themes. */
+	.showcase__frame {
+		display: block;
+		aspect-ratio: 16 / 9;
+		background: #ffffff;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+		overflow: hidden;
+	}
+
+	.showcase__image {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top left;
+	}
+
+	.showcase__image--contain {
+		object-fit: contain;
+		object-position: center;
+		padding: 0.75rem;
+	}
+
+	.showcase__title {
+		padding: 0 1rem;
+		font-size: var(--sl-text-lg);
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	.showcase__title::after {
+		content: ' →';
+		color: var(--sl-color-accent-high);
+	}
+
+	.showcase__question {
+		margin: 0;
+		padding: 0 1rem;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+
+	@media (forced-colors: active) {
+		.showcase__item:focus-within {
+			outline-color: Highlight;
+		}
+	}
+</style>

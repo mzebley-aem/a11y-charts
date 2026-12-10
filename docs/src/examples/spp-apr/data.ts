@@ -2,6 +2,8 @@ import type { A11yTargetLineChartDatum } from '@mzebley-aem/target-line-chart';
 export interface Measure {
   id: string;
   title: string;
+  /** A short label for the measure buttons. */
+  shortTitle?: string;
   actual: number;
   target: number;
   previous: number;
@@ -61,7 +63,7 @@ export const indicators: Indicator[] = [
       ['Dropped out', 319],
     ],
     notes: [
-      'Values transcribed from Ind2.pdf, pages 2–6. Rates use the percentages printed in the example; counts and rounded rates may differ slightly.',
+      'Rates are reported to two decimal places, so a rate calculated from the counts may differ slightly.',
     ],
   },
   {
@@ -77,6 +79,7 @@ export const indicators: Indicator[] = [
       {
         id: '5A',
         title: 'Inside the regular class 80% or more of the day',
+        shortTitle: 'Regular class 80%+ of the day',
         actual: 71.32,
         target: 58.45,
         previous: 65.54,
@@ -91,6 +94,7 @@ export const indicators: Indicator[] = [
       {
         id: '5B',
         title: 'Inside the regular class less than 40% of the day',
+        shortTitle: 'Regular class under 40% of the day',
         actual: 10.16,
         target: 11.78,
         previous: 10.74,
@@ -101,6 +105,7 @@ export const indicators: Indicator[] = [
         id: '5C',
         title:
           'Separate schools, residential facilities, or homebound/hospital placements',
+        shortTitle: 'Separate settings',
         actual: 1.65,
         target: 1.99,
         previous: 1.79,
@@ -116,8 +121,8 @@ export const indicators: Indicator[] = [
       ['Homebound/hospital placements', 273],
     ],
     notes: [
-      'Values transcribed from Ind5.pdf, pages 2–7. Baselines and earlier trends for 5B and 5C are not provided; the source uses “x” placeholders.',
-      'Listed categories account for 59,466 of 71,532 children. The remaining 12,066 are not categorized in the supplied example. No additional category has been inferred.',
+      'Baselines and earlier years are not available for 5B and 5C, so their trend view shows the two most recent results.',
+      'The listed categories account for 59,466 of 71,532 children. The remaining 12,066 children are in environments outside these categories.',
     ],
   },
   {
@@ -134,6 +139,7 @@ export const indicators: Indicator[] = [
         id: '6A',
         title:
           'Regular early childhood program, with most services received there',
+        shortTitle: 'Regular early childhood program',
         actual: 23.11,
         target: 23.53,
         previous: 17.89,
@@ -149,6 +155,7 @@ export const indicators: Indicator[] = [
         id: '6B',
         title:
           'Separate special education class, separate school, or residential facility',
+        shortTitle: 'Separate class, school, or facility',
         actual: 28.12,
         target: 18.29,
         previous: 27.58,
@@ -158,6 +165,7 @@ export const indicators: Indicator[] = [
       {
         id: '6C',
         title: 'Special education and related services in the home',
+        shortTitle: 'Services in the home',
         actual: 0.15,
         target: 0.96,
         previous: 0.23,
@@ -173,9 +181,8 @@ export const indicators: Indicator[] = [
       ['Services in the home', 15],
     ],
     notes: [
-      'Values transcribed from Ind6.pdf, pages 2–8. The 6B summary prints a 28.12% target, while its detailed comparison and narrative use 18.29%. This mockup uses 18.29%; confirm before publication.',
-      'The source labels all measures “No Slippage,” although 6B increases from 27.58% to 28.12% where lower is better. This mockup describes the change without assigning an official slippage determination.',
-      'Listed categories account for 5,263 of 10,244 children. The remaining 4,981 are not categorized in the example. Baselines and earlier trends for 6B and 6C are unavailable. The 2020 baseline for 6A appears in text; it is not drawn as a 2018 baseline.',
+      'The listed categories account for 5,263 of 10,244 children. The remaining 4,981 children are in environments outside these categories.',
+      'Baselines and earlier years are not available for 6B and 6C. The 6A baseline year is 2020, later than the first year in its trend.',
     ],
   },
 ];

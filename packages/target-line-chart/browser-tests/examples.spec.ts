@@ -5,8 +5,6 @@ import { builtPages } from './docs-pages.js';
 // shells, against the built docs site. Runs in Chromium, Firefox, and WebKit.
 
 const widths = [320, 375, 390, 480, 640, 768, 1024, 1280, 1440];
-const initialLinkNavigationKey = (page: Page) =>
-  page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab';
 
 const pageErrors = new WeakMap<Page, string[]>();
 
@@ -121,7 +119,9 @@ const reflowRoutes = [
   '/examples/grouped-bar-charts/',
   '/examples/segmented-bar-charts/',
   '/examples/theme-comparison/',
-  '/reports/report-demo/',
+  '/reports/spp-apr/',
+  '/reports/dispute-resolution/',
+  '/reports/spp-apr-part-c/',
 ];
 
 test('examples and report prototypes reflow across the requested viewport widths', async ({ page }) => {
@@ -140,19 +140,16 @@ test('examples and report prototypes reflow across the requested viewport widths
   }
 });
 
-test('report prototype states its status, uses landmarks, and reflows', async ({ page }) => {
-  await page.goto('/reports/report-demo/');
-  await expect(page.getByRole('banner', { name: 'Prototype notice' })).toContainText('not an official ADAPT website');
-  await expect(page.getByRole('main')).toHaveCount(1);
-  await expect(page.getByRole('navigation')).toHaveCount(0);
-  await expect(page.getByRole('group', { name: /Breadcrumb preview/ })).toBeVisible();
-  const skipLink = page.getByRole('link', { name: 'Skip to report content' });
-  await expect(skipLink).toHaveJSProperty('tabIndex', 0);
-  await page.keyboard.press(initialLinkNavigationKey(page));
-  await expect(skipLink).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#report-content')).toBeFocused();
-});
+for (const route of ['/reports/spp-apr/', '/reports/dispute-resolution/', '/reports/spp-apr-part-c/']) {
+  test(`example report ${route} says it is illustrative and links back to the docs`, async ({ page }) => {
+    await page.goto(route);
+    const banner = page.locator('.prototype-banner, .example-banner');
+    await expect(banner).toContainText('Illustrative data, not an official publication');
+    await expect(banner.getByRole('link', { name: 'Back to the chart docs' })).toHaveAttribute('href', '/');
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.locator('a[href*="adaptdata.org"]')).toHaveCount(0);
+  });
+}
 
 // WCAG 1.4.10 and 1.4.12 together: 320px wide, 200% text, and the maximum text
 // spacing. Covers the docs site and its live charts, with settings panels open.

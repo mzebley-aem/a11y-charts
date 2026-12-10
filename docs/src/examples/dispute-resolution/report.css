@@ -104,6 +104,10 @@ body.site-menu-open { padding-left: 240px; }
 .prototype-banner { background: #1b1b1b; min-height: 28px; padding: .25rem 2rem; align-items: center; gap: .5rem; font-size: .7rem; line-height: 1.4; }
 .prototype-banner strong { background: #1f4093; color: white; padding: 0 .15rem; }
 main { max-width: 1444px; padding: 0 2rem 4rem; }
+main > .prototype-banner { margin: 0 -2rem; padding: .5rem 2rem; }
+.prototype-banner a { margin-left: auto; color: white; }
+@media(max-width: 800px) { main > .prototype-banner { margin: 0 -1rem; padding: .5rem 1rem; } }
+@media(max-width: 560px) { .prototype-banner a { margin-left: 0; } }
 .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; padding: 1.5rem 0; font-size: 1rem; }
 .breadcrumbs a { min-height: 24px; }
 .report-intro { max-width: none; margin-bottom: 2rem; }
