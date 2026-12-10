@@ -30,7 +30,52 @@ function build(config = {}, theme = {}, chartData: A11yTargetLineChartDatum[] = 
   });
 }
 
+type LegendEntry = { name: string; icon: string; itemStyle: { color: string } };
+
 describe('buildChartOptions', () => {
+  // Fills and outlines are drawn as extra layers that share each series' name.
+  // ECharts copies a legend swatch from the first layer with that name, so the
+  // legend must carry its own colors, or it shows an outline or fill color.
+  it('draws each legend swatch in its own series color, line pattern, and marker', () => {
+    const theme = {
+      actualColor: '#0f62fe',
+      targetColor: '#f1c21b',
+      baselineColor: '#ff7ac5',
+      baselineLineType: 'solid' as const,
+      actualLineOutlineColor: '#000000',
+      targetLineOutlineColor: '#1b1b1b',
+      targetLineOutlineWidth: 5
+    };
+    const config = resolveConfig({ fillActual: true, fillTarget: true });
+    const formatValue = (value: number | null) => (value === null ? 'Missing' : `${value}%`);
+    const model = buildSemanticModel({ baseline: { x: 2024, value: 70 }, config, data, formatDifference: ({ value }) => `${value}`, formatValue, formatXValue: String });
+    const options = buildChartOptions({ config, data, formatValue, formatXValue: String, model, reducedMotion: false, theme: resolveTheme(theme) });
+    const series = options['series'] as Array<Record<string, unknown>>;
+    const legend = options['legend'] as { data: LegendEntry[]; itemWidth: number; itemHeight: number };
+    const entry = (name: string) => legend.data.find((item) => item.name === name)!;
+
+    // The first layer named Actual is its fill, which is not the line's color.
+    expect(series.find((item) => item['name'] === 'Actual')?.['id']).toBe('actual-area');
+    expect(entry('Actual').itemStyle.color).toBe('#0f62fe');
+    expect(entry('Target').itemStyle.color).toBe('#f1c21b');
+    expect(entry('Baseline').itemStyle.color).toBe('#ff7ac5');
+    // Solid with a circle, dashed with a diamond, the themed baseline line with a square.
+    expect(entry('Actual').icon).toMatch(/^path:\/\/M0 6h30v2H0z M15 0a7/);
+    expect(entry('Target').icon).toMatch(/^path:\/\/M0 6h7v2H0z M23 6h7v2H23z M15 0L22 7/);
+    expect(entry('Baseline').icon).toMatch(/^path:\/\/M0 6h30v2H0z M10 1h10/);
+    expect([legend.itemWidth, legend.itemHeight]).toEqual([30, 14]);
+  });
+
+  it('draws a dotted baseline swatch for the default baseline line type', () => {
+    const config = resolveConfig({});
+    const formatValue = (value: number | null) => (value === null ? 'Missing' : `${value}%`);
+    const model = buildSemanticModel({ baseline: { x: 2024, value: 70 }, config, data, formatDifference: ({ value }) => `${value}`, formatValue, formatXValue: String });
+    const options = buildChartOptions({ config, data, formatValue, formatXValue: String, model, reducedMotion: false, theme: resolveTheme({}) });
+    const baseline = (options['legend'] as { data: LegendEntry[] }).data.find((item) => item.name === 'Baseline')!;
+    expect(baseline.icon).toMatch(/^path:\/\/M0 6h2v2H0z M4 6h2v2H4z/);
+    expect(baseline.itemStyle.color).toBe(resolveTheme({}).baselineColor);
+  });
+
   it('masks a suppressed zero before chart series and tooltip hooks while a target zero stays a value', () => {
     const protectedData = [{ x: 'A', actual: 0, target: 88 }];
     let hookContext: import('../src/model.js').A11yTargetLineChartTooltipContext | undefined;
@@ -89,8 +134,8 @@ describe('buildChartOptions', () => {
     expect(bounds.min).toBeLessThanOrEqual(-4);
     expect(bounds.max).toBeGreaterThanOrEqual(6);
     expect(series.filter((item) => String(item['id']).startsWith('target')).every((item) => item['name'] === 'Target')).toBe(true);
-    expect((options['legend'] as { data: unknown[] }).data).toContainEqual({ name: 'Target', icon: 'diamond', itemStyle: { color: '#765f00' } });
-    expect((options['legend'] as { data: unknown[] }).data).toContainEqual({ name: 'Actual', icon: 'circle', itemStyle: { color: '#1e62d0' } });
+    const rangeLegend = (options['legend'] as { data: LegendEntry[] }).data;
+    expect(rangeLegend.map(({ name, itemStyle }) => [name, itemStyle.color])).toEqual([['Actual', '#1e62d0'], ['Target', '#765f00']]);
   });
 
   it('fills only adjacent range intervals and retains whiskers with fill disabled', () => {
@@ -164,7 +209,7 @@ describe('buildChartOptions', () => {
       'target-area', 'actual-area', 'target-outline', 'target-main', 'actual-outline', 'actual-main'
     ]);
     expect(series.filter((item) => String(item['id']).startsWith('actual')).every((item) => item['name'] === 'Actual')).toBe(true);
-    expect(legend['data']).toEqual(['Actual', 'Target']);
+    expect((legend['data'] as LegendEntry[]).map((entry) => entry.name)).toEqual(['Actual', 'Target']);
     expect((legend['selected'] as Record<string, boolean>)['Actual']).toBe(false);
   });
 
@@ -191,14 +236,14 @@ describe('buildChartOptions', () => {
     const series = options['series'] as Array<Record<string, unknown>>;
     const baselineLine = series.find((item) => item['id'] === 'baseline-main');
     const baselineMarker = series.find((item) => item['id'] === 'baseline-marker');
-    const legend = options['legend'] as { data: string[] };
+    const legend = options['legend'] as { data: LegendEntry[] };
     const yAxis = options['yAxis'] as { min: number };
 
     expect(baselineLine?.['data']).toEqual([38, 38]);
     expect(baselineLine?.['symbol']).toBe('none');
     expect(baselineMarker?.['data']).toEqual([['2024', 38]]);
     expect((baselineMarker?.['label'] as Record<string, unknown>)['formatter']).toBe('2024 baseline: 38%');
-    expect(legend.data).toEqual(['Actual', 'Target', 'Baseline']);
+    expect(legend.data.map((entry) => entry.name)).toEqual(['Actual', 'Target', 'Baseline']);
     expect(yAxis.min).toBeLessThanOrEqual(38);
   });
 

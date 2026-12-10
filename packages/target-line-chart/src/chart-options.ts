@@ -148,6 +148,29 @@ function calculateYBounds(config: ResolvedA11yTargetLineChartConfig, model: A11y
   return calculateZoomBounds(semanticYValues(model), config) ?? full;
 }
 
+/** Legend swatches are drawn in a 30 × 14 box: a line pattern with the series marker centered on it. */
+export const LEGEND_ICON_WIDTH = 30;
+export const LEGEND_ICON_HEIGHT = 14;
+
+const LEGEND_LINES: Record<'solid' | 'dashed' | 'dotted', string> = {
+  solid: 'M0 6h30v2H0z',
+  dashed: 'M0 6h7v2H0z M23 6h7v2H23z',
+  dotted: 'M0 6h2v2H0z M4 6h2v2H4z M24 6h2v2H24z M28 6h2v2H28z'
+};
+
+const LEGEND_MARKERS: Record<'circle' | 'diamond' | 'roundRect', string> = {
+  circle: 'M15 0a7 7 0 1 1 0 14a7 7 0 1 1 0-14z',
+  diamond: 'M15 0L22 7L15 14L8 7z',
+  roundRect: 'M10 1h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z'
+};
+
+/** A legend entry whose swatch shows the series' line pattern, marker, and color. */
+export function legendItem(name: string, line: 'solid' | 'dashed' | 'dotted', marker: 'circle' | 'diamond' | 'roundRect', color: string): {
+  name: string; icon: string; itemStyle: { color: string; borderWidth: number }
+} {
+  return { name, icon: `path://${LEGEND_LINES[line]} ${LEGEND_MARKERS[marker]}`, itemStyle: { color, borderWidth: 0 } };
+}
+
 function applyOpacity(color: string, opacity: number): string {
   const longHex = /^#[0-9a-f]{6}$/i.exec(color);
   const shortHex = /^#[0-9a-f]{3}$/i.exec(color);
@@ -448,9 +471,16 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
     grid: { left: config.showYAxisTitle ? 70 : 42, right: 16, top: 54, bottom: config.showXAxisTitle ? 120 : 90 },
     legend: {
       top: 4,
-      data: [hasRanges ? { name: config.actualSeriesLabel, icon: 'circle', itemStyle: { color: theme.actualColor } } : config.actualSeriesLabel, hasRanges ? {
-        name: config.targetSeriesLabel, icon: 'diamond', itemStyle: { color: theme.targetColor }
-      } : config.targetSeriesLabel, ...(context.model.baseline ? [config.baselineSeriesLabel] : [])],
+      // Each series is drawn as several layers (fill, outline, main line) that
+      // share its name, and ECharts would otherwise copy the swatch from the
+      // first of them. Draw every swatch explicitly from the series' own theme.
+      itemWidth: LEGEND_ICON_WIDTH,
+      itemHeight: LEGEND_ICON_HEIGHT,
+      data: [
+        legendItem(config.actualSeriesLabel, 'solid', 'circle', theme.actualColor),
+        legendItem(config.targetSeriesLabel, 'dashed', 'diamond', theme.targetColor),
+        ...(context.model.baseline ? [legendItem(config.baselineSeriesLabel, theme.baselineLineType, 'roundRect', theme.baselineColor)] : [])
+      ],
       textStyle: { fontSize: theme.legendFontSize },
       selected: {
         [config.actualSeriesLabel]: context.legendSelection?.[config.actualSeriesLabel] ?? config.showActualLine,
