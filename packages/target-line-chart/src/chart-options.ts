@@ -164,11 +164,21 @@ const LEGEND_MARKERS: Record<'circle' | 'diamond' | 'roundRect', string> = {
   roundRect: 'M10 1h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z'
 };
 
-/** A legend entry whose swatch shows the series' line pattern, marker, and color. */
-export function legendItem(name: string, line: 'solid' | 'dashed' | 'dotted', marker: 'circle' | 'diamond' | 'roundRect', color: string): {
-  name: string; icon: string; itemStyle: { color: string; borderWidth: number }
+/** Border width of a legend swatch whose series line is drawn with an outline. */
+export const LEGEND_OUTLINE_WIDTH = 1.5;
+
+/**
+ * A legend entry whose swatch shows the series' line pattern, marker, and color.
+ * When the series line is drawn with an outline, the swatch carries the same
+ * outline, so a light series color keeps its contrast in the legend too.
+ */
+export function legendItem(name: string, line: 'solid' | 'dashed' | 'dotted', marker: 'circle' | 'diamond' | 'roundRect', color: string, outlineColor?: string): {
+  name: string; icon: string; itemStyle: { color: string; borderColor?: string; borderWidth: number }
 } {
-  return { name, icon: `path://${LEGEND_LINES[line]} ${LEGEND_MARKERS[marker]}`, itemStyle: { color, borderWidth: 0 } };
+  const itemStyle = outlineColor
+    ? { color, borderColor: outlineColor, borderWidth: LEGEND_OUTLINE_WIDTH }
+    : { color, borderWidth: 0 };
+  return { name, icon: `path://${LEGEND_LINES[line]} ${LEGEND_MARKERS[marker]}`, itemStyle };
 }
 
 function applyOpacity(color: string, opacity: number): string {
@@ -477,8 +487,10 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
       itemWidth: LEGEND_ICON_WIDTH,
       itemHeight: LEGEND_ICON_HEIGHT,
       data: [
-        legendItem(config.actualSeriesLabel, 'solid', 'circle', theme.actualColor),
-        legendItem(config.targetSeriesLabel, 'dashed', 'diamond', theme.targetColor),
+        legendItem(config.actualSeriesLabel, 'solid', 'circle', theme.actualColor,
+          theme.actualLineOutlineWidth > theme.lineWidth ? theme.actualLineOutlineColor : undefined),
+        legendItem(config.targetSeriesLabel, 'dashed', 'diamond', theme.targetColor,
+          theme.targetLineOutlineWidth > theme.lineWidth ? theme.targetLineOutlineColor : undefined),
         ...(context.model.baseline ? [legendItem(config.baselineSeriesLabel, theme.baselineLineType, 'roundRect', theme.baselineColor)] : [])
       ],
       textStyle: { fontSize: theme.legendFontSize },

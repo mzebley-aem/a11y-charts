@@ -30,7 +30,7 @@ function build(config = {}, theme = {}, chartData: A11yTargetLineChartDatum[] = 
   });
 }
 
-type LegendEntry = { name: string; icon: string; itemStyle: { color: string } };
+type LegendEntry = { name: string; icon: string; itemStyle: { color: string; borderColor?: string; borderWidth: number } };
 
 describe('buildChartOptions', () => {
   // Fills and outlines are drawn as extra layers that share each series' name.
@@ -64,6 +64,23 @@ describe('buildChartOptions', () => {
     expect(entry('Target').icon).toMatch(/^path:\/\/M0 6h7v2H0z M23 6h7v2H23z M15 0L22 7/);
     expect(entry('Baseline').icon).toMatch(/^path:\/\/M0 6h30v2H0z M10 1h10/);
     expect([legend.itemWidth, legend.itemHeight]).toEqual([30, 14]);
+  });
+
+  // A yellow target is only 1.68:1 against white; its outline carries the contrast.
+  it('outlines a legend swatch the way its series line is outlined', () => {
+    const config = resolveConfig({});
+    const formatValue = (value: number | null) => (value === null ? 'Missing' : `${value}%`);
+    const model = buildSemanticModel({ baseline: { x: 2024, value: 70 }, config, data, formatDifference: ({ value }) => `${value}`, formatValue, formatXValue: String });
+    const build = (theme: Parameters<typeof resolveTheme>[0]) => (buildChartOptions({ config, data, formatValue, formatXValue: String, model, reducedMotion: false, theme: resolveTheme(theme) })['legend'] as { data: LegendEntry[] }).data;
+
+    const outlined = build({ targetColor: '#f1c21b', targetLineOutlineColor: '#1b1b1b', targetLineOutlineWidth: 5, lineWidth: 3 });
+    expect(outlined.find((item) => item.name === 'Target')!.itemStyle).toMatchObject({ color: '#f1c21b', borderColor: '#1b1b1b', borderWidth: 1.5 });
+    expect(outlined.find((item) => item.name === 'Baseline')!.itemStyle.borderWidth).toBe(0);
+
+    // No outline is drawn when it is no wider than the line, so the swatch has none either.
+    const plain = build({ targetLineOutlineWidth: 3, actualLineOutlineWidth: 2, lineWidth: 3 });
+    expect(plain.find((item) => item.name === 'Target')!.itemStyle.borderWidth).toBe(0);
+    expect(plain.find((item) => item.name === 'Actual')!.itemStyle.borderWidth).toBe(0);
   });
 
   it('draws a dotted baseline swatch for the default baseline line type', () => {

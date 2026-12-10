@@ -23,7 +23,9 @@ body {
 }
 button,
 input,
-select,
+select {
+  font: inherit;
+}
 button,
 a,
 summary,
