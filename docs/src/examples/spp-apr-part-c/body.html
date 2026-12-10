@@ -1,0 +1,183 @@
+    <a class="skip-link" href="#report-content">Skip to report content</a>
+
+    <aside class="example-banner" aria-label="About this example">
+      <strong>Example report</strong>
+      <span>Built with A11y Charts. Illustrative data, not an official publication.</span>
+      <a href="/">Back to the chart docs</a>
+    </aside>
+
+    <header class="site-header">
+      <a class="site-header__brand" href="/">ADAPT <span>Report explorer</span></a>
+      <a href="/examples/#example-reports">All example reports</a>
+    </header>
+
+    <main id="report-content" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Docs</a></li>
+          <li><a href="/examples/#example-reports">Example reports</a></li>
+          <li aria-current="page">Part C SPP/APR</li>
+        </ol>
+      </nav>
+      <header class="page-heading">
+        <p class="page-heading__eyebrow">Hawaii · IDEA Part C · FFY 2023</p>
+        <h1>State Performance Plan / Annual Performance Report</h1>
+        <p>
+          Hawaii’s State Performance Plan/Annual Performance Report (SPP/APR) describes
+          the state’s progress implementing Part C of the Individuals with Disabilities
+          Education Act (IDEA), which serves infants and toddlers. This view focuses on
+          Child Find for infants from birth to age one.
+        </p>
+      </header>
+
+      <div class="report-layout">
+            <nav class="report-sections" aria-label="On this page">
+              <p class="report-sections__title">On this page</p>
+              <ol>
+                <li><a href="#indicator-title">Indicator 5: Child Find</a></li>
+                <li><a href="#quick-summary-title">Quick summary</a></li>
+                <li><a href="#trend">Actual vs. target over time</a></li>
+                <li><a href="#current-rate-title">FFY 2023 result</a></li>
+                <li><a href="#settings-title">Service settings</a></li>
+              </ol>
+            </nav>
+
+            <div class="report-sections-content">
+              <section class="report-card indicator-card" aria-labelledby="indicator-title">
+                <div class="report-card__header">
+                  <h2 id="indicator-title">Indicator 5: Child Find (Birth to One)</h2>
+                  <p>
+                    Child Find is the process of identifying, locating, and evaluating infants
+                    and toddlers who may need early intervention services. Indicator 5 reports
+                    the percentage of infants from birth to age one who have an Individualized
+                    Family Service Plan (IFSP).
+                  </p>
+                </div>
+
+                <details class="accordion" open>
+                  <summary>How is it measured?</summary>
+                  <div class="accordion__body">
+                    <p>
+                      Divide the number of infants from birth to age one with IFSPs by the
+                      state’s population of infants in that age range, then multiply by 100.
+                      Hawaii reports the statewide count; sampling is not used.
+                    </p>
+                  </div>
+                </details>
+              </section>
+
+              <section class="report-card quick-summary" aria-labelledby="quick-summary-title">
+                <h3 id="quick-summary-title">Quick Summary</h3>
+                <div class="quick-summary__columns">
+                  <div>
+                    <h4>Comparison to Target:</h4>
+                    <ul>
+                      <li>
+                        The <strong>FFY 2023 Child Find rate was 0.83%</strong>, which
+                        <strong>did not meet the 0.99% target</strong>. The rate decreased by
+                        <strong>0.20 percentage points</strong> from 1.03% in FFY 2022.
+                      </li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4>Comparison to Baseline:</h4>
+                    <ul>
+                      <li>
+                        Hawaii selected <strong>FFY 2018</strong> as the baseline year, when
+                        the Child Find rate was <strong>0.85%</strong>. The FFY 2023 rate was
+                        <strong>0.02 percentage points below</strong> the baseline.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+
+              <section class="report-card report-chart" id="trend" aria-label="Actual vs. target over time">
+                <a11y-target-line-chart
+                  chart-title="Indicator 5 Actual vs Target Performance"
+                  heading-level="3"
+                  value-preset="percent"
+                ></a11y-target-line-chart>
+              </section>
+
+              <section class="report-card how-to-read" aria-labelledby="how-to-read-title">
+                <h3 id="how-to-read-title">How to read this chart</h3>
+                <p><strong>Actual values:</strong> The percentage of Hawaii infants from birth to age one with an IFSP.</p>
+                <p>
+                  <strong>Target values:</strong> Hawaii’s minimum annual Child Find goals,
+                  established with stakeholder input. An actual value meets the target when it
+                  is equal to or greater than the target.
+                </p>
+                <p>
+                  <strong>Baseline value:</strong> Hawaii’s FFY 2018 starting point of 0.85%,
+                  used to assess improvement over time.
+                </p>
+              </section>
+
+              <section class="report-card current-rate" aria-labelledby="current-rate-title">
+                <p class="current-rate__eyebrow">FFY 2023 result</p>
+                <h3 id="current-rate-title">Child Find (Birth to One) rate</h3>
+                <p>
+                  Hawaii reported 125 infants from birth to age one with IFSPs out of an
+                  estimated population of 15,147. The resulting 0.83% rate was below both the
+                  0.99% target and the prior year’s 1.03% rate.
+                </p>
+
+                <a11y-bar-chart id="rate-comparison" class="report-bar-chart"></a11y-bar-chart>
+
+
+                <dl class="current-rate__status">
+                  <div>
+                    <dt>Status:</dt>
+                    <dd><span class="current-rate__badge current-rate__badge--not-met">Target not met</span></dd>
+                  </div>
+                  <div>
+                    <dt>Slippage:</dt>
+                    <dd><span class="current-rate__badge current-rate__badge--slippage">Slippage reported</span></dd>
+                  </div>
+                </dl>
+
+                <details class="slippage-details">
+                  <summary>Why did performance slip?</summary>
+                  <div class="slippage-details__body">
+                    <section aria-labelledby="slippage-explanation-title">
+                      <h4 id="slippage-explanation-title">Slippage explanation</h4>
+                      <blockquote>
+                        <p>
+                          Hawaii experienced a decrease in births from 15,272 in FFY 2022 to
+                          14,762 in FFY 2023; however, there was a slight increase in referrals
+                          from FFY 2022 and FFY 2023. In FFY 2023, less children were determined
+                          eligible. And of those found eligible, there was an increase in families
+                          who declined early intervention services even though their child was
+                          found eligible. Unfortunately, our current data system does not collect
+                          data on why families decline early intervention services. Furthermore,
+                          based on U.S. Census Bureau’s report, Hawaii’s population continues to
+                          fall in 2023, reflecting in a 0.3% population growth rate. It’s a decrease
+                          equivalent to 12 people per day.
+                        </p>
+                      </blockquote>
+
+                      <dl class="supporting-data" aria-label="Supporting birth trend reported by Hawaii">
+                        <div><dt>Births in FFY 2022</dt><dd>15,272</dd></div>
+                        <div><dt>Births in FFY 2023</dt><dd>14,762</dd></div>
+                        <div><dt>Change</dt><dd>510 fewer births</dd></div>
+                      </dl>
+                    </section>
+
+                  </div>
+                </details>
+              </section>
+
+              <section class="report-card settings-card" aria-labelledby="settings-title">
+                <h3 id="settings-title">Service settings</h3>
+                <p>Settings where the 125 infants primarily received early intervention services on their IFSP in FFY 2023.</p>
+                <a11y-bar-chart id="settings-chart" class="report-bar-chart"></a11y-bar-chart>
+              </section>
+            </div>
+          </div>
+        <footer class="report-footer">
+          <span>Part C SPP/APR example report · Hawaii · FFY 2023 · Illustrative data</span>
+          <a href="#report-content">Back to top ↑</a>
+        </footer>
+        </main>
+  

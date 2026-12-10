@@ -13,7 +13,9 @@ const routes: { route: string; include?: string[] }[] = [
   { route: '/examples/grouped-bar-charts/', include: ['.example-entry'] },
   { route: '/examples/segmented-bar-charts/', include: ['.segmented-demo'] },
   { route: '/examples/theme-comparison/', include: ['.theme-comparison'] },
-  { route: '/reports/report-demo/' },
+  { route: '/reports/spp-apr/' },
+  { route: '/reports/dispute-resolution/' },
+  { route: '/reports/spp-apr-part-c/' },
 ];
 
 for (const { route, include } of routes) {

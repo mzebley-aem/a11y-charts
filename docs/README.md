@@ -50,7 +50,7 @@ Vercel runs `npm run deploy:build` (see `vercel.json`). The deployed site is the
 docs, with the examples under `/examples/` and the report prototypes under
 `/reports/`, plus each package's standalone demo at `/demo/target-line-chart.html` and
 `/demo/bar-chart.html`. The former gallery URLs (`/spp-apr/`,
-`/dispute-resolution/`, `/segmented/`, `/demo/report-demo.html`, and the
+`/dispute-resolution/`, `/segmented/`, `/demo/report-demo.html`, `/reports/report-demo/` (now `/reports/spp-apr-part-c/`), and the
 `/gallery/` paths from this site's first preview) redirect to their new pages.
 
 ## Browser tests

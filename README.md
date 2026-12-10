@@ -249,8 +249,8 @@ Vercel runs `npm run deploy:build` and publishes `dist/site`: the
 [docs site](./docs) at `/`, including the chart examples under `/examples/` and
 the report prototypes under `/reports/`, plus the standalone demos at
 `/demo/target-line-chart.html` and `/demo/bar-chart.html`. The former gallery URLs
-(`/spp-apr/`, `/dispute-resolution/`, `/segmented/`, and
-`/demo/report-demo.html`) redirect to their new pages.
+(`/spp-apr/`, `/dispute-resolution/`, `/segmented/`,
+`/demo/report-demo.html`, and `/reports/report-demo/`, now `/reports/spp-apr-part-c/`) redirect to their new pages.
 
 Root `start`, `build`, `test`, and `typecheck` now target the active chart packages.
 `start:bar` opens the bar demo. The frozen Angular reference remains available only

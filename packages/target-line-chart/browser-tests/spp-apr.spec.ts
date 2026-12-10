@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('report switches measures, preserves share state, and keeps source uncertainty explicit', async ({
+test('report switches measures, preserves share state, and states missing history plainly', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -8,11 +8,17 @@ test('report switches measures, preserves share state, and keeps source uncertai
   await page.goto('/reports/spp-apr/');
   await expect(page.locator('#indicator-title')).toHaveText('Drop Out');
   await expect(page.locator('.result-summary')).toContainText('7.72%');
+  // One measure: nothing to choose between, so no measure buttons.
+  await expect(page.locator('#measure-nav')).toBeHidden();
   await page.getByRole('link', { name: '06 Preschool Environments' }).click();
-  await page.getByRole('button', { name: 'Measure 6B', exact: true }).click();
+  await expect(page.locator('#measure-nav')).toBeVisible();
+  await page.locator('[data-measure="6B"]').click();
+  await expect(page.locator('[data-measure="6B"]')).toHaveText(
+    '6B · Separate class, school, or facility',
+  );
   await expect(page.locator('.result-summary')).toContainText('18.29%');
-  await expect(page.locator('.result-summary')).toContainText(
-    'Target needs confirmation',
+  await expect(page.locator('.result-summary .outcome')).toHaveText(
+    'Target not met',
   );
   await expect(page.locator('.view-description')).toContainText(
     'Earlier history is unavailable',
@@ -33,29 +39,20 @@ test('report switches measures, preserves share state, and keeps source uncertai
   await page.locator('#pattern').selectOption('diagonal');
   const sharedURL = page.url();
   await page.goto(sharedURL);
-  await expect(
-    page.getByRole('button', { name: 'Measure 6B', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-measure="6B"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(
     page.getByRole('button', { name: '2023 comparison', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#pattern')).toHaveValue('diagonal');
   await page.locator('#source-notes summary').click();
   await expect(page.locator('#source-list')).toContainText(
-    'summary prints a 28.12% target',
+    'Baselines and earlier years are not available for 6B and 6C',
   );
   await expect(page.locator('#population-note')).toContainText('4,981');
-  await page.locator('#review-notes').fill('Confirm the measure 6B target.');
-  await page
-    .getByRole('button', { name: 'Save notes in this browser' })
-    .click();
-  await page.reload();
-  await expect(page.locator('#review-notes')).toHaveValue(
-    'Confirm the measure 6B target.',
-  );
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download review notes' }).click();
-  expect((await download).suggestedFilename()).toBe('spp-apr-review-notes.txt');
+  await expect(page.locator('body')).not.toContainText(/review notes|supplied|\.pdf/i);
   expect(errors).toEqual([]);
 });
 
@@ -86,11 +83,11 @@ test('report remains within the viewport and chart dialogs work with a keyboard'
         .toBeLessThanOrEqual(width);
     }
   }
-  await page.getByRole('link', { name: 'Chart examples ↗' }).click();
+  await page.getByRole('link', { name: 'All chart examples' }).click();
   await expect(page.locator('h1')).toHaveText('Examples');
 });
 
-test('native anchors keep focus and draft notes; Back and Forward restore report choices', async ({
+test('skip link moves focus; Back and Forward restore report choices', async ({
   page,
 }) => {
   await page.goto('/reports/spp-apr/');
@@ -98,15 +95,8 @@ test('native anchors keep focus and draft notes; Back and Forward restore report
   await expect(page.locator('.skip-link')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#indicator-title')).toBeFocused();
-  await page
-    .locator('#review-notes')
-    .fill('Draft to preserve while navigating.');
-  await page.locator('.review-link').click();
-  await expect(page.locator('#review-notes')).toHaveValue(
-    'Draft to preserve while navigating.',
-  );
   await page.getByRole('link', { name: '06 Preschool Environments' }).click();
-  await page.getByRole('button', { name: 'Measure 6B', exact: true }).click();
+  await page.locator('[data-measure="6B"]').click();
   await expect(page.locator('#report-status')).toContainText('Measure 6B');
   await page
     .getByRole('button', { name: '2023 comparison', exact: true })
@@ -130,13 +120,6 @@ test('native anchors keep focus and draft notes; Back and Forward restore report
     'aria-pressed',
     'true',
   );
-  await page.getByRole('link', { name: '02 Drop Out' }).click();
-  await expect(page.locator('#review-notes')).toHaveValue(
-    'Draft to preserve while navigating.',
-  );
-  await expect(page.locator('#feedback-status')).toContainText(
-    'Unsaved changes',
-  );
 });
 
 test('comparison data and explanation describe independent rates', async ({
@@ -146,7 +129,7 @@ test('comparison data and explanation describe independent rates', async ({
   const stage = page.locator('#chart-stage');
   await stage.getByRole('button', { name: 'Explain', exact: true }).click();
   await expect(stage).toContainText('percentage scale from 0% to 100%');
-  await expect(stage).toContainText('this result would not meet the target');
+  await expect(stage).toContainText('The target was not met.');
   await expect(stage).not.toContainText('The total is Unavailable');
   await expect(stage).not.toContainText('Count:');
   await stage
@@ -208,29 +191,7 @@ test('text-spacing and reflow keep the report and open data dialogs contained', 
   await page.keyboard.press('Escape');
 });
 
-test('source uncertainty is part of the 6B headline and overview', async ({
-  page,
-}) => {
-  await page.goto('/reports/spp-apr/?indicator=6&measure=6B');
-  await expect(page.locator('#overview')).toContainText(
-    'Target needs confirmation',
-  );
-  await expect(page.locator('.result-summary .outcome')).toHaveText(
-    'Target needs confirmation',
-  );
-  await expect(page.locator('.result-summary')).toContainText(
-    'detailed target (under review)',
-  );
-  await expect(page.locator('.feedback-actions button').first()).toHaveText(
-    'Download review notes',
-  );
-  await page.locator('#chart-stage').getByRole('button', { name: /^(Data|View complete data)$/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('Any target outcome using 18.29% is conditional');
-  await expect(page.getByRole('dialog')).toContainText('Target not met using the detailed target (under review)');
-  await page.keyboard.press('Escape');
-});
-
-test('reviewers can copy the current measure and reach notes without returning to the header', async ({
+test('the current measure can be shared from inside the panel', async ({
   page,
   context,
 }) => {
@@ -241,20 +202,9 @@ test('reviewers can copy the current measure and reach notes without returning t
     .getByRole('button', { name: 'Copy link to this measure', exact: true })
     .click();
   await expect(page.locator('#measure-share-status')).toContainText(
-    'Review notes are not included',
+    'Link copied',
   );
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('measure=6B');
   expect(copied).toContain('view=comparison');
-  await page
-    .getByRole('link', {
-      name: 'Add review notes for this indicator',
-      exact: true,
-    })
-    .click();
-  await expect(page.locator('#feedback')).toBeFocused();
-  await expect(page.locator('#review-notes')).toHaveAttribute(
-    'aria-describedby',
-    'feedback-context feedback-instructions',
-  );
 });

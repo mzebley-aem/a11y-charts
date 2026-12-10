@@ -1,14 +1,14 @@
     <a class="skip-link" href="#indicator-title">Skip to report</a>
-    <div class="prototype-banner">
-      <strong>Interactive mockup</strong
+    <aside class="prototype-banner" aria-label="About this example">
+      <strong>Example report</strong
       ><span
-        >For review · Based on supplied report examples, not an official
-        publication</span
-      >
-    </div>
+        >Built with A11y Charts. Illustrative data, not an official
+        publication.</span
+      ><a href="/">Back to the chart docs</a>
+    </aside>
     <header class="site-header">
       <a class="brand" href="./">ADAPT <span>Report explorer</span></a
-      ><a href="/examples/">Chart examples ↗</a>
+      ><a href="/examples/">All chart examples</a>
     </header>
     <main>
       <div class="report-intro">
@@ -19,11 +19,9 @@
           results with state targets and see how performance has changed.
         </p>
         <div class="report-actions">
-          <span class="review-badge">Design review · Version 1</span
-          ><button id="share" type="button">Copy link to this view</button
+          <button id="share" type="button">Copy link to this view</button
           ><button id="print" type="button">Print report view</button>
         </div>
-        <a class="review-link" href="#feedback">Add review notes</a>
         <p id="share-status" role="status"></p>
         <label id="share-fallback" hidden
           >Copy this view’s link<input type="text" readonly
@@ -36,13 +34,14 @@
             <div id="indicator-nav"></div>
           </nav>
           <div class="sidebar-note">
-            <strong>About this mockup</strong>
+            <strong>About this example</strong>
             <p>
-              Try the report sections, measure selectors, chart views, and
-              display settings. Use the review notes to capture feedback.
+              Each chart here is a target line chart or bar chart. Try the
+              keyboard, open the complete data, or switch chart views.
             </p>
             <a href="#source-notes">Source & data notes</a
-            ><a href="#feedback">Review notes</a>
+            ><a href="/charts/target-line-chart/">Target line chart docs</a
+            ><a href="/charts/bar-chart/">Bar chart docs</a>
           </div>
         </aside>
         <div id="report" class="report-content">
@@ -127,57 +126,21 @@
           <details id="source-notes" class="source-notes" tabindex="-1">
             <summary>Source & data notes</summary>
             <p>
-              Reference examples: Ind2.pdf, Ind5.pdf, and Ind6.pdf, supplied for
-              this prototype. Values are transcribed from those examples and
-              have not been independently validated.
+              This example is modeled on a published state SPP/APR. Values are
+              illustrative: use them to see how the charts behave, not as
+              official results.
             </p>
             <ul id="source-list"></ul>
             <p>
-              Only explicitly printed historical values are included. Planned
-              targets for 2024–2025 are mentioned in the PDFs, but their exact
-              values are not visible; they are omitted here. Missing data is
-              never treated as zero.
+              Missing data is never treated as zero. Where earlier years or a
+              baseline are not available, the chart says so instead of
+              inventing values.
             </p>
           </details>
-          <section
-            id="feedback"
-            tabindex="-1"
-            class="feedback"
-            aria-labelledby="feedback-heading"
-          >
-            <div>
-              <p class="eyebrow">Help shape the next version</p>
-              <h2 id="feedback-heading">
-                What would make this report clearer?
-              </h2>
-              <p id="feedback-instructions">
-                Save notes in this browser, or download a copy to share with the
-                team. Nothing is submitted automatically. Copying a view link
-                does not include your notes.
-              </p>
-            </div>
-            <form id="feedback-form">
-              <label for="review-notes">Review notes for this indicator</label
-              ><textarea
-                id="review-notes"
-                aria-describedby="feedback-context feedback-instructions"
-                rows="4"
-                placeholder="What worked? What was confusing? What should change?"
-              ></textarea>
-              <p class="feedback-context" id="feedback-context"></p>
-              <div class="feedback-actions">
-                <button type="button" id="download-notes">
-                  Download review notes
-                </button>
-                <button type="submit">Save notes in this browser</button>
-              </div>
-              <p role="status" id="feedback-status"></p>
-            </form>
-          </section>
         </div>
       </div>
       <footer>
-        SPP/APR report prototype · Hawaii Part B · FFY 2023<a href="#"
+        SPP/APR example report · Hawaii Part B · FFY 2023 · Illustrative data<a href="#"
           >Back to top ↑</a
         >
       </footer>
