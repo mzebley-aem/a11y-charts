@@ -249,3 +249,60 @@ describe('public contract', () => {
     expect(chart.querySelector('[role=alert]')).toBeNull();
   });
 });
+
+describe('review fixes: live region, DOM IDs, focus keys', () => {
+  it('clears an announced count when the stage is later suppressed, even with announcements off', async () => {
+    const chart = await mount(c => { c.config = { selectable: true }; });
+    const radio = chart.querySelector<HTMLInputElement>('input[value=eligible]')!;
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    expect(chart.querySelector('[role=status]')!.textContent).toContain('259');
+    const data = stages();
+    data[2]!.value = 0;
+    chart.config = { selectable: true, announceChanges: false };
+    chart.data = data;
+    chart.suppressed = true;
+    await settle();
+    expect(chart.textContent).not.toMatch(/\b259\b/);
+    expect(chart.querySelector('[role=status]')!.textContent).toBe('');
+  });
+
+  it('cancels a pending announcement when the chart renders again', async () => {
+    const chart = await mount(c => { c.config = { selectable: true }; });
+    const radio = chart.querySelector<HTMLInputElement>('input[value=eligible]')!;
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+    chart.data = [{ id: 'a', label: 'A', value: 1 }, { id: 'b', label: 'B', value: 2 }];
+    await settle();
+    expect(chart.querySelector('[role=status]')!.textContent).toBe('');
+  });
+
+  it('gives ARIA targets whitespace-free IDs even when data IDs contain spaces', async () => {
+    const data = stages().map(stage => ({ ...stage, id: `${stage.id} x`,
+      ...(stage.reasons ? { reasons: stage.reasons.map(reason => ({ ...reason, id: `${reason.id} y`, definition: '<p>D</p>' })) } : {}) }));
+    const chart = await mount(c => { c.data = data; });
+    for (const control of chart.querySelectorAll('[aria-controls]')) {
+      for (const id of control.getAttribute('aria-controls')!.split(' ')) expect(chart.querySelector(`[id="${id}"]`)).not.toBeNull();
+      expect(control.getAttribute('aria-controls')).not.toMatch(/ x\b| y\b/);
+    }
+  });
+
+  it('keeps focus on a stage whose ID is "none"', async () => {
+    const data = stages();
+    data[1]!.id = 'none';
+    const chart = await mount(c => { c.data = data; c.config = { selectable: true }; });
+    const radio = chart.querySelector<HTMLInputElement>('input[value=none]')!;
+    radio.focus();
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    expect(document.activeElement).toBe(chart.querySelector('input[value=none]'));
+  });
+
+  it('marks funnels with more than five stages so comparison switches layouts sooner', async () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({ id: `s${i}`, label: `Stage ${i}`, value: 100 - i }));
+    const chart = await mount(c => { c.data = many; });
+    expect(chart.querySelector('section')!.hasAttribute('data-many-stages')).toBe(true);
+  });
+});

@@ -96,7 +96,8 @@ a11y-stage-funnel .a11y-stage-funnel__stage-choice > .a11y-stage-funnel__choice 
 /* Comparison: a real table when there is room, one block per group when there is not.
    Only one is ever displayed, so only one is in the accessibility tree. */
 a11y-stage-funnel .a11y-stage-funnel__compare-narrow { display: none; }
-a11y-stage-funnel .a11y-stage-funnel__compare-table td { vertical-align: top; min-width: 6rem; }
+/* Cells may shrink and wrap, so no stage count can force the page to scroll sideways. */
+a11y-stage-funnel .a11y-stage-funnel__compare-table td { vertical-align: top; min-width: 0; }
 a11y-stage-funnel .a11y-stage-funnel__compare-table td > span { display: block; }
 a11y-stage-funnel .a11y-stage-funnel__compare-table .a11y-stage-funnel__bar { margin-top: .375rem; height: .625rem; }
 a11y-stage-funnel tr[data-all] th, a11y-stage-funnel tr[data-all] td { border-bottom-width: 3px; }
@@ -126,6 +127,11 @@ a11y-stage-funnel .a11y-stage-funnel__glossary > div:has(.a11y-stage-funnel__def
   }
   a11y-stage-funnel .a11y-stage-funnel__compare-wide { display: none; }
   a11y-stage-funnel .a11y-stage-funnel__compare-narrow { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+/* Funnels with more than five stages need more room before the table reads well. */
+@container (max-width: 52rem) {
+  a11y-stage-funnel [data-many-stages] .a11y-stage-funnel__compare-wide { display: none; }
+  a11y-stage-funnel [data-many-stages] .a11y-stage-funnel__compare-narrow { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Shared chrome, matching the other charts. */

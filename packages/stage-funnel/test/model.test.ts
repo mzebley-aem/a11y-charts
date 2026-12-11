@@ -286,3 +286,32 @@ describe('CSV', () => {
     expect(buildStageFunnelCsv(buildStageFunnelModel(stages))).toContain(`"'=HYPERLINK(""x"")"`);
   });
 });
+
+describe('review fixes: rounding, precision and formatting', () => {
+  it('checks the formatted share, not the arithmetic, before printing 100%', () => {
+    const model = buildStageFunnelModel([{ id: 'a', label: 'A', value: 200000 }, { id: 'b', label: 'B', value: 199999 }],
+      { config: { percentageDecimals: 3 } });
+    expect(model.stages[1]!.shareOfStartText).toBe('more than 99.999%');
+  });
+
+  it('accepts fractional reasons that exactly cover a fractional loss', () => {
+    const model = buildStageFunnelModel([{ id: 'a', label: 'A', value: 0.7 },
+      { id: 'b', label: 'B', value: 0.4, reasons: [{ id: 'r', label: 'R', value: 0.3 }] }], { config: { countDecimals: 1 } });
+    expect(model.error).toBeNull();
+    expect(model.stages[0]!.lossToNext!.reasonsNote).toBe('');
+  });
+
+  it('treats fractional losses that differ only by floating-point error as a tie', () => {
+    const model = buildStageFunnelModel([{ id: 'a', label: 'A', value: 1 }, { id: 'b', label: 'B', value: 0.7 }, { id: 'c', label: 'C', value: 0.4 }],
+      { config: { countDecimals: 1 } });
+    expect(model.stages.filter(stage => stage.lossToNext?.isBiggest)).toHaveLength(2);
+  });
+
+  it('formats the starting share like every other share in the table and CSV', () => {
+    const model = buildStageFunnelModel(ciid(), { config: { percentageDecimals: 2, locale: 'fr-FR' } });
+    const csv = buildStageFunnelCsv(model);
+    expect(csv.split('\r\n')[1]).toContain(model.stages[0]!.shareOfStartValueText);
+    expect(model.stages[0]!.shareOfStartValueText).toBe(new Intl.NumberFormat('fr-FR', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(1));
+    expect(csv).not.toMatch(/(^|,)100%(,|$)/m);
+  });
+});

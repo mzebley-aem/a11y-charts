@@ -84,6 +84,7 @@ export class A11yStageFunnelElement extends HTMLElement {
   #hasRendered = false;
   #dirtyData = false;
   #announceSelection = false;
+  #liveGeneration = 0;
   #id = ++serial;
   readonly instanceId = `${TAG}-${this.#id}`;
   #live = document.createElement('div');
@@ -235,6 +236,10 @@ export class A11yStageFunnelElement extends HTMLElement {
       this.#dialogLayer.replaceChildren();
     }
     root.replaceChildren();
+    // Every render clears the live region and cancels any pending announcement, so a value
+    // announced earlier never outlives the model that produced it, whatever announceChanges says.
+    const liveGeneration = ++this.#liveGeneration;
+    this.#live.textContent = '';
     const attr = (name: string) => this.getAttribute(name);
     const c = resolveConfig({
       ...this.#config,
@@ -274,6 +279,7 @@ export class A11yStageFunnelElement extends HTMLElement {
     }
 
     const wrap = el('section', undefined, 'chart');
+    if (model.stages.length > 5) wrap.dataset.manyStages = '';
     root.append(wrap);
     const heading = el(`h${c.headingLevel}` as 'h2', this.chartTitle || t('title'), 'title');
     heading.tabIndex = -1;
@@ -319,10 +325,12 @@ export class A11yStageFunnelElement extends HTMLElement {
     if (model.selected) wrap.append(el('p', model.selected.sentence, 'selected-summary'));
 
     const definitions: HTMLElement[] = [];
-    const addDefinition = (parent: HTMLElement, html: string, key: string) => {
+    // DOM IDs come from counters, not data IDs, which may contain spaces that would split aria-controls.
+    let reasonsCount = 0;
+    const addDefinition = (parent: HTMLElement, html: string) => {
       if (!html || !(c.showGlossary && c.showActions)) return;
       const definition = el('div', undefined, 'definition');
-      definition.id = `${this.instanceId}-definition-${key}`;
+      definition.id = `${this.instanceId}-definition-${definitions.length + 1}`;
       definition.append(renderSafeHtml(html));
       parent.append(definition);
       definitions.push(definition);
@@ -361,11 +369,11 @@ export class A11yStageFunnelElement extends HTMLElement {
         button.dataset.focusKey = key;
         const list = el('ul', undefined, 'reasons');
         list.setAttribute('role', 'list');
-        list.id = `${this.instanceId}-reasons-${loss.toId}`;
+        list.id = `${this.instanceId}-reasons-${++reasonsCount}`;
         button.setAttribute('aria-controls', list.id);
         for (const reason of loss.reasons) {
           const item = el('li', reason.sentence);
-          addDefinition(item, reason.definition, `reason-${reason.id}`);
+          addDefinition(item, reason.definition);
           list.append(item);
         }
         setDisclosure(button, list, this.#openReasons.has(loss.toId));
@@ -389,7 +397,7 @@ export class A11yStageFunnelElement extends HTMLElement {
         if (!stage.definition) continue;
         const item = el('div');
         item.append(el('strong', stage.label));
-        addDefinition(item, stage.definition, `stage-${stage.id}`);
+        addDefinition(item, stage.definition);
         glossary.append(item);
       }
       if (glossary.childElementCount) visual.append(glossary);
@@ -486,8 +494,7 @@ export class A11yStageFunnelElement extends HTMLElement {
       ? (model.selected?.sentence ?? t('noStageSelected'))
       : this.#dirtyData && c.announceChanges && wasRendered ? t('announcementDataUpdated') : '';
     if (announcement && c.announceChanges) {
-      this.#live.textContent = '';
-      queueMicrotask(() => { if (this.isConnected) this.#live.textContent = announcement; });
+      queueMicrotask(() => { if (this.isConnected && liveGeneration === this.#liveGeneration) this.#live.textContent = announcement; });
     }
     this.#announceSelection = false;
     this.#dirtyData = false;
@@ -507,7 +514,7 @@ export class A11yStageFunnelElement extends HTMLElement {
     figures: (stage: StageFunnelStageRow, first: StageFunnelStageRow) => HTMLElement;
     bar: (ratio: number) => HTMLElement;
     lossBlock: (loss: StageFunnelLoss) => HTMLElement;
-    addDefinition: (parent: HTMLElement, html: string, key: string) => void;
+    addDefinition: (parent: HTMLElement, html: string) => void;
     t: (key: MessageKey, values?: Record<string, unknown>) => string;
     selectable: boolean;
   }): HTMLElement {
@@ -523,7 +530,7 @@ export class A11yStageFunnelElement extends HTMLElement {
       input.name = name;
       input.value = value;
       input.checked = checked;
-      input.dataset.focusKey = `stage:${value || 'none'}`;
+      input.dataset.focusKey = `stage:${value}`;
       input.addEventListener('change', () => { if (input.checked) this.#select(value || null); });
       const label = el('label', undefined, 'choice');
       label.append(input, el('span', labelText, 'stage-label'));
@@ -547,7 +554,7 @@ export class A11yStageFunnelElement extends HTMLElement {
         head.append(badge);
       }
       item.append(head);
-      addDefinition(item, stage.definition, `stage-${stage.id}`);
+      addDefinition(item, stage.definition);
       item.append(figures(stage, first), bar(stage.ratio));
       if (stage.lossToNext) item.append(lossBlock(stage.lossToNext));
       list.append(item);

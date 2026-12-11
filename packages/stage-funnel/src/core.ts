@@ -123,6 +123,8 @@ export interface StageFunnelStageRow {
   countText: string;
   shareOfStart: number | null;
   shareOfStartText: string;
+  /** The share of the start as a bare formatted percentage for table cells: the start itself reads as 100% in the locale's format. */
+  shareOfStartValueText: string;
   /** Bar length, 0 to 1. Zero for values that are not reported or suppressed. */
   ratio: number;
   isStart: boolean;
@@ -407,14 +409,22 @@ function createTools(options: StageFunnelOptions, c: ResolvedA11yStageFunnelConf
   const share = (ratio: number, id?: string, label?: string) => {
     const authored = custom(ratio, 'percentage', id, label);
     if (authored) return authored;
+    // Compare what readers would see, not floating-point arithmetic, which can disagree with the formatter.
     const step = 1 / 10 ** (c.percentageDecimals + 2);
-    const rounded = Math.round(ratio / step) * step;
-    if (ratio > 0 && rounded === 0) return msg('lessThan', { value: percentFormat(step, c.percentageDecimals) });
-    if (ratio < 1 && rounded >= 1) return msg('moreThan', { value: percentFormat(1 - step, c.percentageDecimals) });
-    return percentFormat(ratio, c.percentageDecimals);
+    const formatted = percentFormat(ratio, c.percentageDecimals);
+    if (ratio > 0 && formatted === percentFormat(0, c.percentageDecimals)) return msg('lessThan', { value: percentFormat(step, c.percentageDecimals) });
+    if (ratio < 1 && formatted === percentFormat(1, c.percentageDecimals)) return msg('moreThan', { value: percentFormat(1 - step, c.percentageDecimals) });
+    return formatted;
   };
   return { msg, count, withUnit, share, list: items => listFormat.format(items), suppressed: options.suppressed === true };
 }
+
+// Losses are differences of counts, so fractional counts pick up floating-point error
+// (0.7 - 0.4 is 0.29999999999999993). Compare with a tolerance scaled to the values.
+const EPSILON = 1e-9;
+const tolerance = (a: number, b: number) => EPSILON * Math.max(1, Math.abs(a), Math.abs(b));
+const exceeds = (a: number, b: number) => a - b > tolerance(a, b);
+const nearlyEqual = (a: number, b: number) => Math.abs(a - b) <= tolerance(a, b);
 
 interface StagesResult {
   stages: StageFunnelStageRow[];
@@ -473,7 +483,9 @@ function buildStages(stages: A11yStageFunnelStage[], values: (stage: A11yStageFu
       : msg('stageCount', { label: stage.label, count: countText });
     const ratio = value !== null && scale > 0 ? Math.min(1, value / scale) : 0;
     return { id: stage.id, label: stage.label, definition: stage.definition ?? '', value, status, valueText, countText,
-      shareOfStart, shareOfStartText, ratio, isStart: index === 0, sentence, lossToNext: null };
+      shareOfStart, shareOfStartText,
+      shareOfStartValueText: index === 0 && value !== null && startUsable ? t.share(1, stage.id, stage.label) : shareOfStartText,
+      ratio, isStart: index === 0, sentence, lossToNext: null };
   });
   const leftOut = { suppressed: false, missing: false };
   for (let index = 1; index < stages.length; index += 1) {
@@ -517,7 +529,7 @@ function buildStages(stages: A11yStageFunnelStage[], values: (stage: A11yStageFu
     });
     const reportedReasons = reasons.filter(reason => reason.status === 'reported');
     const reportedSum = reportedReasons.reduce((sum, reason) => sum + reason.value!, 0);
-    if (!errorCode && count !== null && reportedSum > count) {
+    if (!errorCode && count !== null && exceeds(reportedSum, count)) {
       errorCode = 'validationReasonsExceedLoss';
       errorParams = { label };
     }
@@ -528,14 +540,14 @@ function buildStages(stages: A11yStageFunnelStage[], values: (stage: A11yStageFu
     const reasonsNote = !reasons.length ? ''
       : anySuppressed ? msg('reasonsSuppressed')
       : anyMissing ? msg('reasonsIncomplete')
-      : count !== null && reasonsRecorded !== null && reasonsRecorded < count
+      : count !== null && reasonsRecorded !== null && exceeds(count, reasonsRecorded)
         ? msg('reasonsRecorded', { recorded: t.count(reasonsRecorded), loss: countValueText }) : '';
     before.lossToNext = { fromId: before.id, toId: row.id, label, count, status, valueText: countValueText, countText, shareOfPrevious, shareOfPreviousText,
       isBiggest: false, sentence, reasons, reasonsRecorded, reasonsNote };
   }
   const losses = rows.flatMap(row => row.lossToNext ? [row.lossToNext] : []);
   const largest = Math.max(0, ...losses.map(loss => loss.count ?? 0));
-  const biggest = largest > 0 ? losses.filter(loss => loss.count === largest) : [];
+  const biggest = largest > 0 ? losses.filter(loss => loss.count !== null && nearlyEqual(loss.count, largest)) : [];
   for (const loss of biggest) {
     loss.isBiggest = true;
     loss.sentence = msg('biggestLossPrefix', { sentence: loss.sentence });
@@ -698,20 +710,19 @@ export interface StageFunnelTable {
 
 export function buildStageFunnelTable(model: StageFunnelModel, messages?: MessageDictionary): StageFunnelTable {
   const msg = (key: MessageKey, values: Record<string, unknown> = {}) => formatMessage(key, messages, values);
-  const startShare = (stage: StageFunnelStageRow) => stage.isStart && stage.value !== null && stage.value > 0 ? '100%' : stage.shareOfStartText;
   if (model.comparison) {
     return {
       headers: [msg('csvGroupHeader'), ...model.stages.flatMap(stage => [
         msg('csvGroupStageCountHeader', { label: stage.label }), msg('csvGroupStageShareHeader', { label: stage.label })]), msg('csvNoteHeader')],
       rows: model.comparison.groups.map(group => ({ kind: 'group' as const, id: group.id,
-        cells: [group.label, ...group.stages.flatMap(stage => [stage.valueText, startShare(stage)]), group.isSmall ? msg('smallGroup') : ''] }))
+        cells: [group.label, ...group.stages.flatMap(stage => [stage.valueText, stage.shareOfStartValueText]), group.isSmall ? msg('smallGroup') : ''] }))
     };
   }
   const first = model.stages[0];
   const rows: StageFunnelTable['rows'] = [];
   model.stages.forEach((stage, index) => {
     const loss = index > 0 ? model.stages[index - 1]!.lossToNext : null;
-    rows.push({ kind: 'stage', id: stage.id, cells: [stage.label, stage.valueText, startShare(stage),
+    rows.push({ kind: 'stage', id: stage.id, cells: [stage.label, stage.valueText, stage.shareOfStartValueText,
       loss ? loss.valueText : '', loss ? loss.shareOfPreviousText : '', ''] });
     if (loss) for (const reason of loss.reasons) {
       rows.push({ kind: 'reason', id: reason.id, cells: [msg('csvReasonLabel', { loss: loss.label, label: reason.label }), reason.valueText, '', '', '',
