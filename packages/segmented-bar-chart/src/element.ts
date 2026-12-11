@@ -332,6 +332,7 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
       messages: this.#messages,
       suppressed: this.suppressed,
       filtered: this.filtered,
+      totalLabel: this.#totalLabel,
       ...(this.#formatValue ? { formatValue: this.#formatValue } : {}),
     };
     const model = buildSegmentedBarModel(this.#data, opts);
