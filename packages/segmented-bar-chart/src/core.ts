@@ -108,6 +108,8 @@ export interface SegmentedOptions {
   total?: number | null;
   suppressed?: boolean;
   filtered?: boolean;
+  /** Names the reference total in comparison sentences, such as "children exiting Part C". */
+  totalLabel?: string;
   config?: A11ySegmentedBarChartConfig;
   messages?: MessageDictionary;
   formatValue?: A11ySegmentedBarChartValueFormatter;
@@ -151,6 +153,7 @@ export const ENGLISH_MESSAGES = {
   detailsPreview: 'Preview. Select to keep details open.', detailsPinned: 'Kept open. Select again to close.',
   summaryCategoryValue: '{label}: {value}.', summaryCategoryShare: '{label}: {value} ({percentage}).',
   summaryComparison: '{label}: {value}, equivalent to {percentage} of the reference total.',
+  summaryComparisonOf: '{label}: {value}, {percentage} of {total} {totalLabel}.',
   announcementDataUpdated: 'Chart data updated.',
   dialogUnsupported: 'This browser cannot open the data dialog. Use the inline data view.',
   dialogUnavailable: 'The data dialog could not open. Try again or use the inline data view.',
@@ -325,9 +328,13 @@ export function buildSegmentedBarModel(input: A11ySegmentedBarChartDatum[], opti
   const warning = overflow ? msg('overflow') : c.mode === 'breakdown' && data.length && !complete ? msg('incomplete') :
     total === 0 && !suppressedTotal ? msg('zeroTotal') : c.mode === 'comparison' && rows[0]?.percentage != null && rows[0].percentage > 1 ? msg('exceedsTotal') : null;
   const error = errorCode ? msg(errorCode, groupedHighlight ? { id: groupedHighlight.id, label: groupedHighlight.label } : {}) : null;
+  const totalLabel = typeof options.totalLabel === 'string' ? options.totalLabel.trim() : '';
+  // A named reference total reads as "88% of 298 children exiting Part C" instead of "the reference total".
+  const comparisonKey: MessageKey = totalLabel && total !== null && !suppressedTotal ? 'summaryComparisonOf' : 'summaryComparison';
+  const comparisonTotal = total !== null && !suppressedTotal ? fmt(total, 'total') : '';
   const summaryRows = displaySegments.map(segment => segment.kind === 'category' ? segment.row : segment);
   const summary = error ?? (summaryRows.length ? summaryRows.map(row => msg(row.percentage === null ? 'summaryCategoryValue' :
-    c.mode === 'comparison' ? 'summaryComparison' : 'summaryCategoryShare', { label: row.label, value: row.valueText, percentage: row.percentageText })).join(' ') : msg('empty'));
+    c.mode === 'comparison' ? comparisonKey : 'summaryCategoryShare', { label: row.label, value: row.valueText, percentage: row.percentageText, total: comparisonTotal, totalLabel })).join(' ') : msg('empty'));
   const modelTotal = suppressedTotal ? null : total;
   const totalText = modelTotal !== null ? fmt(modelTotal, 'total') : msg(suppressedTotal ? 'suppressedValue' : 'totalUnavailable');
   return { rows, displaySegments, total: modelTotal, totalText, error, errorCode, warning, summary };

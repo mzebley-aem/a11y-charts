@@ -5,6 +5,7 @@ import { validStorageKey } from '../../chart-core/src/ui/disclosure-preference.j
 
 const defaults: ResolvedA11yBarChartConfig = {
   scaleMode: 'largest',
+  summaryStyle: 'largest',
   inferTotal: true,
   dataView: 'dialog',
   percentScale: 'whole',
@@ -44,6 +45,7 @@ export function resolveConfig(config: A11yBarChartConfig | null | undefined = un
   if (!config || typeof config !== 'object') return { ...defaults };
   return {
     scaleMode: config.scaleMode === 'population-share' ? 'population-share' : 'largest',
+    summaryStyle: config.summaryStyle === 'sequence' ? 'sequence' : 'largest',
     inferTotal: typeof config.inferTotal === 'boolean' ? config.inferTotal : defaults.inferTotal,
     ...(typeof config.scaleMaximum === 'number' && Number.isFinite(config.scaleMaximum) && config.scaleMaximum > 0
       ? { scaleMaximum: config.scaleMaximum }

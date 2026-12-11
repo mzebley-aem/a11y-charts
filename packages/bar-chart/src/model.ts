@@ -22,6 +22,12 @@ export interface A11yBarChartDatum {
 
 export interface A11yBarChartConfig {
   scaleMode?: 'largest' | 'population-share';
+  /**
+   * How the generated summary reads. 'largest' (default) names the largest category. 'sequence' is
+   * for ordered categories such as stages or years: it states the first and last values and the
+   * largest change between neighbouring categories, in the order the data is given.
+   */
+  summaryStyle?: 'largest' | 'sequence';
   /** Infer a missing total from complete rows. Defaults true for the base chart. */
   inferTotal?: boolean;
   /** Shared count scale across views. Positive finite values only. */
@@ -72,6 +78,7 @@ export interface A11yBarChartConfig {
 
 export interface ResolvedA11yBarChartConfig {
   scaleMode: 'largest' | 'population-share';
+  summaryStyle: 'largest' | 'sequence';
   inferTotal: boolean;
   scaleMaximum?: number;
   dataView: 'dialog' | 'inline' | 'none';

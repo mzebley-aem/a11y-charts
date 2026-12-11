@@ -135,6 +135,27 @@ export function buildBarModel(data: readonly A11yBarChartDatum[], options: BarMo
       definition: datum.definition ?? '', narrative };
   });
 
+  const count = (value: number, row?: A11yBarChartRow): string => formatValue(
+    { value, series: 'count', locale: config.locale, ...(row ? { id: row.id, label: row.label } : {}) },
+    () => numberFormat(value, config.countDecimals));
+  // Ordered categories: name the endpoints and the largest step between neighbours, in source order.
+  const sequenceSummary = (ordered: A11yBarChartRow[]): string => {
+    const first = ordered[0]!;
+    const last = ordered[ordered.length - 1]!;
+    let step = -1;
+    let size = 0;
+    for (let index = 1; index < ordered.length; index += 1) {
+      const change = Math.abs(ordered[index]!.value! - ordered[index - 1]!.value!);
+      if (change > size) { size = change; step = index; }
+    }
+    const lead = msg('summarySequence', { firstLabel: first.label, firstValue: first.valueText, lastLabel: last.label, lastValue: last.valueText });
+    if (step < 0) return `${lead} ${msg('summarySequenceUnchanged')}`;
+    const from = ordered[step - 1]!;
+    const to = ordered[step]!;
+    return `${lead} ${msg(to.value! < from.value! ? 'summarySequenceDecrease' : 'summarySequenceIncrease', {
+      difference: count(size), fromLabel: from.label, fromValue: from.valueText, toLabel: to.label, toValue: to.valueText
+    })}`;
+  };
   let summary: string;
   if (!data.length) summary = msg('summaryNoData');
   else if (rows.every((row) => row.status === 'reported' && row.value === 0)) {
@@ -148,6 +169,8 @@ export function buildBarModel(data: readonly A11yBarChartDatum[], options: BarMo
       summary = msg('summaryReportedCategory', {
         label: first.label, value: first.valueText
       });
+    } else if (config.summaryStyle === 'sequence' && available.length > 1) {
+      summary = sequenceSummary(available);
     } else {
       const largestValue = available.reduce((largest, row) => Math.max(largest, row.value ?? 0), 0);
       const leaders = available.filter((row) => row.value === largestValue);

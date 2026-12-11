@@ -28,7 +28,7 @@ describe('bar chart validation and configuration', () => {
     result.data[0]!.label = 'changed';
     expect(source[0]!.label).toBe('A');
     expect(resolveConfig({ locale: 'no_such_locale', countDecimals: -1, headingLevel: 9 } as unknown as A11yBarChartConfig)).toEqual({
-      scaleMode: 'largest', inferTotal: true, dataView: 'dialog', percentScale: 'whole', showSummary: true, showContext: true,
+      scaleMode: 'largest', summaryStyle: 'largest', inferTotal: true, dataView: 'dialog', percentScale: 'whole', showSummary: true, showContext: true,
       showActions: true, showExplanation: true, showGlossary: true, showExport: true, explanationExpanded: false,
       glossaryExpanded: false, showCounts: true, showPercentages: true, showTotal: true, showZeroValues: true, showDetails: false, locale: 'en-US', countDecimals: 0,
       percentageDecimals: 2, headingLevel: 2, announceChanges: true,

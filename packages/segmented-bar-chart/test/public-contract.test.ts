@@ -192,3 +192,58 @@ describe('data view, percent scale, and export attributes', () => {
     expect(text.slice(1).startsWith('\ufeff')).toBe(false);
   });
 });
+
+describe('compact comparison headline', () => {
+  it('leads a compact comparison with its value, not the reference total', async () => {
+    const chart = new A11ySegmentedBarChartElement();
+    chart.chartTitle = 'Referred to Part B';
+    chart.data = [{ id: 'referred', label: 'Referred', value: 261 }];
+    chart.total = 298;
+    chart.totalLabel = 'children exiting Part C';
+    chart.config = { mode: 'comparison', presentation: 'compact' };
+    document.body.append(chart); await settle();
+    const headline = chart.querySelector('.a11y-segmented-bar-chart__total');
+    expect(headline?.querySelector('strong')?.textContent).toBe('261');
+    expect(headline?.querySelector('span')?.textContent).toBe('of 298 children exiting Part C');
+  });
+
+  it('keeps a compact breakdown as a total card', async () => {
+    const chart = setup();
+    chart.config = { presentation: 'compact', highlightedId: 'a' };
+    document.body.append(chart); await settle();
+    expect(chart.querySelector('.a11y-segmented-bar-chart__total strong')?.textContent).toBe('10');
+  });
+});
+
+describe('comparison sentence', () => {
+  const comparison = () => {
+    const chart = new A11ySegmentedBarChartElement();
+    chart.chartTitle = 'Referred to Part B';
+    chart.data = [{ id: 'referred', label: 'Referred', value: 261 }];
+    chart.total = 298;
+    chart.config = { mode: 'comparison', percentageDecimals: 0 };
+    return chart;
+  };
+  const summary = (chart: Element) => chart.querySelector('.a11y-segmented-bar-chart__summary')?.textContent;
+
+  it('names the reference total with totalLabel', async () => {
+    const chart = comparison(); chart.totalLabel = 'children exiting Part C';
+    document.body.append(chart); await settle();
+    expect(summary(chart)).toBe('Referred: 261, 88% of 298 children exiting Part C.');
+  });
+
+  it('falls back to "the reference total" without a label, and follows label changes', async () => {
+    const chart = comparison();
+    document.body.append(chart); await settle();
+    expect(summary(chart)).toBe('Referred: 261, equivalent to 88% of the reference total.');
+    chart.totalLabel = 'children exiting Part C'; await settle();
+    expect(summary(chart)).toBe('Referred: 261, 88% of 298 children exiting Part C.');
+  });
+
+  it('never exposes a suppressed total in the sentence', async () => {
+    const chart = comparison(); chart.totalLabel = 'children exiting Part C';
+    chart.total = 0; chart.suppressed = true;
+    document.body.append(chart); await settle();
+    expect(summary(chart)).not.toContain('of 0');
+  });
+});
