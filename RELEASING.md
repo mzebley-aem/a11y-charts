@@ -5,6 +5,7 @@ The three chart packages publish together to GitHub Packages at one shared versi
 - `@mzebley-aem/target-line-chart`
 - `@mzebley-aem/bar-chart`
 - `@mzebley-aem/segmented-bar-chart`
+- `@mzebley-aem/stage-funnel`
 
 GitHub Packages requires the npm scope to match the owning account, which is why
 the scope is `@mzebley-aem`. Published packages have no runtime dependencies

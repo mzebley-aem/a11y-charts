@@ -1,0 +1,193 @@
+/* Light-DOM styles are scoped to the component; shared tokens remain inherited. */
+a11y-stage-funnel,
+a11y-stage-funnel .a11y-stage-funnel__root,
+a11y-stage-funnel .a11y-stage-funnel__dialog-layer {
+  display: block;
+  min-width: 0;
+  color: var(--a11y-stage-funnel-text, var(--a11y-charts-text, #1b1b1b));
+  font-family: var(--a11y-stage-funnel-font, var(--a11y-charts-font-family, system-ui, sans-serif));
+  font-size: var(--a11y-stage-funnel-font-size, var(--a11y-charts-font-size, 1rem));
+  line-height: var(--a11y-stage-funnel-line-height, var(--a11y-charts-line-height, 1.5));
+}
+a11y-stage-funnel .a11y-stage-funnel__root,
+a11y-stage-funnel .a11y-stage-funnel__dialog-layer {
+  --funnel-ink: var(--a11y-stage-funnel-color, var(--a11y-charts-color, #1d467e));
+  --funnel-muted: var(--a11y-stage-funnel-muted, var(--a11y-charts-muted, #4b5b68));
+  --funnel-surface: var(--a11y-stage-funnel-surface, var(--a11y-charts-surface, #fff));
+  --funnel-border: var(--a11y-stage-funnel-border, var(--a11y-charts-border, #c6cace));
+  --funnel-track: var(--a11y-stage-funnel-track, #e6e8ea);
+  --funnel-focus: var(--a11y-stage-funnel-focus, var(--a11y-charts-focus, #005ea8));
+  --funnel-highlight: var(--a11y-stage-funnel-highlight, #8a3b12);
+  --funnel-space: var(--a11y-stage-funnel-space, 1rem);
+  --funnel-bar-height: var(--a11y-stage-funnel-bar-height, 1rem);
+  --funnel-radius: var(--a11y-stage-funnel-border-radius, .25rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+a11y-stage-funnel .a11y-stage-funnel__chart { container-type: inline-size; min-width: 0; }
+a11y-stage-funnel .a11y-stage-funnel__title {
+  margin: 0 0 .5rem;
+  font-size: var(--a11y-stage-funnel-title-font-size, var(--a11y-charts-heading-font-size, 1.5rem));
+  line-height: 1.3;
+  font-weight: 700;
+}
+a11y-stage-funnel p { margin: .5rem 0; }
+a11y-stage-funnel .a11y-stage-funnel__subtitle,
+a11y-stage-funnel .a11y-stage-funnel__flag { color: var(--funnel-muted); }
+a11y-stage-funnel .a11y-stage-funnel__summary { font-size: 1.0625rem; max-width: 70ch; }
+a11y-stage-funnel .a11y-stage-funnel__selected-summary {
+  padding: .5rem .75rem;
+  border-inline-start: 4px solid var(--funnel-ink);
+  background: color-mix(in srgb, var(--funnel-ink) 6%, var(--funnel-surface));
+}
+
+/* Stages: one list item per stage. Bars share a left edge so lengths compare honestly. */
+a11y-stage-funnel .a11y-stage-funnel__stage-choice { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0; }
+a11y-stage-funnel .a11y-stage-funnel__stage-choice > legend { padding: 0; margin-bottom: .5rem; font-weight: 650; }
+a11y-stage-funnel .a11y-stage-funnel__stages { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .25rem; }
+a11y-stage-funnel .a11y-stage-funnel__stage {
+  display: grid;
+  grid-template-columns: minmax(10rem, 2fr) minmax(0, 3fr);
+  grid-template-areas: "head bar" "figures bar" "definition definition" "loss loss";
+  column-gap: var(--funnel-space);
+  align-items: center;
+  padding: .5rem .75rem;
+  border: 2px solid transparent;
+  border-radius: var(--funnel-radius);
+}
+a11y-stage-funnel .a11y-stage-funnel__stage[data-selected] { border-color: var(--funnel-ink); border-width: 3px; }
+a11y-stage-funnel .a11y-stage-funnel__stage-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
+a11y-stage-funnel .a11y-stage-funnel__stage-label { font-weight: 700; }
+a11y-stage-funnel .a11y-stage-funnel__selected-badge { font-size: .875rem; font-weight: 700; color: var(--funnel-ink); }
+a11y-stage-funnel .a11y-stage-funnel__figures { grid-area: figures; margin: 0; display: flex; flex-wrap: wrap; gap: 0 .75rem; align-items: baseline; }
+a11y-stage-funnel .a11y-stage-funnel__count { font-weight: 650; font-variant-numeric: tabular-nums; }
+a11y-stage-funnel .a11y-stage-funnel__share { color: var(--funnel-muted); }
+a11y-stage-funnel .a11y-stage-funnel__stage > .a11y-stage-funnel__definition { grid-area: definition; margin: .25rem 0; }
+a11y-stage-funnel .a11y-stage-funnel__bar {
+  grid-area: bar;
+  height: var(--funnel-bar-height);
+  background: var(--funnel-track);
+  border-radius: var(--funnel-radius);
+  overflow: hidden;
+}
+a11y-stage-funnel .a11y-stage-funnel__fill { display: block; height: 100%; background: var(--funnel-ink); }
+a11y-stage-funnel .a11y-stage-funnel__loss {
+  grid-area: loss;
+  margin: .5rem 0 .25rem;
+  padding: .25rem .75rem;
+  border-inline-start: 2px solid var(--funnel-border);
+}
+/* The biggest loss is named in its text; weight and colour only add to that. */
+a11y-stage-funnel .a11y-stage-funnel__loss[data-biggest] { border-inline-start: 6px solid var(--funnel-highlight); font-weight: 650; }
+a11y-stage-funnel .a11y-stage-funnel__loss-line { margin: 0; display: flex; gap: .5rem; align-items: baseline; }
+a11y-stage-funnel .a11y-stage-funnel__loss-line > * { min-width: 0; }
+a11y-stage-funnel .a11y-stage-funnel__loss-glyph { flex: none; color: var(--funnel-muted); }
+a11y-stage-funnel .a11y-stage-funnel__loss[data-biggest] .a11y-stage-funnel__loss-glyph { color: var(--funnel-highlight); }
+a11y-stage-funnel .a11y-stage-funnel__reasons-toggle { margin-top: .5rem; font-weight: 400; }
+a11y-stage-funnel .a11y-stage-funnel__reasons { margin: .5rem 0; padding-inline-start: 1.25rem; font-weight: 400; }
+a11y-stage-funnel .a11y-stage-funnel__reasons li + li { margin-top: .25rem; }
+a11y-stage-funnel .a11y-stage-funnel__reasons-note { font-weight: 400; color: var(--funnel-muted); }
+
+/* Choosing a stage uses native radios: one tab stop, arrow keys, and "2 of 5, selected" for free. */
+a11y-stage-funnel .a11y-stage-funnel__choice { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+a11y-stage-funnel .a11y-stage-funnel__choice input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--funnel-ink); }
+a11y-stage-funnel .a11y-stage-funnel__stage-choice > .a11y-stage-funnel__choice { margin-inline-start: .75rem; }
+
+/* Comparison: a real table when there is room, one block per group when there is not.
+   Only one is ever displayed, so only one is in the accessibility tree. */
+a11y-stage-funnel .a11y-stage-funnel__compare-narrow { display: none; }
+a11y-stage-funnel .a11y-stage-funnel__compare-table td { vertical-align: top; min-width: 6rem; }
+a11y-stage-funnel .a11y-stage-funnel__compare-table td > span { display: block; }
+a11y-stage-funnel .a11y-stage-funnel__compare-table .a11y-stage-funnel__bar { margin-top: .375rem; height: .625rem; }
+a11y-stage-funnel tr[data-all] th, a11y-stage-funnel tr[data-all] td { border-bottom-width: 3px; }
+a11y-stage-funnel .a11y-stage-funnel__small-group {
+  display: block;
+  margin-top: .25rem;
+  font-size: .875rem;
+  font-weight: 400;
+  color: var(--funnel-muted);
+}
+a11y-stage-funnel .a11y-stage-funnel__compare-narrow { list-style: none; margin: 1rem 0 0; padding: 0; gap: 1rem; }
+a11y-stage-funnel .a11y-stage-funnel__group { padding: .75rem; border: 1px solid var(--funnel-border); border-radius: var(--funnel-radius); }
+a11y-stage-funnel .a11y-stage-funnel__group[data-all] { border-width: 3px; }
+a11y-stage-funnel .a11y-stage-funnel__group-title { margin: 0; }
+a11y-stage-funnel .a11y-stage-funnel__group-title .a11y-stage-funnel__small-group { display: inline; margin: 0 0 0 .5rem; }
+a11y-stage-funnel .a11y-stage-funnel__group-stages { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+a11y-stage-funnel .a11y-stage-funnel__group-stage .a11y-stage-funnel__figures { margin: 0; }
+a11y-stage-funnel .a11y-stage-funnel__group-stage .a11y-stage-funnel__bar { height: .625rem; margin-top: .25rem; }
+a11y-stage-funnel .a11y-stage-funnel__glossary { margin-top: 1rem; }
+a11y-stage-funnel .a11y-stage-funnel__glossary > div:has(.a11y-stage-funnel__definition[hidden]) { display: none; }
+
+@container (max-width: 36rem) {
+  a11y-stage-funnel .a11y-stage-funnel__stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "figures" "bar" "definition" "loss";
+    row-gap: .25rem;
+  }
+  a11y-stage-funnel .a11y-stage-funnel__compare-wide { display: none; }
+  a11y-stage-funnel .a11y-stage-funnel__compare-narrow { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Shared chrome, matching the other charts. */
+a11y-stage-funnel .a11y-stage-funnel__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin: calc(var(--funnel-space) * 1.5) 0 var(--funnel-space);
+  padding-top: var(--funnel-space);
+  border-top: 1px solid var(--funnel-border);
+}
+a11y-stage-funnel .a11y-stage-funnel__toolbar:empty { display: none; }
+a11y-stage-funnel .a11y-stage-funnel__toolbar button[aria-expanded="true"] { background: color-mix(in srgb, var(--funnel-ink) 10%, var(--funnel-surface)); }
+a11y-stage-funnel .a11y-stage-funnel__plain-language { margin: 0 0 1rem; padding: 1rem; background: var(--a11y-charts-plain-language-background, #e7f6f8); }
+a11y-stage-funnel .a11y-stage-funnel__plain-language-title { margin: 0 0 .5rem; font-size: 1.125rem; }
+a11y-stage-funnel .a11y-stage-funnel__plain-language > :last-child { margin-block-end: 0; }
+a11y-stage-funnel button,
+a11y-stage-funnel a { font: inherit; color: var(--funnel-ink); cursor: pointer; }
+a11y-stage-funnel button {
+  min-width: 24px;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--funnel-border);
+  border-radius: var(--a11y-stage-funnel-button-radius, .25rem);
+  background: var(--funnel-surface);
+  text-align: start;
+}
+a11y-stage-funnel button:hover, a11y-stage-funnel a:hover { text-decoration: underline; }
+a11y-stage-funnel button:focus-visible,
+a11y-stage-funnel a:focus-visible,
+a11y-stage-funnel summary:focus-visible,
+a11y-stage-funnel input:focus-visible,
+a11y-stage-funnel [tabindex="-1"]:focus-visible { outline: 3px solid var(--funnel-focus); outline-offset: 3px; }
+a11y-stage-funnel [hidden] { display: none !important; }
+a11y-stage-funnel table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+a11y-stage-funnel caption { text-align: start; font-weight: 700; margin-bottom: .75rem; }
+a11y-stage-funnel th,
+a11y-stage-funnel td { border: 1px solid var(--funnel-border); padding: .5rem; text-align: start; overflow-wrap: anywhere; }
+a11y-stage-funnel tr[data-reason] th { padding-inline-start: 1.5rem; font-weight: 400; }
+a11y-stage-funnel .a11y-stage-funnel__visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
+a11y-stage-funnel dialog { width: min(56rem, calc(100vw - 2rem)); margin: auto; max-width: calc(100vw - 2rem); max-height: calc(100dvh - 2rem); box-sizing: border-box; padding: 1.5rem; border: 2px solid var(--funnel-border); background: var(--funnel-surface); color: inherit; overflow: auto; }
+a11y-stage-funnel dialog::backdrop { background: rgb(0 0 0 / .5); }
+a11y-stage-funnel details > summary { min-height: 44px; cursor: pointer; }
+a11y-stage-funnel .a11y-stage-funnel__data-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+@media (max-width: 36rem) {
+  a11y-stage-funnel dialog { padding: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a11y-stage-funnel *, a11y-stage-funnel *::after { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  a11y-stage-funnel .a11y-stage-funnel__bar { background: Canvas; border: 1px solid CanvasText; }
+  a11y-stage-funnel .a11y-stage-funnel__fill { forced-color-adjust: none; background: CanvasText; }
+  a11y-stage-funnel .a11y-stage-funnel__stage[data-selected] { border-color: Highlight; }
+  a11y-stage-funnel .a11y-stage-funnel__loss { border-inline-start-color: CanvasText; }
+  a11y-stage-funnel .a11y-stage-funnel__loss[data-biggest] { border-inline-start-color: CanvasText; border-inline-start-style: double; border-inline-start-width: 8px; }
+  a11y-stage-funnel button, a11y-stage-funnel a { color: LinkText; }
+  a11y-stage-funnel button:focus-visible, a11y-stage-funnel a:focus-visible, a11y-stage-funnel input:focus-visible { outline-color: Highlight; }
+}
+@media print {
+  a11y-stage-funnel .a11y-stage-funnel__toolbar, a11y-stage-funnel dialog, a11y-stage-funnel .a11y-stage-funnel__reasons-toggle { display: none !important; }
+  a11y-stage-funnel .a11y-stage-funnel__reasons[hidden] { display: block !important; }
+  a11y-stage-funnel .a11y-stage-funnel__chart { break-inside: avoid; }
+  a11y-stage-funnel .a11y-stage-funnel__bar { print-color-adjust: exact; }
+}

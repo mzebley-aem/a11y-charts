@@ -3,7 +3,7 @@ title: Events
 description: Every event the chart elements dispatch, with its detail payload.
 ---
 
-Every event is a `CustomEvent` that bubbles, so you can listen on the chart or on any ancestor. Event names start with the element name: `a11y-target-line-chart-`, `a11y-bar-chart-`, or `a11y-segmented-bar-chart-`. The line and bar packages export a type for each event's detail, such as `A11yTargetLineChartPointChangeDetail` or `A11yBarChartDataChangeDetail`. The segmented package doesn't export detail types, so type its payloads locally from the tables below.
+Every event is a `CustomEvent` that bubbles, so you can listen on the chart or on any ancestor. Event names start with the element name: `a11y-target-line-chart-`, `a11y-bar-chart-`, `a11y-segmented-bar-chart-`, or `a11y-stage-funnel-`. The line and bar packages export a type for each event's detail, such as `A11yTargetLineChartPointChangeDetail` or `A11yBarChartDataChangeDetail`. The stage funnel exports `A11yStageFunnelStageChangeDetail`. The segmented package doesn't export detail types, so type its payloads locally from the tables below.
 
 ```ts
 import type { A11yBarChartDataChangeDetail } from '@mzebley-aem/bar-chart';
@@ -17,17 +17,20 @@ Payloads are copies. Changing them doesn't change the chart: assign a property i
 
 ## Which chart fires what
 
-| Event suffix | Line | Bar | Segmented |
-| --- | --- | --- | --- |
-| `-ready` | ✓ | ✓ | ✓ |
-| `-error` | ✓ | ✓ | ✓ |
-| `-data-change` | ✓ | ✓ | ✓ |
-| `-data-view-change` | ✓ | ✓ | ✓ |
-| `-disclosure-change` | ✓ | ✓ | ✓ |
-| `-point-change` | ✓ | | |
-| `-settings-change` | ✓ | | |
+| Event suffix | Line | Bar | Segmented | Stage funnel |
+| --- | --- | --- | --- | --- |
+| `-ready` | ✓ | ✓ | ✓ | ✓ |
+| `-error` | ✓ | ✓ | ✓ | ✓ |
+| `-data-change` | ✓ | ✓ | ✓ | ✓ |
+| `-data-view-change` | ✓ | ✓ | ✓ | ✓ |
+| `-disclosure-change` | ✓ | ✓ | ✓ | ✓ |
+| `-point-change` | ✓ | | | |
+| `-settings-change` | ✓ | | | |
+| `-stage-change` | | | | ✓ |
 
 `<a11y-bar-chart-group>` adds `a11y-bar-chart-group-selection-change`, and its inner chart's events bubble through it.
+
+`a11y-stage-funnel-stage-change` fires when a reader chooses a stage in a funnel with `config.selectable`. Its detail is `{ stageId, stage }`: the chosen stage's ID and a copy of its data, or `null` for both when the reader chooses **No stage selected**. Setting `selectedStageId` yourself doesn't fire it. The funnel's `-data-change` model is its stage model, and its `-error` codes are its validation codes, such as `validationStageIncrease`.
 
 ## Shared events
 
