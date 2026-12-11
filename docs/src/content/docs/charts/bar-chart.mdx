@@ -32,6 +32,8 @@ Each record has a stable, non-empty `id`, a `label`, and a nonnegative `value` o
 
 Supply an authoritative `total` when you have one, especially when values are suppressed. Without one, the chart can't report percentages for an incomplete set.
 
+When the categories have an order, such as stages or years, set `config.summaryStyle: 'sequence'`. The summary then gives the first and last values and the largest change between neighbouring categories, instead of naming the largest category.
+
 ## Suppression and missing values
 
 The application decides which values to protect, before they reach the chart. [Suppression and missing data](/guides/suppression-and-missing-data/) covers the full rules. Replace each protected value with `0` and set `suppressed` once for the whole chart; zeros then read as **Suppressed** everywhere, including the table and CSV. `null` always means **Not reported**, whatever the flag.

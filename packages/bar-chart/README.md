@@ -169,7 +169,8 @@ npm run demo:build --prefix packages/bar-chart
 `zeroValuesNote.one`, `zeroValuesNote.other` (and the other plural forms), `summaryTotal`,
 `summaryCategoryShare`, `summaryCategoryValue`, `summaryLargestCategory`,
 `summaryLargestCategoryShare`, `summaryTiedLargestCategories`,
-`summaryTiedLargestCategoriesShare`, `summaryReportedCategory`,
+`summaryTiedLargestCategoriesShare`, `summarySequence`, `summarySequenceDecrease`,
+`summarySequenceIncrease`, `summarySequenceUnchanged`, `summaryReportedCategory`,
 `summaryNoReportedValues`, `explanationTotal`,
 `explanationTotalUnavailable`, `explanationDifference`,
 `validationInvalidData`, `validationDuplicateId`, `validationEmptyId`,
@@ -197,6 +198,15 @@ hidden. The complete table and CSV retain all supplied values. The
 screen-reader-only background copy contains only the table; authored context
 and data notes appear in explicit dialog or inline views so rich links never
 create invisible keyboard stops.
+
+`config.summaryStyle` sets what the generated summary says. The default,
+`largest`, names the largest category. Use `sequence` when the categories have
+an order, such as stages or years. Its summary gives the first and last values
+and the largest change between two neighbouring categories, in the order the
+data is given. For example: "From Exiting Part C to Part B participants, the
+value goes from 298 to 126. The largest change is a decrease of 133 from
+Eligible for Part B (259) to Part B participants (126)." When any value is
+missing or suppressed, both styles use the same cautious summary.
 
 `showSummary`, `showContext`, `showActions`, `showExplanation`,
 `showGlossary`, and `showExport` default to `true`; `showCounts`,

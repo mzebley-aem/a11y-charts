@@ -192,3 +192,25 @@ describe('data view, percent scale, and export attributes', () => {
     expect(text.slice(1).startsWith('\ufeff')).toBe(false);
   });
 });
+
+describe('compact comparison headline', () => {
+  it('leads a compact comparison with its value, not the reference total', async () => {
+    const chart = new A11ySegmentedBarChartElement();
+    chart.chartTitle = 'Referred to Part B';
+    chart.data = [{ id: 'referred', label: 'Referred', value: 261 }];
+    chart.total = 298;
+    chart.totalLabel = 'children exiting Part C';
+    chart.config = { mode: 'comparison', presentation: 'compact' };
+    document.body.append(chart); await settle();
+    const headline = chart.querySelector('.a11y-segmented-bar-chart__total');
+    expect(headline?.querySelector('strong')?.textContent).toBe('261');
+    expect(headline?.querySelector('span')?.textContent).toBe('of 298 children exiting Part C');
+  });
+
+  it('keeps a compact breakdown as a total card', async () => {
+    const chart = setup();
+    chart.config = { presentation: 'compact', highlightedId: 'a' };
+    document.body.append(chart); await settle();
+    expect(chart.querySelector('.a11y-segmented-bar-chart__total strong')?.textContent).toBe('10');
+  });
+});

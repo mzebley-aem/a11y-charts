@@ -446,14 +446,15 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
       const highlighted =
         model.rows.find((row) => row.id === c.highlightedId) ??
         (c.mode === 'comparison' ? model.rows[0] : undefined);
-      const metric =
-        c.presentation === 'compact'
-          ? model.totalText
-          : (highlighted?.valueText ?? model.totalText);
+      // A compact breakdown is a total card; a comparison has one value, so it always leads with that value.
+      const leadsWithValue = c.presentation === 'full' || c.mode === 'comparison';
+      const metric = leadsWithValue
+        ? (highlighted?.valueText ?? model.totalText)
+        : model.totalText;
       total.append(el('strong', metric));
       const label = el(
         'span',
-        c.presentation === 'compact'
+        !leadsWithValue
           ? this.#totalLabel || t('total')
           : highlighted
             ? formatMessage('metricOf', this.#messages, {
