@@ -12,6 +12,7 @@ const routes: { route: string; include?: string[] }[] = [
   { route: '/examples/bar-charts/', include: ['.example-entry'] },
   { route: '/examples/grouped-bar-charts/', include: ['.example-entry'] },
   { route: '/examples/segmented-bar-charts/', include: ['.segmented-demo'] },
+  { route: '/examples/stage-funnels/', include: ['.funnel-demo'] },
   { route: '/examples/theme-comparison/', include: ['.theme-comparison'] },
   { route: '/reports/spp-apr/' },
   { route: '/reports/dispute-resolution/' },
@@ -23,7 +24,7 @@ for (const { route, include } of routes) {
     test.setTimeout(90_000);
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
-    await expect(page.locator('a11y-target-line-chart canvas, a11y-bar-chart .a11y-bar-chart__bar, a11y-segmented-bar-chart .a11y-segmented-bar-chart__root').first()).toBeVisible();
+    await expect(page.locator('a11y-target-line-chart canvas, a11y-bar-chart .a11y-bar-chart__bar, a11y-segmented-bar-chart .a11y-segmented-bar-chart__root, a11y-stage-funnel .a11y-stage-funnel__summary').first()).toBeVisible();
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     for (const expanded of [false, true]) {
       if (expanded) {

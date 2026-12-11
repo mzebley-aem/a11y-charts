@@ -1,0 +1,40 @@
+---
+title: Stage funnel examples
+description: Stage funnels with reasons for each loss, stage selection, subgroup comparison, and suppressed values.
+---
+
+import StageFunnelDemoScript from '../../../components/StageFunnelDemoScript.astro';
+import '../../../examples/stage-funnel/style.css';
+
+These examples follow children from Part C early intervention to Part B. All values on this page are fictional. See [Stage funnel](/charts/stage-funnel/) for the API.
+
+<div class="funnel-demo not-content">
+	<div class="controls" role="group" aria-label="Display options">
+		<label>Language <select id="funnel-locale"><option value="en-US">English</option><option value="fr-FR">Français</option><option value="es-MX">Español</option></select></label>
+	</div>
+</div>
+
+The language setting changes the first two examples.
+
+## Stages, losses, and reasons
+
+Each stage leads with its count and its share of the starting group. The line after it says how many didn't continue to the next stage, out of how many. Open **Reasons** under the first loss to see why. Choose a stage to select it: the page around the chart can follow the choice.
+
+<div class="funnel-demo not-content">
+	<div id="funnel-single"></div>
+	<p class="page-status" id="funnel-selection" role="status">The page heard: no stage selected.</p>
+</div>
+
+## Comparing groups
+
+Each group's shares use that group's own starting count. Narrow the window to see each group become its own block instead of a table column.
+
+<div class="funnel-demo not-content"><div id="funnel-compare"></div></div>
+
+## Suppressed values
+
+Here the host suppresses one stage. The losses on both sides of it are suppressed too, because they would reveal it. The biggest loss leaves them out and says so. A suppressed reason also hides the number with a recorded reason.
+
+<div class="funnel-demo not-content"><div id="funnel-dispute"></div></div>
+
+<StageFunnelDemoScript />

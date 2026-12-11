@@ -17,7 +17,7 @@ export default defineConfig({
 		starlight({
 			title: 'A11y Charts',
 			description:
-				'Framework-free, accessible chart components for ADAPT reports: target line, bar, grouped bar, and segmented bar charts.',
+				'Framework-free, accessible chart components for ADAPT reports: target line, bar, grouped bar, and segmented bar charts, and stage funnels.',
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/mzebley-aem/a11y-charts' },
 			],
@@ -40,6 +40,7 @@ export default defineConfig({
 						{ label: 'Bar chart', slug: 'charts/bar-chart' },
 						{ label: 'Grouped bar chart', slug: 'charts/grouped-bar-chart' },
 						{ label: 'Segmented bar chart', slug: 'charts/segmented-bar-chart' },
+						{ label: 'Stage funnel', slug: 'charts/stage-funnel' },
 					],
 				},
 				{
@@ -64,6 +65,7 @@ export default defineConfig({
 						{ label: 'Bar charts', slug: 'examples/bar-charts' },
 						{ label: 'Grouped bar charts', slug: 'examples/grouped-bar-charts' },
 						{ label: 'Segmented bar charts', slug: 'examples/segmented-bar-charts' },
+						{ label: 'Stage funnels', slug: 'examples/stage-funnels' },
 						{ label: 'Theme comparison', slug: 'examples/theme-comparison' },
 					],
 				},
