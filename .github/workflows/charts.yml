@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        chart: [target-line-chart, bar-chart, segmented-bar-chart]
+        chart: [target-line-chart, bar-chart, segmented-bar-chart, stage-funnel]
     defaults:
       run:
         working-directory: packages/${{ matrix.chart }}
@@ -23,7 +23,7 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
-      - if: matrix.chart != 'segmented-bar-chart'
+      - if: matrix.chart != 'segmented-bar-chart' && matrix.chart != 'stage-funnel'
         run: npm run demo:build
   docs:
     runs-on: ubuntu-latest
@@ -37,10 +37,12 @@ jobs:
             packages/target-line-chart/package-lock.json
             packages/bar-chart/package-lock.json
             packages/segmented-bar-chart/package-lock.json
+            packages/stage-funnel/package-lock.json
             docs/package-lock.json
       - run: npm ci --prefix packages/target-line-chart
       - run: npm ci --prefix packages/bar-chart
       - run: npm ci --prefix packages/segmented-bar-chart
+      - run: npm ci --prefix packages/stage-funnel
       - run: npm ci --prefix docs
       # Builds each package's dist, then the docs site, which renders the live
       # examples from those builds. Browser checks of the site run in the
@@ -63,6 +65,7 @@ jobs:
       - run: npm ci --prefix packages/target-line-chart
       - run: npm ci --prefix packages/bar-chart
       - run: npm ci --prefix packages/segmented-bar-chart
+      - run: npm ci --prefix packages/stage-funnel
       - run: npm ci --prefix docs
       - run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: packages/target-line-chart
@@ -78,7 +81,7 @@ jobs:
         env:
           PLAYWRIGHT_CHROMIUM_CHANNEL: chromium
       - if: matrix.browser == 'chromium'
-        run: npm run browser:segmented && npm run browser:dispute-resolution && npm run browser:spp-apr
+        run: npm run browser:segmented && npm run browser:stage-funnel && npm run browser:dispute-resolution && npm run browser:spp-apr
         env:
           PLAYWRIGHT_CHROMIUM_CHANNEL: chromium
       - if: matrix.browser == 'chromium'

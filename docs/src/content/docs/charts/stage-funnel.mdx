@@ -1,0 +1,122 @@
+---
+title: Stage funnel
+description: Ordered stages where each is part of the one before, with the losses between them stated in plain words.
+---
+
+import ChartExample from '../../../components/ChartExample.astro';
+
+`<a11y-stage-funnel>` shows a group of people moving through ordered stages, such as children leaving Part C who are referred, found eligible, and become Part B participants. Each stage is part of the stage before it. The chart treats the people who don't continue as real content: every loss gets its own line, with its count and its share of the stage it came from.
+
+It's written for readers who don't work with data:
+
+- The summary answers the main question first: how many reached the end, out of how many at the start.
+- It then names the biggest loss, meaning the step where the most people didn't continue.
+- Every percentage names its base, such as "88% of the 298 at the start". A bare "88%" never appears.
+- Percentages are whole numbers. A share that would round to 0% or 100% reads "less than 1%" or "more than 99%".
+- Bars share a left edge so their lengths compare accurately. They are hidden from screen readers, which get the same numbers as text.
+
+<ChartExample
+	type="funnel"
+	properties={{
+		chartTitle: 'From Part C to Part B',
+		unitLabel: { one: 'child', other: 'children' },
+		data: [
+			{ id: 'exiting', label: 'Exiting Part C', value: 298 },
+			{ id: 'referred', label: 'Referred to Part B', value: 261, lossLabel: 'Not referred' },
+			{ id: 'eligible', label: 'Found eligible', value: 259 },
+			{ id: 'participant', label: 'Part B participants', value: 126 },
+		],
+	}}
+/>
+
+## Data
+
+`data` is an array of stages in order, at least two. Each stage has:
+
+- `id`, unique across stages and reasons.
+- `label`, shown exactly as written.
+- `value`, a nonnegative count, or `null` when it isn't reported.
+- Optionally:
+  - `lossLabel`, which names the loss into this stage, such as "Not referred".
+  - `definition`, safe rich text shown in the glossary.
+  - `reasons`, explained below.
+
+A reported stage larger than an earlier reported stage is an error, because each stage must be part of the stage before it.
+
+`unitLabel` sets the counting noun, by plural category, for example `{ one: 'child', other: 'children' }`. The chart chooses the form with the locale's plural rules, so give every category your language needs. Without `unitLabel`, sentences leave the noun out.
+
+## Writing stage and loss labels
+
+The chart builds every sentence itself. You supply labels, never sentence fragments, so the grammar works in every language. The sentences use a "Label: value" form, such as "Found eligible: 259 children, 87% of the 298 at the start." To keep them readable:
+
+- Write short, noun-like labels, such as "Found eligible" or "Part B participants". Labels appear exactly as written and are never lower-cased.
+- Name the loss into a stage with `lossLabel` when there's a plain name for it, such as "Not referred". Without one, the line reads "Did not continue after" followed by the previous stage's label.
+- Avoid analyst words such as "conversion", "attrition", or "cohort". The chart never uses them.
+
+## Reasons for a loss
+
+A stage can list `reasons` for the people lost before it. Each reason has an `id`, a `label`, a `value`, and an optional `definition`. A **Reasons** button on the loss line opens them inline: there are no hover cards, so they work the same with touch, keyboard, zoom, and screen readers. Each reason gives its share of that loss.
+
+Reasons don't have to cover the whole loss. When they cover part of it, the chart says "Reasons recorded for 30 of 37". It never invents an "Other" remainder, so supply one as its own reason if you have it. Reasons that add up to more than the loss are an error. The first stage can't have reasons, because nothing was lost before it. Set `config.showReasons: false` to hide them in the chart; they stay in the data table and CSV.
+
+## Choosing a stage
+
+With `config.selectable: true`, the stages sit in a native radio group labelled **Choose a stage**, with a **No stage selected** option first. That gives readers one tab stop, the usual arrow keys, and screen readers announce positions such as "2 of 5, selected".
+
+Choosing a stage changes the chart itself. The stage shows the word **Selected** and a heavier outline. A **Selected stage** sentence under the summary restates its numbers, and screen readers hear that sentence. The element also fires `a11y-stage-funnel-stage-change` and reflects the choice in `selectedStageId` and the `selected-stage` attribute, so other charts on the page can follow it.
+
+## Comparing groups
+
+`config.mode: 'comparison'` adds `groups`: one row per subgroup, each with a value for every stage ID. `allLabel` names the whole population, which comes first. Each group's shares use its own starting count. The summary names the groups with the lowest and highest shares reaching the last stage, with both numbers and the share for everyone.
+
+<ChartExample
+	type="funnel"
+	properties={{
+		chartTitle: 'Reaching Part B, by Part C eligibility category',
+		unitLabel: { one: 'child', other: 'children' },
+		allLabel: 'All children',
+		config: { mode: 'comparison', minimumGroupSize: 30 },
+		data: [
+			{ id: 'exiting', label: 'Exiting Part C', value: 298 },
+			{ id: 'referred', label: 'Referred to Part B', value: 261 },
+			{ id: 'eligible', label: 'Found eligible', value: 259 },
+			{ id: 'participant', label: 'Part B participants', value: 126 },
+		],
+		groups: [
+			{ id: 'dd', label: 'Developmental delay', values: { exiting: 109, referred: 99, eligible: 98, participant: 51 } },
+			{ id: 'risk', label: 'At-risk', values: { exiting: 102, referred: 89, eligible: 88, participant: 45 } },
+			{ id: 'dx', label: 'Diagnosed condition', values: { exiting: 87, referred: 73, eligible: 73, participant: 30 } },
+		],
+	}}
+/>
+
+Groups whose starting count is below `config.minimumGroupSize` are marked **Small group** and left out of highest and lowest, and the summary says so. When the chart is wide enough, the groups form a real table. In narrow containers each group gets its own block, so nothing scrolls sideways. Only one of the two is ever shown, so screen readers never hear both.
+
+## Suppression and missing values
+
+The funnel follows the same suppression contract as the other charts. The host decides what is protected, sends `0` for it, and sets `suppressed`. The chart's own job is to make sure nothing it works out reveals a protected value:
+
+- A loss is the difference between two stages, so a loss next to a suppressed stage is suppressed too.
+- Every share is suppressed when its count or its base is.
+- Bars never scale to a suppressed starting count.
+- If any reason is suppressed, the "Reasons recorded" total is hidden, so the hidden reason can't be worked out by subtraction.
+- The biggest loss, and the highest and lowest groups, leave out anything suppressed, and the summary says so.
+
+Two things remain the host's responsibility:
+
+- **A small loss is always the difference of two counts that are both shown.** To protect a small loss, suppress one of its stages.
+- **In comparison mode, the chart never adds groups together.** If "All" equals the sum of the groups, a suppressed group could be worked out from the others. Suppress a second group, or make sure "All" isn't a plain sum.
+
+`null` always means "Not reported". The losses on either side of a missing stage aren't available, and the summary leaves them out and says so.
+
+## Everything else
+
+The funnel shares the other charts' contracts:
+
+- **Data view:** `dataView`, `data-view`, and CSV export, with a data table and a CSV that use the same rows.
+- **Explanation and glossary:** **Explain** and **Glossary**.
+- **Authored content:** `context`, `explanation`, and `dataNote`.
+- **Text:** `messages`, `locale`, the decimals settings, and `formatValue`.
+- **Theming:** `theme`, which accepts `color`, `track`, `highlight`, `text`, `muted`, `border`, `focus`, `surface`, `barHeight`, and the font and spacing tokens.
+
+Reading order is title, summary, chart, then the actions. The [stage funnel README](https://github.com/mzebley-aem/a11y-charts/blob/main/packages/stage-funnel/README.md) lists every message key.

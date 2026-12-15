@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 // resolver is deliberately absent so an accidental workspace dependency fails.
 const packages = fileURLToPath(new URL('../../', import.meta.url));
 const temporary = await mkdtemp(join(tmpdir(), 'a11y-chart-artifacts-'));
-const packageFolder = kind => (kind === 'segmented' ? 'segmented-bar-chart' : kind === 'line' ? 'target-line-chart' : `${kind}-chart`);
+const packageFolder = kind => (kind === 'segmented' ? 'segmented-bar-chart' : kind === 'funnel' ? 'stage-funnel' : kind === 'line' ? 'target-line-chart' : `${kind}-chart`);
 const tagName = kind => `a11y-${packageFolder(kind)}`;
-for (const kind of ['line', 'bar', 'segmented']) {
+for (const kind of ['line', 'bar', 'segmented', 'funnel']) {
   const folder = join(temporary, kind);
   await mkdir(folder);
   const result = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', folder], {
@@ -25,8 +25,8 @@ for (const kind of ['line', 'bar', 'segmented']) {
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1:5190');
   const route = url.pathname;
-  if (['/line', '/bar', '/segmented', '/both', '/'].includes(route)) {
-    const kinds = ['/line', '/bar', '/segmented'].includes(route) ? [route.slice(1)] : ['line', 'bar'];
+  if (['/line', '/bar', '/segmented', '/funnel', '/both', '/'].includes(route)) {
+    const kinds = ['/line', '/bar', '/segmented', '/funnel'].includes(route) ? [route.slice(1)] : ['line', 'bar'];
     // `?reset=1` adds a universal margin reset after the chart styles, as host
     // pages using Starlight, Tailwind preflight, or similar resets do.
     const reset = url.searchParams.get('reset') === '1' ? '<style>*{margin:0;padding:0}</style>' : '';
@@ -36,7 +36,7 @@ const server = createServer(async (request, response) => {
     response.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Packed charts</title>${kinds.map(kind => `<link rel="stylesheet" href="/${kind}/styles.css"><script ${esm ? 'type="module"' : 'defer'} src="/${kind}/${entry}"></script>`).join('')}<style>body{margin:16px}main{max-width:100%}</style>${reset}</head><body><main>${kinds.map(kind => `<${tagName(kind)} chart-title="${kind} chart"></${tagName(kind)}>`).join('')}</main><button id="outside">Outside</button></body></html>`);
     return;
   }
-  const match = /^\/(line|bar|segmented)\/(.+)$/.exec(route);
+  const match = /^\/(line|bar|segmented|funnel)\/(.+)$/.exec(route);
   if (!match) { response.writeHead(404); response.end(); return; }
   const root = resolve(temporary, match[1], 'package', 'dist');
   const path = resolve(root, decodeURIComponent(match[2]));

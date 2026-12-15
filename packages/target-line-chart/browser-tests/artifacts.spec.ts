@@ -158,7 +158,8 @@ test('touch activation and forced-colors cards remain usable', async ({ page }) 
 const resetFixtures = {
   line: { tag: 'a11y-target-line-chart', properties: { data: [{ x: '2024', actual: 35, target: 40 }, { x: '2025', actual: 45, target: 40 }] } },
   bar: { tag: 'a11y-bar-chart', properties: { data: [{ id: 'a', label: 'Alpha', value: 35 }, { id: 'b', label: 'Beta', value: 45 }], total: 80 } },
-  segmented: { tag: 'a11y-segmented-bar-chart', properties: { data: [{ id: 'a', label: 'Alpha', value: 35 }, { id: 'b', label: 'Beta', value: 45 }], total: 80 } }
+  segmented: { tag: 'a11y-segmented-bar-chart', properties: { data: [{ id: 'a', label: 'Alpha', value: 35 }, { id: 'b', label: 'Beta', value: 45 }], total: 80 } },
+  funnel: { tag: 'a11y-stage-funnel', properties: { data: [{ id: 'a', label: 'Alpha', value: 45 }, { id: 'b', label: 'Beta', value: 35 }] } }
 } as const;
 
 for (const [kind, fixture] of Object.entries(resetFixtures)) {

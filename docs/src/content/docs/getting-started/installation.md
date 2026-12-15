@@ -10,6 +10,7 @@ The charts are published to GitHub Packages under the `@mzebley-aem` scope. Each
 | `@mzebley-aem/target-line-chart` | `<a11y-target-line-chart>` |
 | `@mzebley-aem/bar-chart` | `<a11y-bar-chart>`, `<a11y-bar-chart-group>` |
 | `@mzebley-aem/segmented-bar-chart` | `<a11y-segmented-bar-chart>` |
+| `@mzebley-aem/stage-funnel` | `<a11y-stage-funnel>` |
 
 None of the packages has runtime dependencies. The target line chart bundles its ECharts renderer, and every package compiles its shared code in, so there is no shared runtime to load separately.
 
@@ -36,7 +37,7 @@ GitHub Packages always needs a token to install, even for public packages.
 3. Install:
 
    ```bash
-   npm install @mzebley-aem/target-line-chart @mzebley-aem/bar-chart @mzebley-aem/segmented-bar-chart
+   npm install @mzebley-aem/target-line-chart @mzebley-aem/bar-chart @mzebley-aem/segmented-bar-chart @mzebley-aem/stage-funnel
    ```
 
 ## Register the elements

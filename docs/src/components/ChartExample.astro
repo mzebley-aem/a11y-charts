@@ -33,7 +33,7 @@ const { tag: Tag } = CHARTS[type];
 const allAttributes: Record<string, string> =
 	type === 'group' ? { ...attributes } : { 'heading-level': String(headingLevel), ...attributes };
 const snippet = chartSnippet(type, allAttributes, properties);
-const hasSettings = settings && type !== 'segmented';
+const hasSettings = settings && type !== 'segmented' && type !== 'funnel';
 ---
 
 <div class="chart-example not-content">
@@ -72,9 +72,11 @@ const hasSettings = settings && type !== 'segmented';
 	import '@mzebley-aem/target-line-chart/define';
 	import '@mzebley-aem/bar-chart/define';
 	import '@mzebley-aem/segmented-bar-chart/define';
+	import '@mzebley-aem/stage-funnel/define';
 	import '@mzebley-aem/target-line-chart/styles.css';
 	import '@mzebley-aem/bar-chart/styles.css';
 	import '@mzebley-aem/segmented-bar-chart/styles.css';
+	import '@mzebley-aem/stage-funnel/styles.css';
 	import type { A11yBarChartGroupElement } from '@mzebley-aem/bar-chart';
 	import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
 	import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
