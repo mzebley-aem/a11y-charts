@@ -25,6 +25,9 @@ a11y-stage-funnel .a11y-stage-funnel__dialog-layer {
   overflow-wrap: anywhere;
 }
 a11y-stage-funnel .a11y-stage-funnel__chart { container-type: inline-size; min-width: 0; }
+/* Common resets (Starlight, Josh Comeau's) set `p { overflow-wrap: break-word }`, which overrides the
+   inherited value and stops flex items shrinking below their longest word. Set it on every element. */
+a11y-stage-funnel * { overflow-wrap: anywhere; }
 a11y-stage-funnel .a11y-stage-funnel__title {
   margin: 0 0 .5rem;
   font-size: var(--a11y-stage-funnel-title-font-size, var(--a11y-charts-heading-font-size, 1.5rem));
@@ -61,6 +64,7 @@ a11y-stage-funnel .a11y-stage-funnel__stage-label { font-weight: 700; }
 a11y-stage-funnel .a11y-stage-funnel__selected-badge { font-size: .875rem; font-weight: 700; color: var(--funnel-ink); }
 a11y-stage-funnel .a11y-stage-funnel__figures { grid-area: figures; margin: 0; display: flex; flex-wrap: wrap; gap: 0 .75rem; align-items: baseline; }
 a11y-stage-funnel .a11y-stage-funnel__count { font-weight: 650; font-variant-numeric: tabular-nums; }
+a11y-stage-funnel .a11y-stage-funnel__figures > * { min-width: 0; }
 a11y-stage-funnel .a11y-stage-funnel__share { color: var(--funnel-muted); }
 a11y-stage-funnel .a11y-stage-funnel__stage > .a11y-stage-funnel__definition { grid-area: definition; margin: .25rem 0; }
 a11y-stage-funnel .a11y-stage-funnel__bar {

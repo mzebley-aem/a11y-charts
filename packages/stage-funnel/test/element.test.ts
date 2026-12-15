@@ -306,3 +306,29 @@ describe('review fixes: live region, DOM IDs, focus keys', () => {
     expect(chart.querySelector('section')!.hasAttribute('data-many-stages')).toBe(true);
   });
 });
+
+describe('second review: focus in authored content and listener updates', () => {
+  it('returns focus to an authored link after a rerender', async () => {
+    const chart = await mount(c => { c.context = '<p>See <a href="#one">one</a> and <a href="#two">two</a>.</p>'; });
+    chart.querySelector<HTMLAnchorElement>('a[href="#two"]')!.focus();
+    chart.subtitle = 'Updated';
+    await settle();
+    expect(document.activeElement).toBe(chart.querySelector('a[href="#two"]'));
+    chart.context = '<p>See <a href="#one">one</a>.</p>';
+    await settle();
+    expect(document.activeElement).toBe(chart.querySelector('a[href="#one"]'));
+  });
+
+  it('keeps data changes made by a ready listener pending for the next render', async () => {
+    const changed = vi.fn();
+    const chart = new A11yStageFunnelElement();
+    chart.addEventListener('a11y-stage-funnel-data-change', changed);
+    chart.addEventListener('a11y-stage-funnel-ready', () => { const next = stages(); next[3]!.value = 100; chart.data = next; }, { once: true });
+    chart.data = stages();
+    document.body.append(chart);
+    await settle();
+    await settle();
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(chart.querySelector('.a11y-stage-funnel__summary')!.textContent).toContain('Part B participants: 100,');
+  });
+});

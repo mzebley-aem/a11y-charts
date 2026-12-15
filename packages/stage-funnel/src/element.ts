@@ -53,6 +53,24 @@ const DATA_VIEW_VALUES = ['dialog', 'inline', 'none'];
 const PERCENT_SCALE_VALUES = ['whole', 'fraction'];
 let serial = 0;
 
+// Authored rich text (context, explanation, definitions, data note) carries no focus keys of its own.
+// Its focusable elements are remembered by their scope and position, so a rerender can return focus.
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+function authoredFocusKey(active: HTMLElement | null): string | undefined {
+  const scope = active?.closest<HTMLElement>('[data-focus-scope]');
+  if (!active || !scope) return undefined;
+  return `authored:${scope.dataset.focusScope}:${Array.from(scope.querySelectorAll(FOCUSABLE)).indexOf(active)}`;
+}
+function findAuthoredFocus(host: HTMLElement, key: string): HTMLElement | undefined {
+  const match = /^authored:(.*):(-?\d+)$/.exec(key);
+  if (!match) return undefined;
+  const scope = Array.from(host.querySelectorAll<HTMLElement>('[data-focus-scope]')).find(node => node.dataset.focusScope === match[1]);
+  if (!scope) return undefined;
+  const items = Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(node => !node.closest('[hidden]'));
+  // Fall back to the scope's last focusable item, or none, so the heading fallback can run.
+  return items[Number(match[2])] ?? items[items.length - 1];
+}
+
 export class A11yStageFunnelElement extends HTMLElement {
   static readonly observedAttributes = [
     'chart-title', 'subtitle', 'locale', 'filtered', 'suppressed', 'heading-level',
@@ -228,7 +246,7 @@ export class A11yStageFunnelElement extends HTMLElement {
     const explanationOpen = explanationButton?.getAttribute('aria-expanded') === 'true';
     const glossaryOpen = glossaryButton?.getAttribute('aria-expanded') === 'true';
     this.#reopenDialog = false;
-    const focusKey = active?.dataset.focusKey ?? (active?.closest('dialog') ? 'data' : undefined);
+    const focusKey = active?.dataset.focusKey ?? authoredFocusKey(active) ?? (active?.closest('dialog') ? 'data' : undefined);
     if (!wasOpen) {
       this.#modal?.destroy();
       this.#modal = undefined;
@@ -240,6 +258,11 @@ export class A11yStageFunnelElement extends HTMLElement {
     // announced earlier never outlives the model that produced it, whatever announceChanges says.
     const liveGeneration = ++this.#liveGeneration;
     this.#live.textContent = '';
+    // Take this render's flags now, so changes made by event listeners below stay pending for the next render.
+    const dirtyData = this.#dirtyData;
+    const announceSelection = this.#announceSelection;
+    this.#dirtyData = false;
+    this.#announceSelection = false;
     const attr = (name: string) => this.getAttribute(name);
     const c = resolveConfig({
       ...this.#config,
@@ -297,6 +320,7 @@ export class A11yStageFunnelElement extends HTMLElement {
     if (this.suppressed) wrap.append(el('p', t('suppressed'), 'flag'));
     if (c.showContext && this.#context) {
       const context = el('div', undefined, 'context');
+      context.dataset.focusScope = 'context';
       context.append(renderSafeHtml(this.#context));
       wrap.append(context);
     }
@@ -314,8 +338,7 @@ export class A11yStageFunnelElement extends HTMLElement {
       wrap.append(error);
       if (model.errorCode && !this.#dataError) this.#dispatchError(model.errorCode, errorText);
       if (active) error.focus();
-      if (this.#hasRendered && this.#dirtyData) this.#dispatch('data-change', { data: this.data, model: null });
-      this.#dirtyData = false;
+      if (this.#hasRendered && dirtyData) this.#dispatch('data-change', { data: this.data, model: null });
       return;
     }
 
@@ -331,6 +354,7 @@ export class A11yStageFunnelElement extends HTMLElement {
       if (!html || !(c.showGlossary && c.showActions)) return;
       const definition = el('div', undefined, 'definition');
       definition.id = `${this.instanceId}-definition-${definitions.length + 1}`;
+      definition.dataset.focusScope = `definition-${definitions.length + 1}`;
       definition.append(renderSafeHtml(html));
       parent.append(definition);
       definitions.push(definition);
@@ -417,6 +441,7 @@ export class A11yStageFunnelElement extends HTMLElement {
       title.id = `${content.id}-title`;
       content.setAttribute('aria-labelledby', title.id);
       content.append(title);
+      content.dataset.focusScope = 'explanation';
       if (this.#explanation) content.append(renderSafeHtml(this.#explanation));
       else content.append(el('p', [model.summary, model.warning].filter(Boolean).join(' ')));
       button.setAttribute('aria-controls', content.id);
@@ -443,6 +468,7 @@ export class A11yStageFunnelElement extends HTMLElement {
     }
     if (this.#dataNote) {
       const note = el('div', undefined, 'data-note');
+      note.dataset.focusScope = 'data-note';
       note.append(renderSafeHtml(this.#dataNote));
       wrap.append(note);
     }
@@ -486,21 +512,20 @@ export class A11yStageFunnelElement extends HTMLElement {
     if (!wasRendered) {
       this.#hasRendered = true;
       this.#dispatch('ready', { instanceId: this.instanceId });
-    } else if (this.#dirtyData) {
+    } else if (dirtyData) {
       this.#dispatch('data-change', { data: this.data, model: structuredClone(model) });
     }
     // Announce only what this chart itself changed: its data, or the stage someone chose in it.
-    const announcement = this.#announceSelection
+    const announcement = announceSelection
       ? (model.selected?.sentence ?? t('noStageSelected'))
-      : this.#dirtyData && c.announceChanges && wasRendered ? t('announcementDataUpdated') : '';
+      : dirtyData && c.announceChanges && wasRendered ? t('announcementDataUpdated') : '';
     if (announcement && c.announceChanges) {
       queueMicrotask(() => { if (this.isConnected && liveGeneration === this.#liveGeneration) this.#live.textContent = announcement; });
     }
-    this.#announceSelection = false;
-    this.#dirtyData = false;
 
     if (focusKey && !(wasOpen && this.#modal?.isOpen && active?.isConnected)) {
       const found = Array.from(this.querySelectorAll<HTMLElement>('[data-focus-key]')).find(node => node.dataset.focusKey === focusKey)
+        ?? findAuthoredFocus(this, focusKey)
         ?? (focusKey.startsWith('stage:') ? this.querySelector<HTMLElement>(`input[name="${this.instanceId}-stage"]:checked`) ?? undefined : undefined);
       if (found) found.focus();
       else if (heading.isConnected) heading.focus();
@@ -648,6 +673,7 @@ export class A11yStageFunnelElement extends HTMLElement {
     for (const [label, authored] of [[t('contextLabel'), this.#context], [t('explanationLabel'), this.#explanation], [t('dataNoteLabel'), this.#dataNote]] as const) {
       if (!authored) continue;
       const section = el('div');
+      section.dataset.focusScope = `data-${label}`;
       section.append(el('strong', label));
       section.append(renderSafeHtml(authored));
       content.append(section);

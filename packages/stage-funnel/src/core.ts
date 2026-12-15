@@ -364,7 +364,8 @@ function validateGroups(input: unknown, stages: A11yStageFunnelStage[]): A11ySta
         typeof item.label !== 'string' || !item.label.trim() || !isRecord(item.values)) return null;
     const keys = Object.keys(item.values);
     if (keys.length !== stageIds.size || keys.some(key => !stageIds.has(key))) return null;
-    const values: Record<string, number | null> = {};
+    // A null prototype keeps every accepted stage ID, including __proto__, an ordinary data key.
+    const values: Record<string, number | null> = Object.create(null);
     for (const stage of stages) {
       const value = item.values[stage.id];
       if (!validValue(value)) return null;
@@ -419,12 +420,13 @@ function createTools(options: StageFunnelOptions, c: ResolvedA11yStageFunnelConf
   return { msg, count, withUnit, share, list: items => listFormat.format(items), suppressed: options.suppressed === true };
 }
 
-// Losses are differences of counts, so fractional counts pick up floating-point error
-// (0.7 - 0.4 is 0.29999999999999993). Compare with a tolerance scaled to the values.
-const EPSILON = 1e-9;
-const tolerance = (a: number, b: number) => EPSILON * Math.max(1, Math.abs(a), Math.abs(b));
-const exceeds = (a: number, b: number) => a - b > tolerance(a, b);
-const nearlyEqual = (a: number, b: number) => Math.abs(a - b) <= tolerance(a, b);
+// Losses and shares come from floating-point arithmetic, so fractional counts pick up rounding error
+// (0.7 - 0.4 is 0.29999999999999993). Allow a few units in the last place of the numbers the values
+// were computed from (`scale`), and nothing more, so real differences between large counts survive.
+const ULPS = 16;
+const tolerance = (a: number, b: number, scale = 0) => ULPS * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b), Math.abs(scale));
+const exceeds = (a: number, b: number, scale = 0) => a - b > tolerance(a, b, scale);
+const nearlyEqual = (a: number, b: number, scale = 0) => Math.abs(a - b) <= tolerance(a, b, scale);
 
 interface StagesResult {
   stages: StageFunnelStageRow[];
@@ -529,7 +531,7 @@ function buildStages(stages: A11yStageFunnelStage[], values: (stage: A11yStageFu
     });
     const reportedReasons = reasons.filter(reason => reason.status === 'reported');
     const reportedSum = reportedReasons.reduce((sum, reason) => sum + reason.value!, 0);
-    if (!errorCode && count !== null && exceeds(reportedSum, count)) {
+    if (!errorCode && count !== null && exceeds(reportedSum, count, before.value ?? 0)) {
       errorCode = 'validationReasonsExceedLoss';
       errorParams = { label };
     }
@@ -540,14 +542,15 @@ function buildStages(stages: A11yStageFunnelStage[], values: (stage: A11yStageFu
     const reasonsNote = !reasons.length ? ''
       : anySuppressed ? msg('reasonsSuppressed')
       : anyMissing ? msg('reasonsIncomplete')
-      : count !== null && reasonsRecorded !== null && exceeds(count, reasonsRecorded)
+      : count !== null && reasonsRecorded !== null && exceeds(count, reasonsRecorded, before.value ?? 0)
         ? msg('reasonsRecorded', { recorded: t.count(reasonsRecorded), loss: countValueText }) : '';
     before.lossToNext = { fromId: before.id, toId: row.id, label, count, status, valueText: countValueText, countText, shareOfPrevious, shareOfPreviousText,
       isBiggest: false, sentence, reasons, reasonsRecorded, reasonsNote };
   }
   const losses = rows.flatMap(row => row.lossToNext ? [row.lossToNext] : []);
   const largest = Math.max(0, ...losses.map(loss => loss.count ?? 0));
-  const biggest = largest > 0 ? losses.filter(loss => loss.count !== null && nearlyEqual(loss.count, largest)) : [];
+  const lossScale = Math.max(0, ...rows.map(row => row.value ?? 0));
+  const biggest = largest > 0 ? losses.filter(loss => loss.count !== null && nearlyEqual(loss.count, largest, lossScale)) : [];
   for (const loss of biggest) {
     loss.isBiggest = true;
     loss.sentence = msg('biggestLossPrefix', { sentence: loss.sentence });
@@ -558,17 +561,25 @@ function buildStages(stages: A11yStageFunnelStage[], values: (stage: A11yStageFu
   return { stages: rows, overall, biggest, leftOut, errorCode, errorParams, warning };
 }
 
-function summarize(result: StagesResult, t: Tools): string {
+/** The start and end sentences: the end-to-end share when it can be shown, or what can be said without it. */
+function endpointSentences(result: StagesResult, t: Tools, includeStart: boolean): string[] {
   const { msg } = t;
   const first = result.stages[0]!;
   const end = result.stages[result.stages.length - 1]!;
-  const parts = [first.status === 'reported' ? msg('summaryStart', { label: first.label, count: first.countText }) : first.sentence];
+  const parts = includeStart || !result.overall
+    ? [first.status === 'reported' ? msg('summaryStart', { label: first.label, count: first.countText }) : first.sentence] : [];
   if (end.status !== 'reported') parts.push(end.sentence);
   if (result.overall) parts.push(msg('summaryEnd', { label: end.label, count: end.countText, share: result.overall.shareText, start: first.valueText }));
   else {
     if (end.status === 'reported') parts.push(msg('summaryEndCountOnly', { label: end.label, count: end.countText }));
     if (first.status !== 'reported' || end.status !== 'reported' || (first.value ?? 0) === 0) parts.push(msg('summaryEndUnavailable', { label: end.label }));
   }
+  return parts;
+}
+
+function summarize(result: StagesResult, t: Tools): string {
+  const { msg } = t;
+  const parts = endpointSentences(result, t, true);
   const between = (loss: StageFunnelLoss) => {
     const from = result.stages.find(stage => stage.id === loss.fromId)!;
     const to = result.stages.find(stage => stage.id === loss.toId)!;
@@ -632,11 +643,11 @@ function buildComparison(stages: A11yStageFunnelStage[], groups: A11yStageFunnel
     const shares = candidates.map(row => row.overall!);
     const low = Math.min(...shares);
     const high = Math.max(...shares);
-    if (low === high) parts.push(msg('comparisonSame', { endLabel, share: candidates[0]!.overallText }));
+    if (nearlyEqual(low, high)) parts.push(msg('comparisonSame', { endLabel, share: candidates[0]!.overallText }));
     else {
-      parts.push(msg('comparisonLowest', { endLabel, groups: t.list(candidates.filter(row => row.overall === low).map(describe)) }));
+      parts.push(msg('comparisonLowest', { endLabel, groups: t.list(candidates.filter(row => nearlyEqual(row.overall!, low)).map(describe)) }));
       if (rows[0]!.overall !== null) parts.push(msg('comparisonAll', { label: allLabel, share: rows[0]!.overallText }));
-      parts.push(msg('comparisonHighest', { groups: t.list(candidates.filter(row => row.overall === high).map(describe)) }));
+      parts.push(msg('comparisonHighest', { groups: t.list(candidates.filter(row => nearlyEqual(row.overall!, high)).map(describe)) }));
     }
   } else parts.push(msg('comparisonTooFew'));
   const small = rows.filter(row => row.isSmall);
@@ -670,10 +681,8 @@ export function buildStageFunnelModel(input: A11yStageFunnelStage[], options: St
     const built = buildComparison(stages, groups, result, options, c, t);
     if (built.errorCode) return failure(built.errorCode, built.errorParams);
     comparison = built.comparison;
-    const first = result.stages[0]!;
-    const end = result.stages[result.stages.length - 1]!;
-    summary = [result.overall ? t.msg('summaryEnd', { label: end.label, count: end.countText, share: result.overall.shareText, start: first.valueText }) : '',
-      comparison.summary].filter(Boolean).join(' ');
+    // The whole population's endpoints lead; when its share can't be shown, say what can be and why.
+    summary = [...endpointSentences(result, t, false), comparison.summary].join(' ');
   }
   return {
     stages: result.stages,

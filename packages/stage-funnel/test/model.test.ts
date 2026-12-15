@@ -315,3 +315,38 @@ describe('review fixes: rounding, precision and formatting', () => {
     expect(csv).not.toMatch(/(^|,)100%(,|$)/m);
   });
 });
+
+describe('second review: keys, tolerances and comparison summaries', () => {
+  const pair = (start: number, end: number) => ({ a: start, b: end });
+  it('keeps a stage ID of __proto__ as an ordinary group key', () => {
+    const data = [{ id: '__proto__', label: 'Start', value: 10 }, { id: 'end', label: 'End', value: 5 }];
+    const groups = [JSON.parse('{"id":"g","label":"G","values":{"__proto__":4,"end":2}}'), { id: 'h', label: 'H', values: JSON.parse('{"__proto__":6,"end":3}') }];
+    const model = buildStageFunnelModel(data, { groups, config: { mode: 'comparison' } });
+    expect(model.error).toBeNull();
+    expect(model.comparison!.groups[1]!.stages[0]!.value).toBe(4);
+    expect(model.comparison!.summary).not.toMatch(/NaN/);
+  });
+
+  it('keeps real differences between very large counts', () => {
+    const model = buildStageFunnelModel([{ id: 'a', label: 'A', value: 30_000_000_000 }, { id: 'b', label: 'B', value: 20_000_000_000 },
+      { id: 'c', label: 'C', value: 9_999_999_999 }]);
+    expect(model.stages.filter(stage => stage.lossToNext?.isBiggest).map(stage => stage.id)).toEqual(['b']);
+    const over = buildStageFunnelModel([{ id: 'a', label: 'A', value: 30_000_000_000 },
+      { id: 'b', label: 'B', value: 20_000_000_000, reasons: [{ id: 'r', label: 'R', value: 10_000_000_001 }] }]);
+    expect(over.errorCode).toBe('validationReasonsExceedLoss');
+  });
+
+  it('treats proportional fractional groups as having the same share', () => {
+    const data = [{ id: 'a', label: 'Start', value: 1.2 }, { id: 'b', label: 'End', value: 0.4 }];
+    const model = buildStageFunnelModel(data, { config: { mode: 'comparison', countDecimals: 1 },
+      groups: [{ id: 'g', label: 'G', values: pair(0.3, 0.1) }, { id: 'h', label: 'H', values: pair(0.9, 0.3) }] });
+    expect(model.comparison!.summary).toMatch(/^Every group has the same share/);
+  });
+
+  it('keeps the whole population sentences in comparison mode when its share is unavailable', () => {
+    const data = [{ id: 'a', label: 'Start', value: 0 }, { id: 'b', label: 'End', value: 40 }];
+    const model = buildStageFunnelModel(data, { suppressed: true, config: { mode: 'comparison' },
+      groups: [{ id: 'g', label: 'G', values: pair(50, 20) }, { id: 'h', label: 'H', values: pair(60, 30) }] });
+    expect(model.summary).toMatch(/^Start: suppressed\. End: 40\. The share reaching End is not available\. Lowest/);
+  });
+});
