@@ -43,6 +43,6 @@ December 2026 report mock-ups and have not been checked against the published
 SPP/APRs. The footer and data notes say the data is illustrative. Keep that until
 the numbers are confirmed.
 
-"Example State" stands in for a state whose name is unconfirmed. The source
-mock-ups say Hawaii, but the Indicator 6 values match an APR page that describes
-an Arkansas program.
+"Example State" stands in for a state whose name is unconfirmed, in both reports.
+The source mock-ups say Hawaii, but the Part B Indicator 6 values match an APR
+page that describes an Arkansas program. The Part C source has not been checked.

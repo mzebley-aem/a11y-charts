@@ -199,7 +199,7 @@ if (chart) {
   chart.baseline = {
     x: 2018,
     value: 0.85,
-    explanation: 'Hawaii selected FFY 2018 as the baseline year for Indicator 5.'
+    explanation: 'Example State selected FFY 2018 as the baseline year for Indicator 5.'
   };
 
   chart.data = [
