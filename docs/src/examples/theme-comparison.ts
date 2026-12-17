@@ -46,7 +46,6 @@ function ageSection(): BarViewSection {
 
 function standalone(title: string, reportPresentation = false): A11yBarChartElement {
   const chart = document.createElement('a11y-bar-chart') as A11yBarChartElement;
-  if (reportPresentation) chart.classList.add('a11y-bar-chart--endpoint-values');
   chart.chartTitle = title;
   chart.context = 'There are 27 children, male or female, who received early intervention services from 1/1/2024 to 12/31/2024.';
   chart.dataNote = 'Reported values: Male 14; Female 13; total 27.';
@@ -71,15 +70,15 @@ function grouped(title: string): A11yBarChartGroupElement {
   return chart;
 }
 
-function card(theme: 'default' | 'adapt-theme-fixture theme-adapt' | 'theme-contrast', kind: 'standalone' | 'grouped'): HTMLElement {
+function card(theme: 'default' | 'theme-adapt' | 'theme-contrast', kind: 'standalone' | 'grouped'): HTMLElement {
   const adapted = theme.includes('theme-adapt');
-  const cls = ['theme-demo-card', adapted ? 'adapt-theme-fixture' : '', ...theme.split(' ')].filter(Boolean).join(' ');
+  const cls = `theme-demo-card ${theme}`;
   const article = text('article', '', cls);
   article.append(text('h3', theme === 'default' ? 'Component defaults' : adapted ? 'Adapt token adapter' : 'Alternate theme'));
   article.append(text('p', theme === 'default'
     ? 'Component-provided visual defaults.'
     : adapted
-      ? 'Scoped --usa-data-rep-* fixture values bridge into --a11y-charts-* properties.'
+      ? 'ADAPT’s --usa-data-rep-* values bridge into --a11y-charts-* properties.'
       : 'A separate local palette, typeface, spacing, and geometry set.', 'theme-demo-caption'));
   const themeLabel = theme === 'default' ? 'Component defaults' : adapted ? 'Adapt token adapter' : 'Alternate theme';
   article.append(kind === 'standalone' ? standalone('Child Count by Sex') : grouped(`Children by age — ${themeLabel}`));
@@ -94,10 +93,10 @@ function mountThemeComparison(): void {
   const report = document.querySelector<HTMLElement>('#adapt-report-preview');
   report?.append(standalone('By Sex (Suppressed)', true));
   document.querySelector('#theme-standalone')?.append(
-    card('default', 'standalone'), card('adapt-theme-fixture theme-adapt', 'standalone'), card('theme-contrast', 'standalone')
+    card('default', 'standalone'), card('theme-adapt', 'standalone'), card('theme-contrast', 'standalone')
   );
   document.querySelector('#theme-grouped')?.append(
-    card('default', 'grouped'), card('adapt-theme-fixture theme-adapt', 'grouped'), card('theme-contrast', 'grouped')
+    card('default', 'grouped'), card('theme-adapt', 'grouped'), card('theme-contrast', 'grouped')
   );
 }
 

@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
-// The AAA automated sweep for the docs Examples pages and report prototypes,
+// The AAA automated sweep for the docs Examples pages and example report,
 // against the built docs site. On Examples pages it covers the examples and
 // their settings panels; the surrounding docs site chrome, including the
 // syntax-highlighted code blocks, comes from Starlight and isn't held to this
-// AAA sweep. Report prototypes are swept as whole pages.
+// AAA sweep. The example report is swept as a whole page.
 const routes: { route: string; include?: string[] }[] = [
   { route: '/examples/target-line-charts/', include: ['.example-entry'] },
   { route: '/examples/bar-charts/', include: ['.example-entry'] },
@@ -14,9 +14,7 @@ const routes: { route: string; include?: string[] }[] = [
   { route: '/examples/segmented-bar-charts/', include: ['.segmented-demo'] },
   { route: '/examples/stage-funnels/', include: ['.funnel-demo'] },
   { route: '/examples/theme-comparison/', include: ['.theme-comparison'] },
-  { route: '/reports/spp-apr/' },
   { route: '/reports/dispute-resolution/' },
-  { route: '/reports/spp-apr-part-c/' },
 ];
 
 for (const { route, include } of routes) {

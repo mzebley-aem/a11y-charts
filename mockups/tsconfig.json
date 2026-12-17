@@ -1,0 +1,12 @@
+{
+  "extends": "../docs/src/examples/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@mzebley-aem/target-line-chart": ["../packages/target-line-chart/dist/types/target-line-chart/index.d.ts"],
+      "@mzebley-aem/target-line-chart/define": ["../packages/target-line-chart/dist/types/target-line-chart/define.d.ts"],
+      "@mzebley-aem/bar-chart": ["../packages/bar-chart/dist/types/bar-chart/src/index.d.ts"],
+      "@mzebley-aem/bar-chart/define": ["../packages/bar-chart/dist/types/bar-chart/src/define.d.ts"]
+    }
+  },
+  "include": ["**/*.ts"]
+}

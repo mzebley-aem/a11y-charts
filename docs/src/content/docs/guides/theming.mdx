@@ -33,22 +33,22 @@ Each chart also has its own prefix for chart-specific properties: `--a11y-charts
 Keep a small adapter stylesheet in the consuming project that maps its own design tokens to chart properties. This one maps ADAPT's compiled USWDS+ `--usa-data-rep-*` tokens, with fallbacks for pages that don't load that stylesheet:
 
 ```css
-.adapt-report-theme {
+.theme-adapt {
 	--a11y-charts-text: var(--usa-data-rep-container-ink, #1b1b1b);
-	--a11y-charts-surface: var(--usa-data-rep-container-background, #fff);
+	--a11y-charts-surface: var(--usa-data-rep-container-background, #fefefe);
 	--a11y-charts-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-	--a11y-charts-font-family: var(--usa-data-rep-container-content-font-family, system-ui, sans-serif);
-	--a11y-charts-bar-color: var(--usa-data-rep-series-item-background, #005ea8);
-	--a11y-charts-bar-label-font-size: var(--usa-data-rep-series-label-font-size, 1rem);
-	--a11y-charts-bar-value-font-size: var(--usa-data-rep-series-value-font-size, 1.25rem);
-	--a11y-charts-bar-percentage-surface: var(--usa-data-rep-series-percentage-background, #dfe1e2);
+	--a11y-charts-focus: var(--usa-data-rep-focus-outline-color, #d72d79);
+	--a11y-charts-bar-color: var(--usa-data-rep-series-item-background, #1f4093);
+	--a11y-charts-bar-track: var(--usa-base-lightest, #f0f0f0);
+	--a11y-charts-bar-percentage-surface: transparent;
 	--a11y-charts-bar-value-layout: column;
-	--a11y-charts-bar-track: transparent;
-	--a11y-charts-group-selector-background: var(--usa-base-lighter, #dfe1e2);
+	--a11y-charts-line-actual-color: var(--usa-data-rep-series-item-background, #1f4093);
+	--a11y-charts-segmented-color: var(--usa-data-rep-action-bar-button-color, #1f4093);
+	--a11y-stage-funnel-color: var(--usa-data-rep-series-item-background, #1f4093);
 }
 ```
 
-The complete adapter is [`docs/src/examples/adapt-report-theme.css`](https://github.com/mzebley-aem/a11y-charts/blob/main/docs/src/examples/adapt-report-theme.css), and the [theme comparison](/examples/theme-comparison/) shows it beside the defaults. Two wrappers with different themes can sit on the same page. If the report has target line charts, add `--a11y-charts-line-*` properties to the adapter too, because the target line chart doesn't read the shared roles.
+The complete adapter is [`docs/src/examples/adapt-report-theme.css`](https://github.com/mzebley-aem/a11y-charts/blob/main/docs/src/examples/adapt-report-theme.css), and the [theme comparison](/examples/theme-comparison/) shows it beside the defaults. Two wrappers with different themes can sit on the same page. It covers all five charts. The target line chart doesn't read the shared roles, so the adapter sets its `--a11y-charts-line-*` properties too. A chart's `theme` property in JavaScript overrides these CSS values, so leave colors out of it in a themed report.
 
 ## Per-chart overrides
 

@@ -247,8 +247,9 @@ CI runs package verification, demo builds, and browser regressions.
 
 Vercel runs `npm run deploy:build` and publishes `dist/site`: the
 [docs site](./docs) at `/`, including the chart examples under `/examples/` and
-the report prototypes under `/reports/`, plus the standalone demos at
-`/demo/target-line-chart.html` and `/demo/bar-chart.html`. The former gallery URLs
+the dispute resolution example report, plus the standalone demos at
+`/demo/target-line-chart.html` and `/demo/bar-chart.html`. The SPP/APR mock-ups are
+at `/reports/spp-apr/` and `/reports/spp-apr-part-c/`; the docs do not link to them. The former gallery URLs
 (`/spp-apr/`, `/dispute-resolution/`, `/segmented/`,
 `/demo/report-demo.html`, and `/reports/report-demo/`, now `/reports/spp-apr-part-c/`) redirect to their new pages.
 
@@ -282,7 +283,7 @@ Run `npm run artifacts:test` to build both packages and exercise their fresh npm
 archives in a browser. On a local machine using installed Chrome, prefix the
 command with `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome`.
 
-## Examples and report prototypes
+## Examples and example report
 
 The examples formerly in the chart gallery are pages of the docs site. Run
 `npm run docs:dev` and open `http://localhost:4321/examples/` for the line, bar,
@@ -322,33 +323,12 @@ For the full raw evidence sweep, serve the repo with the line package's
 `vite.audit.config.mjs`, then run `npm run a11y:audit --prefix packages/target-line-chart`.
 A clean automated scan does not certify spoken screen-reader behavior.
 
-## SPP/APR interactive report mockup
+## SPP/APR report mock-ups
 
-The full-page `/reports/spp-apr/` prototype in the docs site uses the actual line
-and bar components to explore Hawaii Part B FFY 2023 Indicators 2, 5, and 6.
-
-```bash
-npm run docs:dev
-# Open http://localhost:4321/reports/spp-apr/
-npm run docs:typecheck
-npm run docs:build
-npm run browser:spp-apr
-```
-
-Copy-link preserves the selected indicator, measure, chart view, and display
-settings. Links become externally shareable when this build is deployed to the
-existing host. Review notes are stored locally on explicit save and can be
-downloaded as a text file; no feedback service is connected.
-
-Report content and transcribed values live in
-[`docs/src/examples/spp-apr/data.ts`](./docs/src/examples/spp-apr/data.ts), with their source
-page references and unresolved data issues. The supplied PDFs are reference
-examples, not independently validated official data. Missing history and baseline
-placeholders remain unavailable. Measure 6B uses the detailed comparison's
-18.29% target and explicitly flags the conflicting summary. Incomplete population
-breakdowns retain the full supplied denominator. No future target values are
-invented. Update this data file and the visible source notes together when
-feedback resolves these issues.
+[`mockups/`](./mockups) holds interactive mock-ups of the IDEA Part B and Part C
+SPP/APR reports as they would look inside ADAPT. They are for stakeholders, and
+are separate from the docs site. See [`mockups/README.md`](./mockups/README.md)
+to run, build, and share them.
 
 ## Dispute resolution interactive report demo
 

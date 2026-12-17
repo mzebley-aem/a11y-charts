@@ -50,6 +50,8 @@ jobs:
       - run: npm run docs:build
       # Checks the example modules against the package types built above.
       - run: npm run docs:typecheck
+      - run: npm run mockup:build
+      - run: npm run mockup:typecheck
   browser:
     runs-on: ubuntu-latest
     strategy:
@@ -72,7 +74,7 @@ jobs:
       - run: npm run demo:build --prefix packages/target-line-chart
       - run: npm run demo:build --prefix packages/bar-chart
       - run: npm run browser:test
-      # The examples and report prototypes live in the docs site; the suites
+      # The examples and the example report live in the docs site; the suites
       # below run against this build.
       - run: npm run docs:build
       - run: npm run browser:docs
@@ -81,7 +83,7 @@ jobs:
         env:
           PLAYWRIGHT_CHROMIUM_CHANNEL: chromium
       - if: matrix.browser == 'chromium'
-        run: npm run browser:segmented && npm run browser:stage-funnel && npm run browser:dispute-resolution && npm run browser:spp-apr
+        run: npm run browser:segmented && npm run browser:stage-funnel && npm run browser:dispute-resolution && npm run mockup:build && npm run browser:mockups
         env:
           PLAYWRIGHT_CHROMIUM_CHANNEL: chromium
       - if: matrix.browser == 'chromium'

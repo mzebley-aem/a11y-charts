@@ -21,75 +21,348 @@
 }
 
 /*
- * Project-owned adapter example. The source --usa-data-rep-* names and their
- * defaults are copied from Adapt's compiled USWDS+ chart tokens; this gallery
- * does not load USWDS+ itself. The local --usa-* values below are fixtures.
+ * ADAPT chart theme. Put `theme-adapt` on an element that contains the charts.
+ *
+ * Matches the stylesheet ADAPT ships for these components (measured December 16,
+ * 2026 on dev-viewer.adaptdata.org, IDEA Part B Dispute Resolution). Each value
+ * reads ADAPT's own token first, so ADAPT's values win where they are loaded;
+ * the fallbacks are the measured values, except that muted text (#565c65) and
+ * the Close button (#666) are darker here to meet this repo's 7:1 contrast check. ADAPT has no stage funnel yet, so the
+ * funnel follows the same rules as the other four charts.
  */
 .theme-adapt {
-  --a11y-charts-text: var(--usa-data-rep-container-ink, #1b1b1b);
-  --a11y-charts-muted: var(--usa-data-rep-container-ink, #565c65);
-  --a11y-charts-surface: var(--usa-data-rep-container-background, #fff);
-  --a11y-charts-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-focus: var(--usa-data-rep-focus-outline-color, #d72d79);
-  --a11y-charts-font-family: var(--usa-data-rep-container-content-font-family, 'Public Sans Web', system-ui, sans-serif);
+  /* One measured pixel, as a rem so text still follows the reader's browser setting.
+     Assumes a 16px root; a page with another root size overrides it. */
+  --adapt-px: 0.0625rem;
 
-  --a11y-charts-bar-color: var(--usa-data-rep-series-item-background, #1f4093);
-  --a11y-charts-bar-space: var(--usa-data-rep-series-group-padding-y, 1rem) var(--usa-data-rep-series-group-padding-x, 1.5rem);
-  --a11y-charts-bar-font-size: var(--usa-data-rep-container-content-font-size, 1rem);
-  --a11y-charts-bar-title-font-size: var(--usa-data-rep-title-font-size, 1.25rem);
-  --a11y-charts-bar-title-font-family: var(--usa-data-rep-title-font-family, 'Public Sans Web', system-ui, sans-serif);
-  --a11y-charts-bar-title-font-weight: var(--usa-data-rep-title-font-weight, 600);
-  --a11y-charts-bar-action-icon-display: inline-block;
-  --a11y-charts-bar-action-icon-color: var(--usa-data-rep-action-bar-button-color, #1f4093);
-  --a11y-charts-bar-action-icon-size: var(--usa-data-rep-action-bar-button-icon-size, 1.1em);
-  --a11y-charts-bar-action-icon-gap: var(--usa-data-rep-action-bar-item-gap, 0.35em);
-  --a11y-charts-bar-root-border-width: var(--usa-data-rep-container-border-width, 2px);
-  --a11y-charts-bar-line-height: var(--usa-data-rep-container-content-line-height, 1.5);
-  --a11y-charts-bar-gap: var(--usa-data-rep-series-item-gap, 0.5rem);
-  --a11y-charts-bar-row-gap: var(--usa-data-rep-series-group-gap, 1.5rem);
-  --a11y-charts-bar-border-radius: var(--usa-data-rep-container-border-radius, 0.5rem);
-  --a11y-charts-bar-track-radius: var(--usa-data-rep-series-item-border-radius, 0);
-  --a11y-charts-bar-track: transparent;
-  --a11y-charts-bar-button-radius: var(--usa-data-rep-action-bar-item-border-radius, 0.25rem);
-  --a11y-charts-bar-button-padding:
-    var(--usa-data-rep-action-bar-item-padding-y, 0.5rem)
-    var(--usa-data-rep-action-bar-item-padding-x, 1rem);
-  --a11y-charts-bar-control-min-size: 2.75rem;
+  --adapt-ink: var(--usa-data-rep-container-ink, #1b1b1b);
+  --adapt-muted: var(--usa-base-dark, #454d58);
+  --adapt-surface: var(--usa-data-rep-container-background, #fefefe);
+  --adapt-border: var(--usa-data-rep-container-border-color, #dfe1e2);
+  --adapt-border-width: var(--usa-data-rep-container-border-width, clamp(calc(2 * var(--adapt-px)), calc(2 * var(--adapt-px) + 0.25vw), calc(2.5 * var(--adapt-px))));
+  --adapt-radius: var(--usa-data-rep-container-border-radius, clamp(calc(8 * var(--adapt-px)), calc(8 * var(--adapt-px) + 0.25vw), calc(10 * var(--adapt-px))));
+  --adapt-padding: var(--usa-data-rep-padding-x, clamp(calc(24 * var(--adapt-px)), calc(24 * var(--adapt-px) + 0.25vw), calc(30 * var(--adapt-px))));
+  --adapt-font: var(--usa-data-rep-container-content-font-family, 'Public Sans Web', 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif);
+  --adapt-text-size: var(--usa-data-rep-container-content-font-size, clamp(calc(17.8 * var(--adapt-px)), calc(17.8 * var(--adapt-px) + 0.175vw), calc(20.025 * var(--adapt-px))));
+  --adapt-small-size: var(--usa-data-rep-series-label-font-size, clamp(calc(16 * var(--adapt-px)), calc(16 * var(--adapt-px) + 0.175vw), calc(18 * var(--adapt-px))));
+  --adapt-title-size: var(--usa-data-rep-title-font-size, clamp(calc(19.5 * var(--adapt-px)), calc(19.5 * var(--adapt-px) + 0.175vw), calc(21.9374 * var(--adapt-px))));
+  --adapt-accent: var(--usa-data-rep-action-bar-button-color, #1f4093);
+  --adapt-accent-hover: var(--usa-link-color-hover, #193376);
+  --adapt-series: var(--usa-data-rep-series-item-background, #1f4093);
+  --adapt-track: var(--usa-base-lightest, #f0f0f0);
+  --adapt-control-border: var(--usa-base, #71767a);
+  --adapt-hover: var(--usa-data-rep-action-bar-item-hover-background, #dfe1e2);
+  --adapt-focus: var(--usa-data-rep-focus-outline-color, #d72d79);
+  --adapt-explain: var(--usa-data-rep-plain-language-background, #c8d1ea);
+  --adapt-control-radius: var(--usa-data-rep-action-bar-item-border-radius, clamp(calc(4 * var(--adapt-px)), calc(4 * var(--adapt-px) + 0.25vw), calc(5 * var(--adapt-px))));
+  --adapt-gap-05: var(--usa-spacing-05, clamp(calc(4 * var(--adapt-px)), calc(4 * var(--adapt-px) + 0.25vw), calc(5 * var(--adapt-px))));
+  --adapt-gap-1: var(--usa-spacing-1, clamp(calc(8 * var(--adapt-px)), calc(8 * var(--adapt-px) + 0.25vw), calc(10 * var(--adapt-px))));
+  --adapt-row-gap: var(--usa-data-rep-series-group-gap, clamp(calc(20 * var(--adapt-px)), calc(20 * var(--adapt-px) + 0.25vw), calc(25 * var(--adapt-px))));
+  --adapt-error: var(--usa-error-dark, #b50909);
+  --adapt-table-head: var(--usa-black, #0a0a0a);
+  --adapt-table-head-ink: var(--usa-white, #fefefe);
+  --adapt-close: var(--usa-data-rep-modal-close-button-color, #595959);
 
-  --a11y-charts-bar-label-font-size: var(--usa-data-rep-series-label-font-size, 1rem);
-  --a11y-charts-bar-label-font-weight: var(--usa-data-rep-series-label-font-weight, 600);
+  /* Roles shared by every chart. */
+  --a11y-charts-font-family: var(--adapt-font);
+  --a11y-charts-font-size: var(--adapt-text-size);
+  --a11y-charts-heading-font-size: var(--adapt-title-size);
+  --a11y-charts-line-height: 1.5;
+  --a11y-charts-text: var(--adapt-ink);
+  --a11y-charts-muted: var(--adapt-muted);
+  --a11y-charts-surface: var(--adapt-surface);
+  --a11y-charts-border: var(--adapt-border);
+  --a11y-charts-focus: var(--adapt-focus);
+  --a11y-charts-plain-language-background: var(--adapt-explain);
+
+  /* Bar and grouped bar charts. */
+  --a11y-charts-bar-color: var(--adapt-series);
+  --a11y-charts-bar-target-color: var(--adapt-ink);
+  --a11y-charts-bar-track: var(--adapt-track);
+  --a11y-charts-bar-space: var(--adapt-padding);
+  --a11y-charts-bar-font-size: var(--adapt-text-size);
+  --a11y-charts-bar-line-height: 1.5;
+  --a11y-charts-bar-title-font-family: var(--adapt-font);
+  --a11y-charts-bar-title-font-size: var(--adapt-title-size);
+  --a11y-charts-bar-title-font-weight: 700;
+  --a11y-charts-bar-label-font-size: var(--adapt-small-size);
+  --a11y-charts-bar-label-font-weight: 700;
   --a11y-charts-bar-value-layout: column;
-  --a11y-charts-bar-value-gap: 0.5rem;
-  --a11y-charts-bar-value-font-size: var(--usa-data-rep-series-value-font-size, 1.25rem);
-  --a11y-charts-bar-count-font-weight: var(--usa-data-rep-series-value-font-weight, 600);
-  --a11y-charts-bar-value-width: auto;
-  --a11y-charts-bar-percentage-font-size: var(--usa-data-rep-series-percentage-font-size, 1rem);
-  --a11y-charts-bar-percentage-color: var(--usa-data-rep-container-ink, #1b1b1b);
-  --a11y-charts-bar-percentage-surface: var(--usa-data-rep-series-percentage-background, #dfe1e2);
+  --a11y-charts-bar-value-font-size: var(--adapt-title-size);
+  --a11y-charts-bar-percentage-font-size: var(--adapt-small-size);
+  --a11y-charts-bar-percentage-color: var(--adapt-muted);
+  --a11y-charts-bar-percentage-surface: transparent;
   --a11y-charts-bar-percentage-border: transparent;
-  --a11y-charts-bar-percentage-radius: 0;
-  --a11y-charts-bar-percentage-padding: 0 0.25rem;
-  --a11y-charts-bar-toolbar-surface: var(--usa-data-rep-container-background, #fff);
-  --a11y-charts-bar-toolbar-text: var(--usa-data-rep-action-bar-button-color, #1f4093);
-  --a11y-charts-bar-toolbar-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-bar-toolbar-hover: var(--usa-data-rep-series-percentage-background, #dfe1e2);
+  --a11y-charts-bar-percentage-padding: 0;
+  --a11y-charts-bar-gap: var(--adapt-gap-1);
+  --a11y-charts-bar-row-gap: var(--adapt-row-gap);
+  --a11y-charts-bar-border-radius: var(--adapt-radius);
+  --a11y-charts-bar-root-border-width: var(--adapt-border-width);
+  --a11y-charts-bar-button-radius: var(--adapt-control-radius);
+  --a11y-charts-bar-button-padding: var(--adapt-gap-05) var(--adapt-gap-1);
+  --a11y-charts-bar-toolbar-text: var(--adapt-accent);
+  --a11y-charts-bar-toolbar-border: var(--adapt-control-border);
+  --a11y-charts-bar-toolbar-hover: var(--adapt-hover);
+  --a11y-charts-bar-toolbar-divider-color: var(--adapt-border);
+  --a11y-charts-bar-plain-language-background: var(--adapt-explain);
+  --a11y-charts-bar-plain-language-inset: 0px;
+  --a11y-charts-bar-plain-language-inset-mobile: 0px;
+  --a11y-charts-group-accent: var(--adapt-accent);
+  --a11y-charts-group-border: var(--adapt-control-border);
+  --a11y-charts-group-control-background: var(--adapt-surface);
+  --a11y-charts-group-selector-active-background: var(--adapt-track);
 
-  --a11y-charts-group-text: var(--usa-data-rep-container-ink, #1b1b1b);
-  --a11y-charts-group-muted: var(--usa-data-rep-container-ink, #565c65);
-  --a11y-charts-group-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-group-focus: var(--usa-data-rep-focus-outline-color, #2491ff);
-  --a11y-charts-group-accent: var(--usa-data-rep-action-bar-button-color, #1f4093);
-  --a11y-charts-group-container-background: var(--usa-data-rep-container-background, #fff);
-  --a11y-charts-group-container-border: var(--usa-data-rep-container-border-width, 1px) solid var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-group-container-radius: var(--usa-data-rep-container-border-radius, 0.5rem);
-  --a11y-charts-group-selector-background: var(--usa-base-lighter, #dfe1e2);
-  --a11y-charts-group-selector-active-background: var(--usa-base-lighter, #dfe1e2);
-  --a11y-charts-group-control-background: var(--usa-data-rep-container-background, #fff);
-  --a11y-charts-group-chart-background: var(--usa-data-rep-container-background, #fff);
-  --a11y-charts-group-chart-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-group-padding: 1rem;
-  --a11y-charts-group-selector-padding: 0.75rem;
-  --a11y-charts-group-selector-radius: var(--usa-data-rep-container-border-radius, 0.25rem);
+  /* Target line chart. ADAPT keeps the chart's own target and baseline colors.
+     Text in the plot is drawn at a fixed pixel size, so it is set here to stay
+     close to ADAPT's smallest text. */
+  --a11y-charts-line-color: var(--adapt-ink);
+  --a11y-charts-line-focus-color: var(--adapt-focus);
+  --a11y-charts-line-focus-line-color: var(--adapt-focus);
+  --a11y-charts-line-error-color: var(--adapt-error);
+  --a11y-charts-line-actual-color: var(--adapt-series);
+  --a11y-charts-line-actual-fill: var(--usa-primary-light, #5976c0);
+  --a11y-charts-line-actual-label-color: var(--usa-primary-dark, #193376);
+  --a11y-charts-line-actual-emphasis-fill-color: var(--adapt-series);
+  --a11y-charts-line-actual-line-outline-color: var(--adapt-surface);
+  --a11y-charts-line-target-line-outline-color: var(--adapt-surface);
+  --a11y-charts-line-point-border-color: var(--adapt-surface);
+  --a11y-charts-line-x-axis-title-color: var(--adapt-ink);
+  --a11y-charts-line-y-axis-title-color: var(--adapt-ink);
+  --a11y-charts-line-axis-label-font-size: 16;
+  --a11y-charts-line-x-axis-title-font-size: 16;
+  --a11y-charts-line-y-axis-title-font-size: 16;
+  --a11y-charts-line-legend-font-size: 16;
+  --a11y-charts-line-label-font-size: 14;
+
+  /* Segmented bar chart. */
+  --a11y-charts-segmented-color: var(--adapt-accent);
+  --a11y-charts-segmented-track: var(--usa-base-lighter, #dfe1e2);
+  --a11y-charts-segmented-metric-size: var(--usa-font-size-2xl, clamp(calc(31.5 * var(--adapt-px)), calc(31.5 * var(--adapt-px) + 0.175vw), calc(35.4374 * var(--adapt-px))));
+  --a11y-segmented-bar-chart-segment-color: var(--adapt-series);
+  --a11y-segmented-bar-chart-segment-2: #590046;
+  --a11y-segmented-bar-chart-segment-3: var(--adapt-error);
+  --a11y-segmented-bar-chart-segment-4: var(--usa-base-darker, #3d4551);
+  --a11y-segmented-bar-chart-segment-5: var(--usa-color-gold-60, #6b5947);
+  --a11y-segmented-bar-chart-segment-6: var(--usa-color-green-cool-60, #446443);
+  --a11y-segmented-bar-chart-other-color: var(--adapt-muted);
+  --a11y-segmented-bar-chart-space: var(--usa-spacing-2, clamp(calc(16 * var(--adapt-px)), calc(16 * var(--adapt-px) + 0.25vw), calc(20 * var(--adapt-px))));
+  --a11y-segmented-bar-chart-button-radius: var(--adapt-control-radius);
+  --a11y-segmented-bar-chart-button-padding: var(--adapt-gap-05) var(--adapt-gap-1);
+  --a11y-segmented-bar-chart-border-radius: 0;
+
+  /* Stage funnel. */
+  --a11y-stage-funnel-color: var(--adapt-series);
+  --a11y-stage-funnel-track: var(--adapt-track);
+  --a11y-stage-funnel-highlight: var(--adapt-error);
+  --a11y-stage-funnel-space: var(--usa-spacing-2, clamp(calc(16 * var(--adapt-px)), calc(16 * var(--adapt-px) + 0.25vw), calc(20 * var(--adapt-px))));
+  --a11y-stage-funnel-border-radius: 0;
+  --a11y-stage-funnel-button-radius: var(--adapt-control-radius);
+}
+
+/* Grouped charts already sit in a frame. */
+.theme-adapt a11y-bar-chart-group { --a11y-charts-bar-root-border-width: 0; --a11y-charts-bar-space: 0; }
+
+/* Titles and text the tokens do not reach. */
+.theme-adapt :is(.a11y-bar-chart__title, .a11y-target-line-chart__title, .a11y-segmented-bar-chart__title, .a11y-stage-funnel__title) {
+  font-family: var(--adapt-font);
+  font-size: var(--adapt-title-size);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+.theme-adapt a11y-target-line-chart {
+  font-family: var(--adapt-font);
+  font-size: var(--adapt-text-size);
+  line-height: 1.5;
+}
+.theme-adapt a11y-target-line-chart .a11y-target-line-chart__root { margin: 0; padding: 0; }
+.theme-adapt a11y-target-line-chart :is(.a11y-target-line-chart__subtitle, .a11y-target-line-chart__summary-narrative, .a11y-target-line-chart__summary-context) {
+  font-size: var(--adapt-small-size);
+  line-height: 1.5;
+}
+.theme-adapt a11y-target-line-chart :is(.a11y-target-line-chart__subtitle, .a11y-target-line-chart__summary > .a11y-target-line-chart__summary-context) { color: var(--adapt-muted); }
+.theme-adapt [class$="__plain-language"] :is(p, li) { color: inherit; font-size: inherit; line-height: inherit; }
+.theme-adapt a11y-target-line-chart .perf-tooltip {
+  border-color: var(--adapt-border);
+  border-radius: var(--adapt-radius);
+  background: var(--adapt-surface);
+  color: var(--adapt-ink);
+  font-family: var(--adapt-font);
+}
+.theme-adapt a11y-target-line-chart .perf-tooltip__status { background: var(--adapt-surface); color: inherit; }
+
+/* Explain and Glossary. */
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) :is(.a11y-bar-chart__plain-language, .a11y-target-line-chart__plain-language, .a11y-segmented-bar-chart__plain-language, .a11y-stage-funnel__plain-language) {
+  padding: 1rem var(--adapt-padding);
+  color: var(--adapt-ink);
+  font-size: var(--adapt-small-size);
+  line-height: 1.5;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) :is(.a11y-bar-chart__plain-language-title, .a11y-target-line-chart__plain-language-title, .a11y-segmented-bar-chart__plain-language-title, .a11y-stage-funnel__plain-language-title) {
+  font-family: var(--adapt-font);
+  font-size: var(--adapt-small-size);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.theme-adapt :is(.a11y-bar-chart__definition, .a11y-target-line-chart__definitions dd, .a11y-segmented-bar-chart__definition, .a11y-stage-funnel__definition, .a11y-bar-chart-group__definition) {
+  color: var(--adapt-ink);
+  font-size: var(--adapt-small-size);
+  line-height: 1.5;
+}
+
+/* Action bar: borderless buttons with an icon, above a rule. */
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) :is(.a11y-bar-chart__actions, .a11y-target-line-chart__actions, .a11y-segmented-bar-chart__toolbar, .a11y-stage-funnel__toolbar) {
+  gap: var(--adapt-gap-1);
+  padding-block: var(--adapt-gap-05);
+  border-block-start: 0;
+  border-block-end: var(--adapt-border-width) solid var(--adapt-border);
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) :is(.a11y-bar-chart__actions, .a11y-target-line-chart__actions, .a11y-segmented-bar-chart__toolbar, .a11y-stage-funnel__toolbar):has(+ [class*="plain-language"]:not([hidden]), + [class*="__explanation"]:not([hidden])) {
+  margin-block-end: 0;
+  padding-block-end: 0;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) [class$="__plain-language"]:not([hidden]) {
+  margin-block-start: 0;
+}
+.theme-adapt [class$="__plain-language"] > div > :last-child { margin-block-end: 0; }
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) :is(.a11y-bar-chart__actions, .a11y-target-line-chart__actions, .a11y-segmented-bar-chart__toolbar, .a11y-stage-funnel__toolbar) > button:is([data-focus-key^="expla"], [data-focus-key^="glossary"], [data-focus-key^="data"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--adapt-gap-1);
+  min-height: 44px;
+  padding: var(--adapt-gap-1);
+  border: 0;
+  border-radius: var(--adapt-control-radius);
+  background: transparent;
+  color: var(--adapt-accent);
+  font-size: var(--adapt-text-size);
+  font-weight: 400;
+  line-height: 1;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) :is(.a11y-bar-chart__actions, .a11y-target-line-chart__actions, .a11y-segmented-bar-chart__toolbar, .a11y-stage-funnel__toolbar) > button:is([data-focus-key^="expla"], [data-focus-key^="glossary"], [data-focus-key^="data"]):is(:hover, [aria-expanded="true"]) {
+  background: var(--adapt-hover);
+  text-decoration: none;
+}
+.theme-adapt .a11y-bar-chart__action-icon { display: none; }
+/* Drawn here because ADAPT's icons come from a licensed font. */
+.theme-adapt :is(.a11y-bar-chart__actions, .a11y-target-line-chart__actions, .a11y-segmented-bar-chart__toolbar, .a11y-stage-funnel__toolbar) > button:is([data-focus-key^="expla"], [data-focus-key^="glossary"], [data-focus-key^="data"])::before,
+.theme-adapt :is(.a11y-bar-chart__dialog-close, .a11y-target-line-chart__dialog-close, .a11y-segmented-bar-chart__close-dialog, .a11y-stage-funnel__close-dialog)::after {
+  content: '';
+  flex: none;
+  width: 1.125em;
+  height: 1.125em;
+  background: currentColor;
+  mask: var(--adapt-icon) center / contain no-repeat;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) { --adapt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='2' y='6' width='20' height='12' rx='6'/%3E%3Ccircle cx='8' cy='12' r='6'/%3E%3C/svg%3E"); }
+.theme-adapt button[aria-expanded="true"] { --adapt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath stroke='none' fill='black' fill-rule='evenodd' d='M8 5h8a7 7 0 0 1 0 14H8A7 7 0 0 1 8 5zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'/%3E%3C/svg%3E"); }
+.theme-adapt button[data-focus-key^="data"] { --adapt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='M2 9h20M2 14.5h20M12 9v11'/%3E%3C/svg%3E"); }
+.theme-adapt :is(.a11y-bar-chart__dialog-close, .a11y-target-line-chart__dialog-close, .a11y-segmented-bar-chart__close-dialog, .a11y-stage-funnel__close-dialog) { --adapt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath stroke-width='4' stroke-linecap='round' d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E"); }
+
+/* Secondary buttons keep an outline. */
+.theme-adapt a11y-target-line-chart :is(.a11y-target-line-chart__zoom-action, .a11y-target-line-chart__inline-data .a11y-target-line-chart__export, .a11y-target-line-chart__stepper-button:enabled) {
+  padding: var(--adapt-gap-05) var(--adapt-gap-1);
+  border: 1px solid var(--adapt-control-border);
+  border-radius: var(--adapt-control-radius);
+  background: var(--adapt-surface);
+  box-shadow: none;
+  color: var(--adapt-accent);
+  font-family: var(--adapt-font);
+}
+.theme-adapt a11y-target-line-chart :is(.a11y-target-line-chart__zoom-action, .a11y-target-line-chart__inline-data .a11y-target-line-chart__export, .a11y-target-line-chart__stepper-button:enabled):is(:hover, :active) {
+  background: var(--adapt-hover);
+}
+
+/* Data dialog. */
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog {
+  width: max-content;
+  min-width: min(50%, calc(100vw - 2rem));
+  max-width: 90%;
+  max-height: 90%;
+  padding: var(--adapt-padding);
+  background: #fff;
+  color: var(--adapt-ink);
+  font-family: var(--adapt-font);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (forced-colors: none) {
+  .theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog {
+    border: clamp(calc(4 * var(--adapt-px)), calc(4 * var(--adapt-px) + 0.25vw), calc(5 * var(--adapt-px))) solid var(--adapt-border);
+    border-radius: var(--adapt-radius);
+    box-shadow: 0 0 10px 0 rgb(0 0 0 / 50%);
+  }
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog::backdrop { background: rgb(0 0 0 / 70%); }
+.theme-adapt dialog :is(.a11y-bar-chart__dialog-title, [id$="-dialog-title"], .a11y-segmented-bar-chart__data-content caption, .a11y-stage-funnel__data-content caption) {
+  margin: 0;
+  font-size: var(--adapt-title-size);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.theme-adapt dialog .a11y-bar-chart__dialog-inner { max-height: none; padding: 0; overflow: visible; }
+.theme-adapt dialog .a11y-bar-chart__dialog-header { align-items: center; padding-block: 0 var(--adapt-gap-1); background: #fff; inset-block-start: calc(-1 * var(--adapt-padding)); }
+.theme-adapt .a11y-target-line-chart__data-dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--adapt-gap-1); }
+.theme-adapt .a11y-target-line-chart__data-dialog[open] > :not([id$="-dialog-title"], .a11y-target-line-chart__dialog-close) { grid-column: 1 / -1; }
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog :is(.a11y-bar-chart__dialog-close, .a11y-target-line-chart__dialog-close, .a11y-segmented-bar-chart__close-dialog, .a11y-stage-funnel__close-dialog) {
+  display: flex;
+  align-items: center;
+  gap: var(--adapt-gap-1);
+  flex: none;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--adapt-control-radius);
+  background: transparent;
+  color: var(--adapt-close);
+  font-size: var(--adapt-text-size);
+  line-height: 1;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog :is(.a11y-bar-chart__dialog-close, .a11y-target-line-chart__dialog-close, .a11y-segmented-bar-chart__close-dialog, .a11y-stage-funnel__close-dialog):hover {
+  background: var(--adapt-hover);
+  color: var(--adapt-ink);
+  text-decoration: none;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog button:is([data-focus-key^="export"], [data-focus-key="csv-export"]) {
+  min-height: 44px;
+  padding-inline: var(--adapt-gap-05);
+  border: 0;
+  background: transparent;
+  color: var(--adapt-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog button:is([data-focus-key^="export"], [data-focus-key="csv-export"]):hover { color: var(--adapt-accent-hover); }
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--adapt-text-size);
+  line-height: 1.4;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog table :is(th, td) {
+  padding: var(--adapt-gap-1) var(--usa-data-rep-table-cell-padding-x, clamp(calc(16 * var(--adapt-px)), calc(16 * var(--adapt-px) + 0.25vw), calc(20 * var(--adapt-px))));
+  border: 0;
+  border-block-end: clamp(calc(2 * var(--adapt-px)), calc(2 * var(--adapt-px) + 0.25vw), calc(2.5 * var(--adapt-px))) solid var(--adapt-ink);
+  text-align: start;
+  /* Wrap between words, so a narrow column never splits a number.
+     A wide table scrolls inside the dialog on a phone. */
+  overflow-wrap: break-word;
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog table :is(thead, tfoot) :is(th, th[scope], td) {
+  background: var(--adapt-table-head);
+  color: var(--adapt-table-head-ink);
+}
+.theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog table thead th { font-weight: 500; line-height: 1.25; }
+@media (max-width: 40rem) {
+  .theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog { padding-inline: 1rem; }
+  .theme-adapt :is(a11y-bar-chart, a11y-target-line-chart, a11y-segmented-bar-chart, a11y-stage-funnel) dialog table :is(th, td) { padding-inline: 0.25rem; }
+}
+@media (forced-colors: active) {
+  .theme-adapt button::before,
+  .theme-adapt dialog button::after { background: ButtonText !important; }
 }
 
 /* Same data under a deliberately distinct local theme, scoped to one card. */
@@ -149,81 +422,3 @@
   --a11y-charts-group-selector-padding: 0.75rem;
   --a11y-charts-group-selector-radius: 0.125rem;
 }
-
-/* Local fixture values for --usa-data-rep-* in the gallery, since USWDS+ is
-   intentionally not installed or loaded here. Names remain overrideable. */
-.adapt-theme-fixture {
-  --usa-font-size-xl: 1.5rem;
-  --usa-font-size-body: 1rem;
-  --usa-primary-base: #1f4093;
-  --usa-primary-lightest: #c8d1ea;
-  --usa-focus-color: #d72d79;
-  --usa-base-lighter: #dfe1e2;
-  --usa-data-rep-container-ink: #1b1b1b;
-  --usa-data-rep-container-background: #fff;
-  --usa-data-rep-container-border-color: #dfe1e2;
-  --usa-data-rep-container-border-width: 2px;
-  --usa-data-rep-container-border-radius: 0.5rem;
-  --usa-data-rep-container-content-font-family: 'Public Sans Web', system-ui, sans-serif;
-  --usa-data-rep-container-content-font-size: var(--usa-font-size-body);
-  --usa-data-rep-container-content-line-height: 1.25;
-  --usa-data-rep-padding-y: 1.5rem;
-  --usa-data-rep-title-font-size: var(--usa-font-size-xl);
-  --usa-data-rep-title-font-family: 'Public Sans Web', system-ui, sans-serif;
-  --usa-data-rep-title-font-weight: 600;
-  --usa-data-rep-series-group-gap: 1.5rem;
-  --usa-data-rep-series-group-padding-y: 1rem;
-  --usa-data-rep-series-item-background: var(--usa-primary-base);
-  --usa-data-rep-series-item-gap: 0.5rem;
-  --usa-data-rep-series-item-border-radius: 0;
-  --usa-data-rep-series-label-font-size: 1rem;
-  --usa-data-rep-series-label-font-weight: 600;
-  --usa-data-rep-series-value-font-size: 1.25rem;
-  --usa-data-rep-series-percentage-font-size: 1rem;
-  --usa-data-rep-series-percentage-background: #dfe1e2;
-  --usa-data-rep-plain-language-background: var(--usa-primary-lightest);
-  --usa-data-rep-plain-language-padding-y: 1rem;
-  --usa-data-rep-plain-language-title-font-size: var(--usa-font-size-body);
-  --usa-data-rep-insight-font-size: var(--usa-font-size-body);
-  --usa-data-rep-insight-font-weight: 400;
-  --usa-data-rep-action-bar-item-border-radius: 0.25rem;
-  --usa-data-rep-action-bar-item-padding-y: 0.5rem;
-  --usa-data-rep-action-bar-item-padding-x: 1rem;
-  --usa-data-rep-action-bar-button-color: var(--usa-primary-base);
-  --usa-data-rep-focus-outline-color: var(--usa-focus-color);
-}
-
-/* Full-width report-shaped specimen: the styles opt into layout features the
-   compact three-column comparison intentionally leaves at component defaults. */
-.adapt-report-fullwidth {
-  --a11y-charts-bar-header-border: transparent;
-  --a11y-charts-bar-header-border-width: 0;
-  --a11y-charts-bar-header-padding: 0;
-  --a11y-charts-bar-toolbar-surface: transparent;
-  --a11y-charts-bar-toolbar-text: var(--usa-data-rep-action-bar-button-color, #1f4093);
-  --a11y-charts-bar-toolbar-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-bar-toolbar-hover: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-bar-toolbar-border-width: 0;
-  --a11y-charts-bar-toolbar-padding: 0.25rem 0.5rem;
-  --a11y-charts-bar-toolbar-radius: 0;
-  --a11y-charts-bar-toolbar-divider-width: var(--usa-data-rep-container-border-width, 2px);
-  --a11y-charts-bar-toolbar-divider-color: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-bar-toolbar-divider-inset: var(--usa-data-rep-padding-x, 1.5rem);
-  --a11y-charts-bar-total-border-width: 0;
-  --a11y-charts-bar-total-justify: flex-start;
-  --a11y-charts-bar-total-separator: ':';
-  --a11y-charts-bar-total-gap: 0.35rem;
-  --a11y-charts-bar-total-font-size: var(--usa-data-rep-insight-font-size, 1rem);
-  --a11y-charts-bar-total-label-font-weight: var(--usa-data-rep-insight-font-weight, 400);
-  --a11y-charts-bar-total-value-font-weight: 700;
-  --a11y-charts-bar-value-endpoint-gap: 0.5rem;
-  --a11y-charts-bar-plain-language-background: var(--usa-data-rep-plain-language-background, #c8d1ea);
-  --a11y-charts-bar-plain-language-inset: var(--usa-data-rep-series-group-padding-x, 1.5rem);
-  --a11y-charts-bar-plain-language-color: var(--usa-data-rep-plain-language-color, #1b1b1b);
-  --a11y-charts-bar-plain-language-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-bar-plain-language-border-width: 0;
-  --a11y-charts-bar-plain-language-padding: var(--usa-data-rep-plain-language-padding-y, 1rem) var(--usa-data-rep-padding-x, 1.5rem);
-  --a11y-charts-bar-plain-language-title-size: var(--usa-data-rep-plain-language-title-font-size, 1rem);
-}
-.adapt-report-fullwidth a11y-bar-chart { --a11y-charts-bar-value-layout: column; }
-.adapt-report-fullwidth a11y-bar-chart.a11y-bar-chart--endpoint-values { --a11y-charts-bar-value-endpoint-gap: 0.5rem; }

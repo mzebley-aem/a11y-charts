@@ -2,11 +2,52 @@ import '@mzebley-aem/target-line-chart/define';
 import '@mzebley-aem/target-line-chart/styles.css';
 import '@mzebley-aem/bar-chart/define';
 import '@mzebley-aem/bar-chart/styles.css';
-import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
+import type {
+  A11yTargetLineChartConfig,
+  A11yTargetLineChartElement,
+  A11yTargetLineChartSettingsChangeDetail,
+} from '@mzebley-aem/target-line-chart';
 import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
+import '../../docs/src/examples/adapt-report-theme.css';
+import '../shared/frame.css';
+import '../shared/frame.js';
 import './report.css';
 
 const chart = document.querySelector<A11yTargetLineChartElement>('a11y-target-line-chart');
+
+// The display settings a reader can change, kept in the URL so that a shared
+// link opens the same view.
+const toggles = [
+  'initialZoomY',
+  'showActualLine',
+  'showTargetLine',
+  'showActualValues',
+  'showTargetValues',
+  'fillActual',
+  'fillTarget',
+];
+const patterns = ['actualPattern', 'targetPattern'];
+
+function settingsFromURL(): Partial<A11yTargetLineChartConfig> {
+  const params = new URLSearchParams(location.search);
+  const settings: Record<string, boolean | string> = {};
+  for (const key of toggles) {
+    const value = params.get(key);
+    if (value === 'true' || value === 'false') settings[key] = value === 'true';
+  }
+  for (const key of patterns) {
+    const value = params.get(key);
+    if (value && ['none', 'diagonal', 'dots', 'horizontal'].includes(value)) settings[key] = value;
+  }
+  return settings;
+}
+
+function saveSettingToURL(setting: string, value: unknown): void {
+  if (!toggles.includes(setting) && !patterns.includes(setting)) return;
+  const url = new URL(location.href);
+  url.searchParams.set(setting, String(value));
+  history.replaceState(null, '', url);
+}
 
 function labelForControl(root: Element, control: string): HTMLLabelElement | undefined {
   return root.querySelector<HTMLInputElement>(`input[data-control="${control}"]`)?.closest('label') ?? undefined;
@@ -134,7 +175,9 @@ function applyReportChartControls(): void {
 }
 
 if (chart) {
-  chart.addEventListener('a11y-target-line-chart-settings-change', () => {
+  chart.addEventListener('a11y-target-line-chart-settings-change', (event) => {
+    const { setting, value } = (event as CustomEvent<A11yTargetLineChartSettingsChangeDetail>).detail;
+    saveSettingToURL(setting, value);
     queueMicrotask(applyReportChartControls);
   });
 
@@ -148,33 +191,15 @@ if (chart) {
     headingLevel: 3,
     initialZoomY: true,
     stepperVisibility: 'auto',
-    wrapAround: true
+    wrapAround: true,
+    ...settingsFromURL()
   };
 
+  chart.messages = { dataAction: 'Data', closeData: 'Close' };
   chart.baseline = {
     x: 2018,
     value: 0.85,
-    explanation: 'Hawaii selected FFY 2018 as the baseline year for Indicator 5.'
-  };
-
-  chart.theme = {
-    actualColor: '#0f62fe',
-    actualFill: '#0f62fe',
-    actualFillOpacity: 0.48,
-    axisLabelFontSize: 16,
-    baselineColor: '#ff7ac5',
-    baselineLabelColor: '#64264b',
-    baselineLineType: 'solid',
-    labelFontSize: 18,
-    legendFontSize: 16,
-    lineWidth: 3,
-    targetColor: '#f1c21b',
-    targetFill: '#f1c21b',
-    targetFillOpacity: 0.48,
-    targetLineOutlineColor: '#1b1b1b',
-    targetLineOutlineWidth: 5,
-    xAxisTitleFontSize: 16,
-    yAxisTitleFontSize: 16
+    explanation: 'Example State selected FFY 2018 as the baseline year for Indicator 5.'
   };
 
   chart.data = [
@@ -212,11 +237,10 @@ if (rateComparison) {
     showExport: false,
     dataView: 'dialog'
   };
-  rateComparison.messages = { countHeader: 'Rate', categoryHeader: 'Value' };
+  rateComparison.messages = { showData: 'Data', countHeader: 'Rate', categoryHeader: 'Value' };
   rateComparison.explanation =
     '<p>The FFY 2023 rate was 0.83%, 0.16 percentage points below the 0.99% target and 0.20 percentage points below the FFY 2022 rate of 1.03%. Higher is better.</p>';
   rateComparison.formatValue = ({ value }) => `${value.toFixed(2)}%`;
-  rateComparison.theme = { color: '#1f4093' };
   rateComparison.data = [
     { id: 'previous', label: 'FFY 2022 actual', value: 1.03 },
     { id: 'target', label: 'FFY 2023 target', value: 0.99 },
@@ -241,11 +265,10 @@ if (settings) {
     showActions: true,
     showExplanation: false,
     showGlossary: true,
-    showDetails: true,
+    showDetails: false,
     dataView: 'dialog'
   };
-  settings.messages = { total: 'Infants with IFSPs' };
-  settings.theme = { color: '#1f4093' };
+  settings.messages = { showData: 'Data', total: 'Infants with IFSPs' };
   settings.data = [
     { id: 'home', label: 'Home', value: 89, definition: 'Services provided in the child’s home.' },
     { id: 'community', label: 'Community-based setting', value: 25, definition: 'Services in a community setting, such as a child care program.' },

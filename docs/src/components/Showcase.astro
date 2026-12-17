@@ -1,6 +1,6 @@
 ---
 /**
- * The home page showcase: a picture of each chart and example report, linked to
+ * The home page showcase: a picture of each chart and the example report, linked to
  * the live version. Written for people who want to see what the charts do
  * before reading any code.
  */
@@ -9,12 +9,10 @@ import targetLine from '../assets/showcase/target-line-chart.png';
 import bar from '../assets/showcase/bar-chart.png';
 import grouped from '../assets/showcase/grouped-bar-chart.png';
 import segmented from '../assets/showcase/segmented-bar-chart.png';
-import sppApr from '../assets/showcase/report-spp-apr.png';
-import sppAprPartC from '../assets/showcase/report-spp-apr-part-c.png';
 import disputeResolution from '../assets/showcase/report-dispute-resolution.png';
 
 interface Props {
-	/** `charts` for the four chart types, `reports` for the full example reports. */
+	/** `charts` for the four chart types, `reports` for the full example report. */
 	set: 'charts' | 'reports';
 }
 
@@ -53,20 +51,6 @@ const sets = {
 	],
 	reports: [
 		{
-			title: 'State Performance Plan report',
-			question: 'Target line and bar charts across several indicators, with measures to switch between.',
-			image: sppApr,
-			alt: 'A drop-out rate trend from 2018 to 2023, with the actual rate below a declining target line.',
-			href: '/reports/spp-apr/',
-		},
-		{
-			title: 'Part C Child Find report',
-			question: 'One infant and toddler indicator in depth, with every target line chart display setting.',
-			image: sppAprPartC,
-			alt: 'Child Find rates from 2018 to 2025 with filled actual and target areas, a dip in 2020, and a 2018 baseline line.',
-			href: '/reports/spp-apr-part-c/',
-		},
-		{
 			title: 'Dispute resolution report',
 			question: 'Segmented and bar charts that summarize complaints, mediation, and hearings.',
 			image: disputeResolution,
@@ -103,12 +87,6 @@ const items = sets[Astro.props.set];
 		margin: 1.5rem 0 0;
 		padding: 0;
 		list-style: none;
-	}
-
-	@media (min-width: 60rem) {
-		.showcase--reports {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
 	}
 
 	@media (max-width: 40rem) {

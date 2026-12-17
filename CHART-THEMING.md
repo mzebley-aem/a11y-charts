@@ -6,29 +6,36 @@ Existing `--a11y-bar-chart-*` and `--a11y-target-line-chart-*` properties remain
 
 ## Project adapter example
 
-The docs site's theme comparison example includes a project-owned adapter at [`docs/src/examples/adapt-report-theme.css`](docs/src/examples/adapt-report-theme.css). Its selectors map the reference report's actual `--usa-data-rep-*` token names to chart properties, and its demo compares defaults, the adapter, and a substantially different theme in standalone and grouped charts. The adapter can be copied and narrowed for a consuming project.
+[`docs/src/examples/adapt-report-theme.css`](docs/src/examples/adapt-report-theme.css) is the project-owned adapter for ADAPT. Put `theme-adapt` on an element that contains the charts. It covers the bar, grouped bar, target line, segmented and stage funnel charts, and the SPP/APR Part B, SPP/APR Part C and dispute resolution reports all use it.
 
 ```css
-.adapt-report-theme {
+.theme-adapt {
   --a11y-charts-text: var(--usa-data-rep-container-ink, #1b1b1b);
-  --a11y-charts-surface: var(--usa-data-rep-container-background, #fff);
+  --a11y-charts-surface: var(--usa-data-rep-container-background, #fefefe);
   --a11y-charts-border: var(--usa-data-rep-container-border-color, #dfe1e2);
-  --a11y-charts-font-family: var(--usa-data-rep-container-content-font-family, system-ui, sans-serif);
-  --a11y-charts-bar-color: var(--usa-data-rep-series-item-background, #005ea8);
-  --a11y-charts-bar-label-font-size: var(--usa-data-rep-series-label-font-size, 1rem);
-  --a11y-charts-bar-value-font-size: var(--usa-data-rep-series-value-font-size, 1.25rem);
-  --a11y-charts-bar-percentage-surface: var(--usa-data-rep-series-percentage-background, #dfe1e2);
+  --a11y-charts-focus: var(--usa-data-rep-focus-outline-color, #d72d79);
+  --a11y-charts-bar-color: var(--usa-data-rep-series-item-background, #1f4093);
+  --a11y-charts-bar-track: var(--usa-base-lightest, #f0f0f0);
+  --a11y-charts-bar-percentage-surface: transparent;
   --a11y-charts-bar-value-layout: column;
-  --a11y-charts-bar-track: transparent;
-  --a11y-charts-bar-plain-language-inset: var(--usa-data-rep-series-group-padding-x, 1.5rem);
-  --a11y-charts-bar-action-icon-display: inline-block;
-  --a11y-charts-group-selector-background: var(--usa-base-lighter, #dfe1e2);
+  --a11y-charts-line-actual-color: var(--usa-data-rep-series-item-background, #1f4093);
+  --a11y-charts-segmented-color: var(--usa-data-rep-action-bar-button-color, #1f4093);
+  --a11y-stage-funnel-color: var(--usa-data-rep-series-item-background, #1f4093);
 }
 ```
 
-These tokens are available from Adapt's compiled USWDS+ integration stylesheet, not from USWDS core. The gallery intentionally does not install or load that stylesheet: local `--usa-data-rep-*` fixture values provide fallbacks, clearly marked in the adapter. When the reference stylesheet is present, its inherited values take precedence over those fallback values. Keep the adapter with the consuming project. Two wrappers can carry different themes on the same page.
+Each value reads ADAPT's own `--usa-*` token first and falls back to the value measured on ADAPT's live dispute resolution report on December 16, 2026. Where ADAPT's stylesheet is loaded, its values win. Keep the adapter with the consuming project. Two wrappers can carry different themes on the same page.
 
-The adapter maps report typography and semantic roles, bar color and geometry, value and percentage presentation, action controls, and grouped selector surfaces. The full-width report specimen opts into additional presentation properties for a full-width action divider, explanation band, total, and endpoint values. The selector surface uses the USWDS `--usa-base-lighter` role referenced by the grouped report template's utility classes; it is not a `--usa-data-rep-*` token. Grouped charts retain the web component's section disclosure and option controls instead of reproducing the Angular report's vertical navigation rail. The full-width standalone specimen uses observed report values Male 14 and Female 13 (total 27), with the matching 51.85% and 48.15% shares. The plain-language explanation is authored from those values; it does not reproduce the source template's erroneous `undefined` output. Grouped age values are an internally consistent illustrative fixture totaling 510; the original screenshot's displayed percentages and counts do not reconcile, so those values are not presented as source data.
+Beyond tokens, the adapter styles the action bar, Explain panel, data dialog and data table to match. Four points differ from ADAPT on purpose:
+
+- **Muted text and Close button:** the fallbacks are darker (`#454d58` for `#565c65`, `#595959` for `#666`) to meet this repository's 7:1 contrast check. ADAPT's own tokens still win where they are loaded.
+- **Icons:** drawn in the adapter, because ADAPT's come from a licensed icon font.
+- **Stage funnel:** ADAPT has no funnel yet, so it follows the rules for the other charts.
+- **Plot text:** axis and legend text is 16px instead of the line chart's smaller defaults, and value labels are 14px.
+
+Fallback sizes assume a 16px root font. On a page with a different root, set `--adapt-px` to one pixel in rem, such as `calc(1rem / 18)` for an 18px root.
+
+Values set through a chart's JavaScript `theme` property override the adapter, so themed reports should not set colors there.
 
 ## Fidelity plan
 
@@ -41,6 +48,8 @@ The adapter maps report typography and semantic roles, bar color and geometry, v
 The properties exposed in the table below cover the pre-existing theme controls. The bar chart also exposes opt-in presentation properties for label/value/percentage typography and layout; the grouped selector exposes opt-in surface and border properties. A runnable gallery compares component defaults, a distinctly different theme, and this scoped Adapt adapter in standalone and grouped charts, plus a full-width report-shaped specimen. It demonstrates token inheritance and layout hooks; it does not claim pixel parity with the Angular component.
 
 ## Fidelity status
+
+The notes in this section describe the October 2026 version of the adapter, before it was matched to the live report.
 
 **Verified from source tokens:** the adapter's `--usa-data-rep-*` names and fallback values are taken from the current Adapt compiled `uswds+adapt.min.css` token block (container, series, action bar, focus and grouped surfaces). The old standalone and grouped templates confirm that the percentage and count are adjacent to the horizontal bar; the report source styles specify the separate percentage surface and count weight/size. The neighboring `data-rep-wrapper-aria.spec.ts` confirms the wrapper and glossary definition semantics that must remain separate from visual theming.
 
