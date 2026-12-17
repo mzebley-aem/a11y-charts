@@ -453,15 +453,26 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
         });
         if (selection?.[config.targetSeriesLabel] ?? config.showTargetLine) {
           const labels = config.showTargetValues ? safeContext.model.points.map((point) => point.targetFormatted) : undefined;
-          shown.push({ labels: hasRanges ? undefined : labels, size: theme.targetSymbolSize, values: target });
-          if (hasRanges) shown.push({ labels, size: theme.targetSymbolSize, values: rangeUpper });
+          // A range's label sits on its upper bound; a single target's on its point.
+          const isRange = (index: number): boolean => isTargetRange(data[index]?.target);
+          shown.push({ labels: labels?.map((text, index) => isRange(index) ? '' : text), size: theme.targetSymbolSize, values: target });
+          if (hasRanges) shown.push({ labels: labels?.map((text, index) => isRange(index) ? text : ''), size: theme.targetSymbolSize, values: rangeUpper });
+        }
+        const obstacles = plotObstacles(shown, toX, toY, theme.labelFontSize);
+        if (hasRanges && (selection?.[config.targetSeriesLabel] ?? config.showTargetLine)) {
+          // Each range also draws a whisker between its bounds.
+          data.forEach((item, index) => {
+            if (isTargetRange(item.target)) obstacles.lines.push([
+              { x: toX(index), y: toY(item.target.min) }, { x: toX(index), y: toY(item.target.max) }
+            ]);
+          });
         }
         const place = placeBaselineLabel({
           plot,
           label: { width: labelRect.width, height: labelRect.height },
           y: toY(baseline.value),
           preferredLeft: toX(0) + theme.baselineSymbolSize / 2 + 8,
-          obstacles: plotObstacles(shown, toX, toY, theme.labelFontSize)
+          obstacles
         });
         return { x: place.left, y: place.top, align: 'left', verticalAlign: 'top' };
       },

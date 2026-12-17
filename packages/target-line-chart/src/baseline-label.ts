@@ -82,7 +82,8 @@ export function placeBaselineLabel({ plot, label, y, preferredLeft, obstacles }:
   const below = y + BASELINE_LABEL_OFFSET - label.height / 2;
   const above = y - BASELINE_LABEL_OFFSET - label.height / 2;
   const inside = [below, above].filter((top) => top >= plot.top && top + label.height <= plotBottom);
-  const tops = inside.length > 0 ? inside : [below];
+  // When neither fits, keep as much of the label inside the plot as possible.
+  const tops = inside.length > 0 ? inside : [Math.max(plot.top, Math.min(below, plotBottom - label.height))];
 
   let best = { left: first, top: tops[0]! };
   let least = Number.POSITIVE_INFINITY;

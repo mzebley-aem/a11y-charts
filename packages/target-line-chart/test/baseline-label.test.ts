@@ -44,6 +44,8 @@ describe('placeBaselineLabel', () => {
   it('stays inside the plot', () => {
     expect(place(clear, 248).top).toBe(225);
     expect(place(clear, 52).top).toBe(57);
+    // A label too tall for either side still stays inside when it fits.
+    expect(placeBaselineLabel({ plot, label: { width: 120, height: 40 }, y: 248, preferredLeft: 54, obstacles: clear }).top).toBe(210);
     expect(placeBaselineLabel({ plot: { ...plot, width: 125 }, label, y: 150, preferredLeft: 54, obstacles: clear }).left).toBe(45);
   });
 });
@@ -86,6 +88,32 @@ describe('baseline label layout', () => {
   it('avoids both bounds of a target range', () => {
     const ranged = falling.map(({ x }) => ({ x, actual: null, target: { min: 20, max: 45 } }));
     expect(layout(ranged).y).toBeLessThan(baselineY);
+  });
+
+  it('avoids the whisker of a single range that crosses the baseline', () => {
+    // A lone range draws no line or nearby point, only a whisker from 10 to 90
+    // through the label's usual place beside the marker.
+    const whisker = [
+      { x: 2020, actual: null, target: null },
+      { x: 2021, actual: null, target: { min: 10, max: 90 } },
+      { x: 2022, actual: null, target: null },
+      { x: 2023, actual: null, target: null }
+    ];
+    const plotWidth = 400 - 42 - 16;
+    const whiskerX = 42 + plotWidth / 3;
+    const { x } = layout(whisker, { showTargetValues: false }, { size: { height: 400, width: 400 } });
+    expect(x).toBeGreaterThan(whiskerX);
+  });
+
+  it('avoids single-target value labels when other years have ranges', () => {
+    // At this width the 2021 value label sits where the label would go above the line.
+    const mixed = [
+      { x: 2020, actual: null, target: { min: 20, max: 30 } },
+      { x: 2021, actual: null, target: 47 },
+      { x: 2022, actual: null, target: { min: 20, max: 30 } }
+    ];
+    const at = (showTargetValues: boolean) => layout(mixed, { showTargetValues }, { size: { height: 400, width: 330 } });
+    expect(at(true)).not.toEqual(at(false));
   });
 
   it('keeps its default place when the chart size is unknown', () => {
