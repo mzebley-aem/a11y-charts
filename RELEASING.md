@@ -1,6 +1,6 @@
 # Releasing and installing
 
-The three chart packages publish together to GitHub Packages at one shared version:
+The four chart packages publish together to GitHub Packages at one shared version:
 
 - `@mzebley-aem/target-line-chart`
 - `@mzebley-aem/bar-chart`
@@ -35,7 +35,7 @@ The `Publish packages` workflow (`.github/workflows/publish.yml`) then:
 
 - confirms the tag matches every package version;
 - runs `npm run verify` (unit tests, typecheck, build, packed-tarball smoke checks);
-- publishes the three packages with the repository's `GITHUB_TOKEN`
+- publishes the four packages with the repository's `GITHUB_TOKEN`
   (`scripts/publish-packages.mjs`).
 
 If a release fails partway, rerun the workflow: versions already in the registry
