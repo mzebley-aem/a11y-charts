@@ -1588,6 +1588,7 @@ export class A11yTargetLineChartElement extends HTMLElement {
     };
     updateTooltipWidth();
     if (!this.#chartAdapter) this.#chartAdapter = new EchartsAdapter(container);
+    const adapter = this.#chartAdapter;
     this.#chartUpdate = (): void => {
       const currentConfig = this.#resolvedConfig();
       this.#chartAdapter?.update(buildChartOptions({
@@ -1597,6 +1598,8 @@ export class A11yTargetLineChartElement extends HTMLElement {
         data: this.#data,
         formatValue: (value, series, x) => this.#formatSeriesValue(value, series, x),
         formatXValue: (value) => this.#formatXValue(value),
+        getChartSize: () => adapter.size(),
+        getLegendSelection: () => adapter.legendSelection(),
         getVisibleViewport: () => ({ left: viewport.scrollLeft, width: viewport.clientWidth }),
         ...(this.#legendSelection ? { legendSelection: this.#legendSelection } : {}),
         model: this.#semanticModel ?? model,
