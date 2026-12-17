@@ -32,7 +32,6 @@ export interface Measure {
 /** A state's reported data, and the way it chose to set its targets. */
 export interface Setup {
   id: string;
-  label: string;
   state: string;
   year: number;
   note?: string;
@@ -49,7 +48,10 @@ export interface Indicator {
   population: string;
   description: string;
   measurement: string;
-  /** More than one only where states can choose how to set targets. */
+  /**
+   * More than one only where states can choose how to set targets. The first is
+   * shown; the others open only from a link with `?setup=`.
+   */
   setups: Setup[];
 }
 /** Fiscal year, reported rate (null for planned years), and target. */
@@ -164,7 +166,6 @@ export const indicators: Indicator[] = [
     setups: [
       {
         id: 'hawaii',
-        label: 'Hawaii',
         state: 'Hawaii',
         year: 2023,
         total: 4130,
@@ -211,7 +212,6 @@ export const indicators: Indicator[] = [
     setups: [
       {
         id: 'hawaii',
-        label: 'Hawaii',
         state: 'Hawaii',
         year: 2023,
         total: 71532,
@@ -293,8 +293,7 @@ export const indicators: Indicator[] = [
       {
         ...hawaiiPreschool,
         id: 'inclusive',
-        label: 'One target for all ages (Hawaii)',
-        note: 'Hawaii sets one baseline and one target for ages 3–5 together. The age choice below applies only to the category chart.',
+        note: 'Hawaii sets one baseline and one target for ages 3–5 together.',
         measures: [
           hawaii6A,
           hawaii6B,
@@ -316,7 +315,6 @@ export const indicators: Indicator[] = [
       },
       {
         id: 'by-age',
-        label: 'A target for each age (Minnesota)',
         state: 'Minnesota',
         year: 2024,
         note: 'Minnesota sets a separate baseline and target for each age. Choose an age to see its results.',
@@ -441,7 +439,6 @@ export const indicators: Indicator[] = [
           },
         ],
         notes: [
-          'Minnesota’s figures are for FFY 2024, one year later than the other indicators in this example.',
           'Slippage explanations are the state’s wording. Where Minnesota writes “C3”, it means measure 6C for age 5.',
           'Minnesota’s 6A explanation for age 5 describes a 1.19% decrease. The reported rates, 65.53% and 62.23%, differ by 3.30 percentage points.',
         ],
@@ -449,8 +446,7 @@ export const indicators: Indicator[] = [
       {
         ...hawaiiPreschool,
         id: 'range',
-        label: 'A target range for 6C (made-up targets)',
-        note: 'States can set the 6C target as a range. These 6C ranges are made up to show how one looks; the rates are the same as in the Hawaii example.',
+        note: 'The 6C target is set as a range. A result within the range meets the target.',
         measures: [
           hawaii6A,
           hawaii6B,
@@ -468,7 +464,7 @@ export const indicators: Indicator[] = [
             ],
           },
         ],
-        notes: [...hawaiiNotes, 'The 6C target ranges are made up.'],
+        notes: [...hawaiiNotes, 'The 6C target ranges are illustrative, not Hawaii’s own targets.'],
       },
     ],
   },

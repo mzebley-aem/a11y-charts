@@ -33,13 +33,13 @@ From the repository root:
 | `npm run docs:typecheck` | Typecheck the example sources (after a build). |
 | `npm run deploy:build` | Build the deployed site to `dist/site/`. |
 
-## Examples and report prototypes
+## Examples and example report
 
 - `src/content/docs/examples/` holds the Examples pages. Line, bar, and grouped
   examples use `ExampleEntry`, which wraps `ChartExample` with a settings panel.
   The segmented and theme comparison pages load their own scripts.
-- `src/pages/reports/` holds full-page report prototypes outside the docs
-  layout. Each injects its `body.html` from `src/examples/` unchanged and loads
+- `src/pages/reports/` holds the full-page dispute resolution report, outside
+  the docs layout. It injects its `body.html` from `src/examples/` unchanged and loads
   its script, which also handles URL state.
 - `src/examples/` holds the example data, settings panels, and report sources.
   `npm run docs:typecheck` checks them against the built package types.
@@ -47,8 +47,9 @@ From the repository root:
 ## Deployment
 
 Vercel runs `npm run deploy:build` (see `vercel.json`). The deployed site is the
-docs, with the examples under `/examples/` and the report prototypes under
-`/reports/`, plus each package's standalone demo at `/demo/target-line-chart.html` and
+docs, with the examples under `/examples/` and the example report at
+`/reports/dispute-resolution/`, the SPP/APR mock-ups from `../mockups` (not linked
+from the docs), plus each package's standalone demo at `/demo/target-line-chart.html` and
 `/demo/bar-chart.html`. The former gallery URLs (`/spp-apr/`,
 `/dispute-resolution/`, `/segmented/`, `/demo/report-demo.html`, `/reports/report-demo/` (now `/reports/spp-apr-part-c/`), and the
 `/gallery/` paths from this site's first preview) redirect to their new pages.
@@ -60,4 +61,5 @@ Build the docs first, then from the repository root:
 | Command | Checks |
 | --- | --- |
 | `npm run browser:docs` | Every page's live examples, the Examples pages and settings panels, report shells, and an accessibility sweep. Set `PLAYWRIGHT_BROWSER` to `firefox` or `webkit` for another engine. |
-| `npm run browser:grouped`, `browser:themes`, `browser:segmented`, `browser:spp-apr`, `browser:dispute-resolution` | Detailed Chromium suites for each example page and report. |
+| `npm run browser:grouped`, `browser:themes`, `browser:segmented`, `browser:dispute-resolution` | Detailed Chromium suites for each example page and report. |
+| `npm run browser:mockups` | The SPP/APR mock-ups, after `npm run mockup:build`. |

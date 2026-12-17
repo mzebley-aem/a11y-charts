@@ -4,7 +4,9 @@ import '@mzebley-aem/bar-chart/define';
 import '@mzebley-aem/bar-chart/styles.css';
 import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
 import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
-import '../adapt-report-theme.css';
+import '../../docs/src/examples/adapt-report-theme.css';
+import '../shared/frame.css';
+import '../shared/frame.js';
 import './report.css';
 
 const chart = document.querySelector<A11yTargetLineChartElement>('a11y-target-line-chart');
@@ -222,7 +224,7 @@ if (settings) {
     showActions: true,
     showExplanation: false,
     showGlossary: true,
-    showDetails: true,
+    showDetails: false,
     dataView: 'dialog'
   };
   settings.messages = { showData: 'Data', total: 'Infants with IFSPs' };

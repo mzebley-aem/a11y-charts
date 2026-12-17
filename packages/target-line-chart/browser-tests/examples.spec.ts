@@ -119,9 +119,7 @@ const reflowRoutes = [
   '/examples/grouped-bar-charts/',
   '/examples/segmented-bar-charts/',
   '/examples/theme-comparison/',
-  '/reports/spp-apr/',
   '/reports/dispute-resolution/',
-  '/reports/spp-apr-part-c/',
 ];
 
 test('examples and report prototypes reflow across the requested viewport widths', async ({ page }) => {
@@ -140,7 +138,7 @@ test('examples and report prototypes reflow across the requested viewport widths
   }
 });
 
-for (const route of ['/reports/spp-apr/', '/reports/dispute-resolution/', '/reports/spp-apr-part-c/']) {
+for (const route of ['/reports/dispute-resolution/']) {
   test(`example report ${route} says it is illustrative and links back to the docs`, async ({ page }) => {
     await page.goto(route);
     const banner = page.locator('.prototype-banner, .example-banner');

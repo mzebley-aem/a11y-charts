@@ -1,31 +1,5 @@
-:root {
-  color: #1b1b1b;
-  font-family: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-synthesis: none;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
 html {
-  background: #f9f9f9;
   scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  overflow-x: hidden;
-}
-
-button,
-input,
-select,
-summary {
-  font: inherit;
 }
 
 .visually-hidden {
@@ -41,96 +15,12 @@ summary {
   width: 1px !important;
 }
 
-.skip-link {
-  background: #fff;
-  border: 2px solid #1f4093;
-  color: #222fbf;
-  font-weight: 700;
-  left: 0.75rem;
-  padding: 0.75rem 1rem;
-  position: fixed;
-  top: 0.75rem;
-  transform: translateY(-200%);
-  z-index: 100;
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-}
-
-.breadcrumbs {
-  min-width: 0;
-  padding: 0 16px;
-}
-
-.breadcrumbs ol {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  min-height: 58px;
-  padding: 16px 0;
-}
-
-.breadcrumbs li {
-  align-items: center;
-  display: flex;
-  font-size: 16px;
-  line-height: 1.625;
-  min-width: 0;
-}
-
-.breadcrumbs li:not(:last-child)::after {
-  color: #565c65;
-  content: "›";
-  font-size: 20px;
-  line-height: 1;
-  margin-inline: 6px 2px;
-}
-
-.breadcrumbs li:not(:last-child) a {
-  color: #1f4093;
-  text-decoration: none;
-}
-
-.breadcrumbs li:last-child {
-  overflow-wrap: anywhere;
-}
-
-.page-heading {
-  padding: 0 16px 16px;
-}
-
-.page-heading h1,
-.report-card h2,
-.report-card h3,
-.report-card h4 {
-  font-family: "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-.page-heading h1 {
-  font-size: 40px;
-  line-height: 1;
-  margin: 0 0 8px;
-  max-width: 1140px;
-}
-
-.page-heading p {
-  font-size: 16px;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 700px;
-}
-
 .report-layout {
   align-items: start;
   display: grid;
   gap: 16px;
-  grid-template-columns: 240px minmax(0, 884px);
-  max-width: 1172px;
-  padding: 16px 16px 64px;
+  grid-template-columns: 240px minmax(0, 1fr);
+  padding: 0;
 }
 
 .report-sections,
@@ -228,7 +118,7 @@ summary {
 
 .accordion summary {
   background: #f0f0f0;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: "Public Sans Web", system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
   justify-content: space-between;
@@ -252,8 +142,7 @@ summary {
   padding: 16px 24px;
 }
 
-summary:focus-visible,
-.skip-link:focus-visible {
+summary:focus-visible {
   outline: 3px solid #1f4093;
   outline-offset: 2px;
 }
@@ -383,7 +272,7 @@ summary:focus-visible,
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__controls input[type="checkbox"]:checked {
   background-color: #1f4093;
-  background-image: url("/reports/spp-apr-part-c/report-assets/chart-checkbox-checked.svg");
+  background-image: url("./chart-checkbox-checked.svg");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 20px 20px;
@@ -510,7 +399,7 @@ summary:focus-visible,
 
 .current-rate__eyebrow {
   color: #3e4b52 !important;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: "Public Sans Web", system-ui, sans-serif;
   font-size: 14px !important;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -540,7 +429,7 @@ summary:focus-visible,
   border-radius: 8px;
   color: #fff;
   display: inline-block;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: "Public Sans Web", system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
   padding: 6px;
@@ -564,7 +453,7 @@ summary:focus-visible,
   align-items: center;
   cursor: pointer;
   display: flex;
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: "Public Sans Web", system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
   justify-content: space-between;
@@ -620,7 +509,7 @@ summary:focus-visible,
 }
 
 .supporting-data dd {
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: "Public Sans Web", system-ui, sans-serif;
   font-size: 18px;
   font-weight: 700;
   margin: 4px 0 0;
@@ -661,11 +550,6 @@ summary:focus-visible,
 }
 
 @media (max-width: 700px) {
-  .page-heading h1 {
-    font-size: 32px;
-    line-height: 1.1;
-  }
-
   .quick-summary__columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -688,12 +572,6 @@ summary:focus-visible,
 }
 
 @media (max-width: 520px) {
-
-  .breadcrumbs,
-.page-heading,
-.report-layout {
-    padding-inline: 12px;
-  }
 
   .report-sections ol {
     column-count: 1;
@@ -771,86 +649,13 @@ summary:focus-visible,
   }
 }
 
-/* Example banner and site header, shared in spirit with the other example reports. */
-.example-banner {
-  align-items: center;
-  background: #172b4d;
-  color: #fff;
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 14px;
-  gap: 4px 16px;
-  padding: 8px 16px;
-}
-
-.example-banner a {
-  color: #fff;
-  margin-left: auto;
-  text-underline-offset: 2px;
-}
-
-.site-header {
-  align-items: center;
-  background: #fff;
-  border-bottom: 1px solid #dfe1e2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: space-between;
-  padding: 16px;
-}
-
-.site-header a {
-  color: #1f4093;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  text-underline-offset: 2px;
-}
-
-.site-header__brand {
-  font-family: "Public Sans", system-ui, sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-decoration: none;
-}
-
-.site-header__brand span {
-  border-left: 1px solid #dfe1e2;
-  color: #454c57;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0;
-  margin-left: 12px;
-  padding-left: 12px;
-}
-
-.breadcrumbs a {
-  color: #1f4093;
-  text-underline-offset: 2px;
-}
-
-.page-heading__eyebrow {
-  color: #454c57;
-  font-size: 13px !important;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin-bottom: 8px !important;
-  text-transform: uppercase;
-}
-
-#report-content:focus {
-  outline: none;
-}
-
-/* "On this page" navigation, replacing the old non-working section list. */
+/* "On this page" navigation. */
 .report-sections {
   padding: 16px;
 }
 
 .report-sections__title {
-  font-family: "Public Sans", system-ui, sans-serif;
+  font-family: "Public Sans Web", system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
   margin: 0 0 8px;
@@ -869,11 +674,7 @@ summary:focus-visible,
   text-decoration: underline;
 }
 
-.report-sections a:focus-visible,
-.report-footer a:focus-visible,
-.site-header a:focus-visible,
-.example-banner a:focus-visible,
-.breadcrumbs a:focus-visible {
+.report-sections a:focus-visible {
   outline: 3px solid #a42165;
   outline-offset: 2px;
 }
@@ -889,35 +690,8 @@ summary:focus-visible,
   margin-top: 16px;
 }
 
-.report-footer {
-  border-top: 1px solid #dfe1e2;
-  color: #454c57;
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 14px;
-  gap: 8px 24px;
-  justify-content: space-between;
-  margin: 0 16px;
-  max-width: 1140px;
-  padding: 24px 0 48px;
-}
-
-.report-footer a {
-  color: #1f4093;
-}
-
-@media (max-width: 520px) {
-  .example-banner a {
-    margin-left: 0;
-  }
-}
-
 @media print {
-  .example-banner,
-  .site-header,
-  .report-sections,
-  .report-footer,
-  .skip-link {
+  .report-sections {
     display: none;
   }
 }

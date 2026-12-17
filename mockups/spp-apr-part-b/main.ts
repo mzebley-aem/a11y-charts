@@ -2,8 +2,10 @@ import '@mzebley-aem/target-line-chart/define';
 import '@mzebley-aem/bar-chart/define';
 import '@mzebley-aem/target-line-chart/styles.css';
 import '@mzebley-aem/bar-chart/styles.css';
-import '../adapt-report-theme.css';
+import '../../docs/src/examples/adapt-report-theme.css';
+import '../shared/frame.css';
 import './report.css';
+import { openShare } from '../shared/frame.js';
 import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
 import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
 import {
@@ -127,10 +129,8 @@ function updateURL(mode: 'push' | 'replace' = 'replace') {
   if (url.href !== location.href)
     history[mode === 'push' ? 'pushState' : 'replaceState'](null, '', url);
   renderedSearch = location.search;
-  $('#share-status').textContent = '';
   const measureStatus = document.querySelector('#measure-share-status');
   if (measureStatus) measureStatus.textContent = '';
-  $('#share-fallback').hidden = true;
 }
 function announceMeasure() {
   const result = currentResult();
@@ -166,34 +166,6 @@ function renderAgeNav(
         onChoose();
         updateURL('push');
         nav.querySelector<HTMLButtonElement>(`[data-age="${choice}"]`)!.focus();
-      };
-      return button;
-    }),
-  );
-}
-function renderSetups() {
-  $('#setup-panel').hidden = indicator.setups.length < 2;
-  $('#setup-note').textContent = setup.note ?? '';
-  $('#setup-nav').replaceChildren(
-    ...indicator.setups.map((s) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = s.label;
-      button.dataset.setup = s.id;
-      button.setAttribute('aria-pressed', String(s.id === setup.id));
-      button.onclick = () => {
-        if (setup === s) return;
-        setup = s;
-        // Open on the measure that shows the range; otherwise keep the measure.
-        const id = s.id === 'range' ? '6C' : measure.id;
-        measure = s.measures.find((m) => m.id === id) ?? s.measures[0];
-        age = 'all';
-        normalizeAge();
-        render();
-        updateURL('push');
-        $('#report-status').textContent =
-          `${s.label}. Showing ${s.state}, FFY ${s.year}.`;
-        $<HTMLButtonElement>(`[data-setup="${s.id}"]`).focus();
       };
       return button;
     }),
@@ -411,18 +383,16 @@ function renderMeasure() {
   );
 }
 function render() {
-  document.title = `Indicator ${indicator.id}: ${indicator.title} · SPP/APR example report`;
+  document.title = `Indicator ${indicator.id}: ${indicator.title} · IDEA Part B SPP/APR · ADAPT`;
   $('#report-context').textContent =
     `${setup.state} · IDEA Part B · FFY ${setup.year}`;
-  $('#report-year').textContent = `Federal fiscal year ${setup.year}`;
-  $('#footer-context').textContent =
-    `SPP/APR example report · ${setup.state} Part B · FFY ${setup.year} · Illustrative data`;
-  renderSetups();
+  $('#setup-note').textContent = setup.note ?? '';
+  $('#setup-note').hidden = !setup.note;
   $('#indicator-nav').replaceChildren();
   indicators.forEach((i) => {
     const link = document.createElement('a');
     link.href = `?indicator=${i.id}`;
-    link.innerHTML = `<span>${i.id.padStart(2, '0')}</span>${i.title}`;
+    link.innerHTML = `<span>Indicator ${i.id}</span> ${i.title}`;
     if (i.id === indicator.id) link.setAttribute('aria-current', 'page');
     link.onclick = (event) => {
       if (
@@ -444,10 +414,11 @@ function render() {
       updateURL('push');
       $('#indicator-title').focus();
     };
-    $('#indicator-nav').append(link);
+    const item = document.createElement('li');
+    item.append(link);
+    $('#indicator-nav').append(item);
   });
-  $('#indicator-number').textContent = `Indicator ${indicator.id}`;
-  $('#indicator-title').textContent = indicator.title;
+  $('#indicator-title').textContent = `Indicator ${indicator.id}: ${indicator.title}`;
   $('#indicator-description').textContent = indicator.description;
   $('#measurement-text').textContent = indicator.measurement;
   $('#overview').innerHTML = setup.measures
@@ -514,9 +485,10 @@ function renderPopulation() {
     showActions: true,
     showExplanation: true,
     showGlossary: false,
-    showDetails: true,
+    showDetails: false,
     dataView: 'dialog',
   };
+  population.messages = { showData: 'Data' };
   population.data = categories;
   const listed = categories.reduce((sum, { value }) => sum + value, 0);
   $('#population-note').textContent =
@@ -531,15 +503,9 @@ async function copyViewLink(status: HTMLElement) {
     status.textContent =
       'Link copied. It includes your selections, chart view, and display settings.';
   } catch {
-    status.textContent = 'Copy the link below to share this view.';
-    $('#share-fallback').hidden = false;
-    const input = $<HTMLInputElement>('#share-fallback input');
-    input.value = location.href;
-    input.select();
+    openShare();
   }
 }
-$('#share').onclick = () => copyViewLink($('#share-status'));
-$('#print').onclick = () => window.print();
 window.addEventListener('popstate', () => {
   // Fragment links are native navigation: do not reload or steal their focus.
   if (location.search === renderedSearch) return;
@@ -547,12 +513,5 @@ window.addEventListener('popstate', () => {
   render();
   $('#indicator-title').focus();
 });
-document
-  .querySelectorAll<HTMLAnchorElement>('a[href="#source-notes"]')
-  .forEach((link) =>
-    link.addEventListener('click', () => {
-      $<HTMLDetailsElement>('#source-notes').open = true;
-    }),
-  );
 readURL();
 render();

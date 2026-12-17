@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>SPP/APR · IDEA Part B · ADAPT</title>
+  </head>
+  <body>
+<!-- adapt:start IDEA Part B SPP/APR -->
+      <header class="report-heading">
+        <p class="report-heading__context" id="report-context"></p>
+        <h1>IDEA Part B State Performance Plan/Annual Performance Report</h1>
+        <p>
+          This report shows outcomes for children and youth with disabilities.
+          Compare results with state targets and see how performance has changed.
+        </p>
+      </header>
+      <div class="report-section-heading">
+        <h2 id="indicator-title" tabindex="-1"></h2>
+        <button id="share" class="report-share" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 6-7 6v-4C8 13 5 15 3 19c0-6 4-10 11-10z" /></svg>
+          Share
+        </button>
+      </div>
+      <nav class="report-tabs" aria-label="Indicators">
+        <ul id="indicator-nav"></ul>
+      </nav>
+      <div id="report" class="report-content">
+        <section aria-labelledby="indicator-title">
+          <p id="indicator-description" class="section-description"></p>
+          <details class="measurement">
+            <summary>How is it measured?</summary>
+            <p id="measurement-text"></p>
+          </details>
+          <p id="setup-note" class="setup-note" hidden></p>
+          <div id="overview" class="overview"></div>
+        </section>
+        <section class="measure-panel" aria-labelledby="measure-heading">
+          <div class="panel-heading">
+            <h2 id="measure-heading">Results by measure</h2>
+          </div>
+          <div
+            id="measure-nav"
+            class="measure-nav"
+            role="group"
+            aria-label="Choose a measure"
+          ></div>
+          <div id="age-panel" class="age-panel" hidden>
+            <p id="age-label">Age</p>
+            <div
+              id="age-nav"
+              class="choice-nav"
+              role="group"
+              aria-labelledby="age-label"
+            ></div>
+          </div>
+          <div
+            id="measure-content"
+            role="region"
+            aria-label="Selected measure"
+          ></div>
+          <p
+            id="report-status"
+            class="sr-only"
+            role="status"
+            aria-atomic="true"
+          ></p>
+        </section>
+        <section
+          class="population-panel"
+          aria-labelledby="population-heading"
+        >
+          <div class="panel-heading">
+            <h2 id="population-heading"></h2>
+            <p id="population-description"></p>
+          </div>
+          <div id="population-age" class="age-panel" hidden>
+            <p id="population-age-label">Age (this chart only)</p>
+            <div
+              id="population-age-nav"
+              class="choice-nav"
+              role="group"
+              aria-labelledby="population-age-label"
+            ></div>
+          </div>
+          <a11y-bar-chart
+            id="population-chart"
+          ></a11y-bar-chart>
+          <p id="population-note" class="data-note"></p>
+        </section>
+        <details id="terms" class="source-notes">
+          <summary>Report terms</summary>
+          <dl>
+            <dt>IDEA</dt>
+            <dd>Individuals with Disabilities Education Act.</dd>
+            <dt>Part B</dt>
+            <dd>
+              The part of IDEA that supports special education for eligible
+              children and youth ages 3–21.
+            </dd>
+            <dt>IEP</dt>
+            <dd>
+              Individualized education program: a written plan for a child’s
+              special education and related services.
+            </dd>
+            <dt>FFY</dt>
+            <dd>
+              Federal fiscal year, the reporting period.
+            </dd>
+            <dt>Slippage</dt>
+            <dd>
+              A drop in performance from the year before, large enough to
+              report, when the target was also not met.
+            </dd>
+            <dt>Percentage point</dt>
+            <dd>
+              The difference between two percentages. A change from 10% to 8%
+              is a decrease of 2 percentage points.
+            </dd>
+          </dl>
+        </details>
+        <details id="source-notes" class="source-notes" tabindex="-1">
+          <summary>Data notes</summary>
+          <ul id="source-list"></ul>
+          <p>
+            The data in this mock-up is illustrative. Where a result is not
+            available, the chart says so.
+          </p>
+        </details>
+      </div>
+<!-- adapt:end -->
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

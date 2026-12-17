@@ -1,16 +1,19 @@
+import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
+const require = createRequire(import.meta.url);
+const pages = ['spp-apr-part-b.html', 'spp-apr-part-c.html'];
 
 test('report switches measures, preserves share state, and shows history and planned targets', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/reports/spp-apr/');
-  await expect(page.locator('#indicator-title')).toHaveText('Drop Out');
+  await page.goto('/spp-apr-part-b.html');
+  await expect(page.locator('#indicator-title')).toHaveText('Indicator 2: Drop Out');
   await expect(page.locator('.result-summary')).toContainText('7.72%');
   // One measure: nothing to choose between, so no measure buttons.
   await expect(page.locator('#measure-nav')).toBeHidden();
-  await page.getByRole('link', { name: '06 Preschool Environments' }).click();
+  await page.getByRole('link', { name: 'Indicator 6 Preschool Environments' }).click();
   await expect(page.locator('#measure-nav')).toBeVisible();
   await page.locator('[data-measure="6B"]').click();
   await expect(page.locator('[data-measure="6B"]')).toHaveText(
@@ -61,14 +64,13 @@ test('report switches measures, preserves share state, and shows history and pla
     'The 6C baseline year is 2020',
   );
   await expect(page.locator('#population-note')).toContainText('4,981');
-  await expect(page.locator('body')).not.toContainText(/review notes|supplied|\.pdf/i);
   expect(errors).toEqual([]);
 });
 
 test('report remains within the viewport and chart dialogs work with a keyboard', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/');
+  await page.goto('/spp-apr-part-b.html');
   const data = page
     .locator('#chart-stage')
     .getByRole('button', { name: 'Data', exact: true });
@@ -92,19 +94,17 @@ test('report remains within the viewport and chart dialogs work with a keyboard'
         .toBeLessThanOrEqual(width);
     }
   }
-  await page.getByRole('link', { name: 'All chart examples' }).click();
-  await expect(page.locator('h1')).toHaveText('Examples');
 });
 
 test('skip link moves focus; Back and Forward restore report choices', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/');
+  await page.goto('/spp-apr-part-b.html');
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#indicator-title')).toBeFocused();
-  await page.getByRole('link', { name: '06 Preschool Environments' }).click();
+  await expect(page.locator('#report-main')).toBeFocused();
+  await page.getByRole('link', { name: 'Indicator 6 Preschool Environments' }).click();
   await page.locator('[data-measure="6B"]').click();
   await expect(page.locator('#report-status')).toContainText('Measure 6B');
   await page
@@ -134,7 +134,7 @@ test('skip link moves focus; Back and Forward restore report choices', async ({
 test('comparison data and explanation describe independent rates', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/?indicator=6&measure=6B&view=comparison');
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B&view=comparison');
   const stage = page.locator('#chart-stage');
   await stage.getByRole('button', { name: 'Explain', exact: true }).click();
   await expect(stage).toContainText('percentage scale from 0% to 100%');
@@ -159,7 +159,7 @@ test('comparison data and explanation describe independent rates', async ({
 test('trend controls retain keyboard focus, expose series choices and preserve view links', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/?indicator=5&measure=5A');
+  await page.goto('/spp-apr-part-b.html?indicator=5&measure=5A');
   await page.locator('.display-settings summary').click();
   await page.locator('#actual').focus();
   await page.keyboard.press('Space');
@@ -179,7 +179,7 @@ test('trend controls retain keyboard focus, expose series choices and preserve v
 test('text-spacing and reflow keep the report and open data dialogs contained', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/?indicator=5&measure=5A');
+  await page.goto('/spp-apr-part-b.html?indicator=5&measure=5A');
   await page.setViewportSize({ width: 320, height: 900 });
   await page.locator('.display-settings summary').click();
   await page.addStyleTag({
@@ -205,7 +205,7 @@ test('the current measure can be shared from inside the panel', async ({
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/reports/spp-apr/?indicator=6&measure=6B&view=comparison');
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B&view=comparison');
   await page.setViewportSize({ width: 390, height: 844 });
   await page
     .getByRole('button', { name: 'Copy link to this measure', exact: true })
@@ -221,15 +221,14 @@ test('the current measure can be shared from inside the panel', async ({
 test('targets set by age give each age its own result, slippage and link', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/?indicator=6&measure=6B');
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B');
   await expect(page.locator('#age-panel')).toBeHidden();
-  await page.getByRole('button', { name: /A target for each age/ }).click();
-  await expect(page.locator('[data-setup="by-age"]')).toBeFocused();
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B&setup=by-age');
   await expect(page.locator('#report-context')).toContainText(
     'Minnesota · IDEA Part B · FFY 2024',
   );
   await expect(page.locator('.age-results li')).toHaveCount(9);
-  // The measure is kept, and an age is always chosen.
+  // An age is always chosen.
   await expect(page.locator('#measure-content h3')).toContainText('age 3');
   await expect(page.locator('.result-summary')).toContainText('31.95%');
   await expect(page.locator('.result-summary')).toContainText('28.80%');
@@ -260,15 +259,14 @@ test('targets set by age give each age its own result, slippage and link', async
 test('an inclusive target filters only the category chart by age', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/?indicator=6&measure=6A');
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6A');
   const summary = await page.locator('.result-summary').innerText();
   await page.locator('#population-age-nav [data-age="3"]').click();
   await expect(page.locator('#population-age-nav [data-age="3"]')).toBeFocused();
   await expect(page.locator('#population-description')).toContainText('2,814');
   await expect(page.locator('#population-chart')).toHaveJSProperty('total', 2814);
   expect(await page.locator('.result-summary').innerText()).toBe(summary);
-  await page.getByRole('link', { name: '05 Education Environments' }).click();
-  await expect(page.locator('#setup-panel')).toBeHidden();
+  await page.getByRole('link', { name: 'Indicator 5 Education Environments' }).click();
   await expect(page.locator('#population-age')).toBeHidden();
   await expect(page).not.toHaveURL(/setup=|age=/);
 });
@@ -276,8 +274,7 @@ test('an inclusive target filters only the category chart by age', async ({
 test('a target range is judged and described as a range in both views', async ({
   page,
 }) => {
-  await page.goto('/reports/spp-apr/?indicator=6');
-  await page.getByRole('button', { name: /A target range for 6C/ }).click();
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6C&setup=range');
   await expect(page.locator('[data-measure="6C"]')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -312,7 +309,7 @@ test('every target setup stays within a narrow viewport', async ({ page }) => {
   for (const setup of ['inclusive', 'by-age', 'range'])
     for (const view of ['trend', 'comparison']) {
       await page.goto(
-        `/reports/spp-apr/?indicator=6&measure=6C&setup=${setup}&view=${view}`,
+        `/spp-apr-part-b.html?indicator=6&measure=6C&setup=${setup}&view=${view}`,
       );
       await expect(page.locator('#chart-stage > *')).toBeVisible();
       await expect
@@ -320,3 +317,98 @@ test('every target setup stays within a narrow viewport', async ({ page }) => {
         .toBeLessThanOrEqual(320);
     }
 });
+
+for (const name of pages) {
+  test(`${name} opens from a file with nothing else to load`, async ({
+    page,
+  }) => {
+    const problems: string[] = [];
+    const file = new URL(`../../../dist/mockups/${name}`, import.meta.url).href;
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+    page.on('request', (request) => {
+      if (!/^(data|blob):/.test(request.url()) && request.url() !== file)
+        problems.push(request.url());
+    });
+    await page.goto(file);
+    await expect(page.locator('a11y-target-line-chart canvas').first()).toBeVisible();
+    if (name.includes('part-b')) {
+      await page.getByRole('link', { name: 'Indicator 6' }).click();
+      await page.locator('[data-measure="6B"]').click();
+      await expect(page.locator('.result-summary')).toContainText('18.29%');
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test(`${name} reads as a report, not a component demo`, async ({ page }) => {
+    await page.goto(`/${name}`);
+    await page.evaluate(() =>
+      document.querySelectorAll('details').forEach((d) => (d.open = true)),
+    );
+    await expect(page.locator('body')).not.toContainText(
+      /A11y Charts|chart docs|example|prototype|component|npm/i,
+    );
+    await expect(page.locator('.adapt-footer')).toContainText(
+      'Mock-up with illustrative data',
+    );
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Reports' }).first().click();
+    await expect(page.locator('#outside-notice')).toContainText(
+      'only the report',
+    );
+  });
+
+  test(`${name} shares the current view and returns focus`, async ({
+    page,
+  }) => {
+    await page.goto(`/${name}`);
+    const share = page.getByRole('button', { name: 'Share', exact: true });
+    await share.click();
+    await expect(page.locator('#share-link')).toHaveValue(page.url());
+    await page.keyboard.press('Escape');
+    await expect(share).toBeFocused();
+  });
+
+  for (const width of [320, 1440])
+    test(`AAA automated sweep: ${name} at ${width}px`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${name}`);
+      await expect(page.locator('a11y-target-line-chart canvas').first()).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+      const sweep = () =>
+        page.evaluate(async () => {
+          const result = await (window as any).axe.run(document, {
+            runOnly: {
+              type: 'tag',
+              values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'wcag2aaa', 'best-practice'],
+            },
+            rules: { 'color-contrast-enhanced': { enabled: true } },
+          });
+          return result.violations.map((v: any) => ({
+            id: v.id,
+            nodes: v.nodes.map((n: any) => `${n.target}: ${n.failureSummary}`),
+          }));
+        });
+      expect(await sweep(), 'Page').toEqual([]);
+      await page.evaluate(() =>
+        document.querySelectorAll('details').forEach((d) => (d.open = true)),
+      );
+      expect(await sweep(), 'Sections open').toEqual([]);
+      // Includes the line chart's table headers under the ADAPT theme.
+      await page
+        .locator('a11y-target-line-chart')
+        .getByRole('button', { name: 'Data', exact: true })
+        .click();
+      expect(await sweep(), 'Data dialog').toEqual([]);
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Share', exact: true }).click();
+      expect(await sweep(), 'Share dialog').toEqual([]);
+    });
+}

@@ -247,8 +247,9 @@ CI runs package verification, demo builds, and browser regressions.
 
 Vercel runs `npm run deploy:build` and publishes `dist/site`: the
 [docs site](./docs) at `/`, including the chart examples under `/examples/` and
-the report prototypes under `/reports/`, plus the standalone demos at
-`/demo/target-line-chart.html` and `/demo/bar-chart.html`. The former gallery URLs
+the dispute resolution example report, plus the standalone demos at
+`/demo/target-line-chart.html` and `/demo/bar-chart.html`. The SPP/APR mock-ups are
+at `/reports/spp-apr/` and `/reports/spp-apr-part-c/`; the docs do not link to them. The former gallery URLs
 (`/spp-apr/`, `/dispute-resolution/`, `/segmented/`,
 `/demo/report-demo.html`, and `/reports/report-demo/`, now `/reports/spp-apr-part-c/`) redirect to their new pages.
 
@@ -282,7 +283,7 @@ Run `npm run artifacts:test` to build both packages and exercise their fresh npm
 archives in a browser. On a local machine using installed Chrome, prefix the
 command with `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome`.
 
-## Examples and report prototypes
+## Examples and example report
 
 The examples formerly in the chart gallery are pages of the docs site. Run
 `npm run docs:dev` and open `http://localhost:4321/examples/` for the line, bar,
@@ -322,32 +323,12 @@ For the full raw evidence sweep, serve the repo with the line package's
 `vite.audit.config.mjs`, then run `npm run a11y:audit --prefix packages/target-line-chart`.
 A clean automated scan does not certify spoken screen-reader behavior.
 
-## SPP/APR interactive report mockup
+## SPP/APR report mock-ups
 
-The full-page `/reports/spp-apr/` prototype in the docs site uses the actual line
-and bar components to explore Hawaii Part B FFY 2023 Indicators 2, 5, and 6.
-Indicator 6 also switches between the ways a state can set targets: one target
-for all ages (Hawaii), a target for each age (Minnesota, FFY 2024), and a target
-range for 6C (made-up ranges).
-
-```bash
-npm run docs:dev
-# Open http://localhost:4321/reports/spp-apr/
-npm run docs:typecheck
-npm run docs:build
-npm run browser:spp-apr
-```
-
-Copy-link preserves the selected indicator, target setup, measure, age, chart
-view, and display settings. Links become externally shareable when this build is
-deployed to the existing host.
-
-Report content lives in
-[`docs/src/examples/spp-apr/data.ts`](./docs/src/examples/spp-apr/data.ts). Values
-for Indicators 5 and 6 come from the December 2026 report mockups and have not
-been checked against the published SPP/APRs. Targets after the reporting year are
-planned values from the same mockups. Incomplete category breakdowns keep the
-full reported denominator. Update the data file and its visible notes together.
+[`mockups/`](./mockups) holds interactive mock-ups of the IDEA Part B and Part C
+SPP/APR reports as they would look inside ADAPT. They are for stakeholders, and
+are separate from the docs site. See [`mockups/README.md`](./mockups/README.md)
+to run, build, and share them.
 
 ## Dispute resolution interactive report demo
 
