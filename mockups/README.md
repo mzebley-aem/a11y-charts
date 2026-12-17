@@ -19,7 +19,8 @@ From the repository root:
 
 Each built page is one HTML file with everything inside. Send the file, or use
 the deployed site: `/reports/spp-apr/` and `/reports/spp-apr-part-c/`. Share
-links keep the reader's indicator, measure, age, and display settings,
+links keep the reader's indicator, measure, age, and display settings (Part C:
+display settings only),
 but only for the deployed copy; a link to a file works on one computer.
 
 Part B follows the December 2026 measure selector requirements: one measure at a

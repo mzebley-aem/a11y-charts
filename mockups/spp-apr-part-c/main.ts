@@ -2,7 +2,11 @@ import '@mzebley-aem/target-line-chart/define';
 import '@mzebley-aem/target-line-chart/styles.css';
 import '@mzebley-aem/bar-chart/define';
 import '@mzebley-aem/bar-chart/styles.css';
-import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
+import type {
+  A11yTargetLineChartConfig,
+  A11yTargetLineChartElement,
+  A11yTargetLineChartSettingsChangeDetail,
+} from '@mzebley-aem/target-line-chart';
 import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
 import '../../docs/src/examples/adapt-report-theme.css';
 import '../shared/frame.css';
@@ -10,6 +14,40 @@ import '../shared/frame.js';
 import './report.css';
 
 const chart = document.querySelector<A11yTargetLineChartElement>('a11y-target-line-chart');
+
+// The display settings a reader can change, kept in the URL so that a shared
+// link opens the same view.
+const toggles = [
+  'initialZoomY',
+  'showActualLine',
+  'showTargetLine',
+  'showActualValues',
+  'showTargetValues',
+  'fillActual',
+  'fillTarget',
+];
+const patterns = ['actualPattern', 'targetPattern'];
+
+function settingsFromURL(): Partial<A11yTargetLineChartConfig> {
+  const params = new URLSearchParams(location.search);
+  const settings: Record<string, boolean | string> = {};
+  for (const key of toggles) {
+    const value = params.get(key);
+    if (value === 'true' || value === 'false') settings[key] = value === 'true';
+  }
+  for (const key of patterns) {
+    const value = params.get(key);
+    if (value && ['none', 'diagonal', 'dots', 'horizontal'].includes(value)) settings[key] = value;
+  }
+  return settings;
+}
+
+function saveSettingToURL(setting: string, value: unknown): void {
+  if (!toggles.includes(setting) && !patterns.includes(setting)) return;
+  const url = new URL(location.href);
+  url.searchParams.set(setting, String(value));
+  history.replaceState(null, '', url);
+}
 
 function labelForControl(root: Element, control: string): HTMLLabelElement | undefined {
   return root.querySelector<HTMLInputElement>(`input[data-control="${control}"]`)?.closest('label') ?? undefined;
@@ -137,7 +175,9 @@ function applyReportChartControls(): void {
 }
 
 if (chart) {
-  chart.addEventListener('a11y-target-line-chart-settings-change', () => {
+  chart.addEventListener('a11y-target-line-chart-settings-change', (event) => {
+    const { setting, value } = (event as CustomEvent<A11yTargetLineChartSettingsChangeDetail>).detail;
+    saveSettingToURL(setting, value);
     queueMicrotask(applyReportChartControls);
   });
 
@@ -151,7 +191,8 @@ if (chart) {
     headingLevel: 3,
     initialZoomY: true,
     stepperVisibility: 'auto',
-    wrapAround: true
+    wrapAround: true,
+    ...settingsFromURL()
   };
 
   chart.messages = { dataAction: 'Data', closeData: 'Close' };

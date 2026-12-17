@@ -360,6 +360,36 @@ test('every target setup stays within a narrow viewport', async ({ page }) => {
   }
 });
 
+test('Part C share links restore every chart setting', async ({ page }) => {
+  const toggles = [
+    'initialZoomY',
+    'showActualValues',
+    'showTargetValues',
+    'fillActual',
+    'fillTarget',
+    'showTargetLine',
+  ];
+  await page.goto('/spp-apr-part-c.html?fillActual=nonsense&actualPattern=nonsense');
+  const control = (name: string) => page.locator(`[data-control="${name}"]`);
+  // Turn fills on so that their patterns can be chosen.
+  for (const name of ['fillActual', 'fillTarget']) await control(name).check();
+  await control('actualPattern').selectOption('dots');
+  await control('targetPattern').selectOption('horizontal');
+  const expected: Record<string, boolean> = {};
+  for (const name of toggles) {
+    if (!name.startsWith('fill')) await control(name).click();
+    expected[name] = await control(name).isChecked();
+  }
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const link = await page.locator('#share-link').inputValue();
+  await page.goto('/spp-apr-part-c.html');
+  await page.goto(link);
+  for (const name of toggles)
+    await expect(control(name)).toBeChecked({ checked: expected[name] });
+  await expect(control('actualPattern')).toHaveValue('dots');
+  await expect(control('targetPattern')).toHaveValue('horizontal');
+});
+
 for (const name of pages) {
   test(`${name} opens from a file with nothing else to load`, async ({
     page,
