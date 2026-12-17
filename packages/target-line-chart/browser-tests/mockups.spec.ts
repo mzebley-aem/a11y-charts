@@ -361,34 +361,113 @@ test('every target setup stays within a narrow viewport', async ({ page }) => {
 });
 
 test('Part C share links restore every chart setting', async ({ page }) => {
-  const toggles = [
-    'initialZoomY',
-    'showActualValues',
-    'showTargetValues',
-    'fillActual',
-    'fillTarget',
-    'showTargetLine',
-  ];
-  await page.goto('/spp-apr-part-c.html?fillActual=nonsense&actualPattern=nonsense');
-  const control = (name: string) => page.locator(`[data-control="${name}"]`);
-  // Turn fills on so that their patterns can be chosen.
-  for (const name of ['fillActual', 'fillTarget']) await control(name).check();
-  await control('actualPattern').selectOption('dots');
-  await control('targetPattern').selectOption('horizontal');
-  const expected: Record<string, boolean> = {};
-  for (const name of toggles) {
-    if (!name.startsWith('fill')) await control(name).click();
-    expected[name] = await control(name).isChecked();
-  }
+  await page.goto('/spp-apr-part-c.html?zoom=nonsense');
+  await expect(page.locator('#zoom')).toBeChecked();
+  await page.locator('.display-settings summary').click();
+  await page.locator('#labels').check();
+  await page.locator('#target').uncheck();
+  // The chart's own button and the settings stay in step.
+  await page.getByRole('button', { name: 'Restore full Y-axis' }).click();
+  await expect(page.locator('#zoom')).not.toBeChecked();
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   const link = await page.locator('#share-link').inputValue();
   await page.goto('/spp-apr-part-c.html');
   await page.goto(link);
-  for (const name of toggles)
-    await expect(control(name)).toBeChecked({ checked: expected[name] });
-  await expect(control('actualPattern')).toHaveValue('dots');
-  await expect(control('targetPattern')).toHaveValue('horizontal');
+  for (const [id, checked] of [
+    ['zoom', false],
+    ['labels', true],
+    ['actual', true],
+    ['target', false],
+  ] as const)
+    await expect(page.locator(`#${id}`)).toBeChecked({ checked });
+  await page.locator('.display-settings summary').click();
+  await page.locator('#actual').uncheck();
+  await expect(page.locator('#series-status')).toBeVisible();
 });
+
+test('both reports use the same parts, styles and words', async ({ page }) => {
+  const describe = async (url: string) => {
+    await page.goto(url);
+    await expect(page.locator('#rate-chart .a11y-bar-chart__bar')).toHaveCount(3);
+    await page.evaluate(() =>
+      document.querySelectorAll('details').forEach((d) => (d.open = true)),
+    );
+    const styles = await page.evaluate(() =>
+      [
+        '.report-content', '.report-panel', '.report-panel h3', '.report-panel h4',
+        '.measurement', '.measurement summary', '.display-settings summary',
+        '.quick-summary p:last-child', '.rate-count', '.outcomes dt',
+        '.past-results', '.past-results summary', '.past-results thead th',
+        '#terms summary', '#terms dt', '#source-notes summary',
+        '#rate-chart .a11y-bar-chart__row:nth-child(1) .a11y-bar-chart__bar',
+        '#rate-chart .a11y-bar-chart__row:nth-child(2) .a11y-bar-chart__bar',
+        '#rate-chart .a11y-bar-chart__row:nth-child(3) .a11y-bar-chart__bar',
+      ].map((selector) => {
+        const s = getComputedStyle(document.querySelector(selector)!);
+        return [selector, s.fontSize, s.fontWeight, s.color, s.background, s.border, s.borderRadius].join(' | ');
+      }),
+    );
+    const words = await page
+      .locator('.report-panel h3, .report-panel h4:not([class]), .outcomes dt, summary, .settings-grid label, .past-results thead th, #rate-chart .a11y-bar-chart__row-heading')
+      .allInnerTexts();
+    const dialogs = [];
+    for (const chart of ['a11y-target-line-chart', '#rate-chart']) {
+      await page.locator(chart).getByRole('button', { name: 'Data', exact: true }).click();
+      const dialog = page.getByRole('dialog');
+      // Hidden columns stay in the markup, so check only what readers see.
+      expect(await dialog.innerText()).not.toMatch(/unavailable/i);
+      dialogs.push(
+        await dialog.getByRole('heading').first().innerText(),
+        ...(await dialog.getByRole('columnheader').allInnerTexts()),
+      );
+      await page.keyboard.press('Escape');
+    }
+    return { styles, words: words.map((w) => w.trim()), dialogs };
+  };
+  const b = await describe('/spp-apr-part-b.html?indicator=2');
+  const c = await describe('/spp-apr-part-c.html');
+  expect(c.styles).toEqual(b.styles);
+  expect(c.dialogs).toEqual(b.dialogs);
+  // Each report names its own category chart, only Part B has a choice of
+  // measures (hidden for Indicator 2), and only Part C's result slipped.
+  const own = ['Choose a measure', 'Exit reasons', 'Service settings', 'Why did performance slip?'];
+  const shared = (words: string[]) => words.filter((w) => !own.includes(w));
+  expect(shared(c.words)).toEqual(shared(b.words));
+});
+
+for (const [url, tableStatuses] of [
+  ['/spp-apr-part-b.html?indicator=6&setup=by-age&measure=6B&age=3', 4],
+  ['/spp-apr-part-b.html?indicator=6&setup=no-target&measure=6C', 3],
+  ['/spp-apr-part-c.html', 5],
+] as const)
+  test(`every status uses the same badge: ${url}`, async ({ page }) => {
+    await page.goto(url);
+    await page.evaluate(() =>
+      document.querySelectorAll('details').forEach((d) => (d.open = true)),
+    );
+    const chart = page.locator('a11y-target-line-chart');
+    await chart.locator('canvas').first().hover();
+    // The tooltip gives no status when there is no target.
+    if (!url.includes('no-target'))
+      await expect(chart.locator('.perf-tooltip__status.outcome')).toBeVisible();
+    await expect(page.locator('.summary-status .outcome')).toHaveCount(1);
+    await expect(page.locator('.past-results td .outcome')).toHaveCount(tableStatuses);
+    await chart.getByRole('button', { name: 'Data', exact: true }).click();
+    const rows = page.getByRole('dialog').locator('tbody tr');
+    await expect(rows.locator('td:nth-child(4) > .outcome')).toHaveCount(await rows.count());
+    const styles = await page.locator('.outcome').evaluateAll((badges) =>
+      badges.map((badge) => {
+        const s = getComputedStyle(badge);
+        const text = badge.textContent!;
+        return [
+          text.startsWith('Target met') ? 'met' : /^(Target not met|Slippage)/.test(text) ? 'unmet' : 'neutral',
+          s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.padding, s.borderRadius,
+        ].join(' ');
+      }),
+    );
+    // One look for each kind of status.
+    expect(new Set(styles).size).toBe(new Set(styles.map((s) => s.split(' ')[0])).size);
+  });
 
 for (const name of pages) {
   test(`${name} opens from a file with nothing else to load`, async ({
