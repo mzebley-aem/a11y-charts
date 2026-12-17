@@ -57,7 +57,7 @@ input[type=checkbox] { width: 1.5rem; height: 1.5rem; accent-color: var(--ink); 
 .chart-panel { padding-top: var(--space-3); margin-bottom: var(--space-5); }
 .chart-question { font-size: 1.125rem; font-weight: 600; }
 .denominator { padding: .75rem 1rem; background: #eaf0f9; border-left: 4px solid var(--ink); }
-a11y-bar-chart { display: block; min-width: 0; --a11y-charts-focus: var(--focus-color); }
+a11y-bar-chart { display: block; min-width: 0; }
 .chart-note { color: var(--muted); margin-top: 1rem; max-width: 80ch; }
 .section-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin: 2rem 0; }
 .section-end a { padding: .5rem 0; }
@@ -83,7 +83,6 @@ footer { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-bet
 fieldset { min-inline-size: 0; }
 fieldset label, fieldset select { min-width: 0; max-width: 100%; }
 fieldset legend { max-width: 100%; }
-.report-content .theme-adapt { --a11y-charts-muted: #454d58; }
 
 /* QA viewer alignment: observed 2026-11-10 on the supplied assessment report.
    The app shell is a local demo implementation; no QA app runtime is imported. */
@@ -147,7 +146,6 @@ h3 { font-size: 1.125rem; letter-spacing: 0; }
 .chart-panel { padding-top: 1rem; margin-bottom: 2rem; }
 .chart-question { font-size: 1.125rem; }
 .denominator { background: transparent; border: 0; padding: 0; font-size: 1rem; margin-bottom: 1rem; }
-.report-content .theme-adapt { --a11y-charts-bar-toolbar-border-width: 0; --a11y-charts-bar-toolbar-surface: transparent; --a11y-charts-bar-toolbar-divider-width: 1px; --a11y-charts-bar-toolbar-divider-color: #dfe1e2; --a11y-charts-bar-toolbar-padding: .5rem; --a11y-charts-bar-root-border-width: 2px; }
 .chart-note { font-size: .9rem; }
 .source-notes, .review-panel { border: 2px solid var(--border); border-radius: .5rem; }
 footer { justify-content: center; text-align: center; padding: 2rem 1rem; background: white; border: 0; }
@@ -184,13 +182,6 @@ footer { justify-content: center; text-align: center; padding: 2rem 1rem; backgr
 @media(max-width: 48rem) { .single-value-breakdown { padding: var(--space-3); } }
 @media(max-width: 560px) { .single-value-breakdown { padding: var(--space-2); } }
 
-/* Adapt the reusable chart to the report's single-value panel treatment. */
-.single-value-breakdown a11y-segmented-bar-chart {
-  --a11y-segmented-bar-chart-title-font-size: 1.75rem;
-  --a11y-segmented-bar-chart-metric-size: 4rem;
-  --a11y-segmented-bar-chart-color: var(--ink);
-}
 .single-value-breakdown a11y-segmented-bar-chart .a11y-segmented-bar-chart__legend { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media(max-width: 48rem) {
-  .single-value-breakdown a11y-segmented-bar-chart { --a11y-segmented-bar-chart-title-font-size: 1.4rem; }
-}
+/* This page has an 18px root, so one measured pixel is 1/18rem. */
+main.theme-adapt { --adapt-px: calc(1rem / 18); }

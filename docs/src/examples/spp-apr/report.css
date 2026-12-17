@@ -336,6 +336,7 @@ main {
   font-size: 1.5rem;
 }
 .measure-nav,
+.choice-nav,
 .view-nav {
   display: flex;
   gap: 0.5rem;
@@ -396,8 +397,6 @@ a11y-bar-chart {
   display: block;
   max-width: 100%;
   min-width: 0;
-  --a11y-charts-font-family: "Public Sans Web", system-ui, sans-serif;
-  --a11y-charts-focus: #a42165;
 }
 .settings-grid {
   display: grid;
@@ -706,9 +705,6 @@ footer a {
 .report-content p {
   max-width: 75ch;
 }
-#population-chart {
-  --a11y-charts-muted: #454c57;
-}
 #source-notes:focus {
   outline: 3px solid var(--focus-color);
   outline-offset: 4px;
@@ -723,6 +719,90 @@ footer a {
 @media print {
   .measure-review-actions,
   #measure-share-status {
+    display: none;
+  }
+}
+
+/* Outside the report proper: switches between example states. */
+.setup-panel {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  border: 2px dashed #8b95a5;
+  border-radius: 0.25rem;
+}
+.setup-panel h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+.setup-note {
+  margin: 1rem 0 0;
+}
+.age-panel {
+  margin-bottom: 1.5rem;
+}
+.age-panel > p {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.neutral {
+  background: #e6e8ec;
+  color: #3d4551;
+}
+.slippage {
+  margin: 1.5rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+}
+.slippage summary {
+  padding: 1rem;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.slippage p {
+  margin: 0 1.5rem 0.5rem;
+}
+.slippage blockquote {
+  max-width: 75ch;
+  margin: 0 1.5rem 1.5rem;
+  padding-left: 1rem;
+  border-left: 3px solid #8b95a5;
+}
+.age-results {
+  list-style: none;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+}
+.age-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+.age-results strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.age-results small {
+  flex-basis: 100%;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .setup-panel {
+    padding: 1rem;
+  }
+}
+@media print {
+  .setup-panel,
+  .choice-nav {
     display: none;
   }
 }

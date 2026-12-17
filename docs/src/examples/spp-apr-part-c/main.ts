@@ -4,6 +4,7 @@ import '@mzebley-aem/bar-chart/define';
 import '@mzebley-aem/bar-chart/styles.css';
 import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
 import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
+import '../adapt-report-theme.css';
 import './report.css';
 
 const chart = document.querySelector<A11yTargetLineChartElement>('a11y-target-line-chart');
@@ -151,30 +152,11 @@ if (chart) {
     wrapAround: true
   };
 
+  chart.messages = { dataAction: 'Data', closeData: 'Close' };
   chart.baseline = {
     x: 2018,
     value: 0.85,
     explanation: 'Hawaii selected FFY 2018 as the baseline year for Indicator 5.'
-  };
-
-  chart.theme = {
-    actualColor: '#0f62fe',
-    actualFill: '#0f62fe',
-    actualFillOpacity: 0.48,
-    axisLabelFontSize: 16,
-    baselineColor: '#ff7ac5',
-    baselineLabelColor: '#64264b',
-    baselineLineType: 'solid',
-    labelFontSize: 18,
-    legendFontSize: 16,
-    lineWidth: 3,
-    targetColor: '#f1c21b',
-    targetFill: '#f1c21b',
-    targetFillOpacity: 0.48,
-    targetLineOutlineColor: '#1b1b1b',
-    targetLineOutlineWidth: 5,
-    xAxisTitleFontSize: 16,
-    yAxisTitleFontSize: 16
   };
 
   chart.data = [
@@ -212,11 +194,10 @@ if (rateComparison) {
     showExport: false,
     dataView: 'dialog'
   };
-  rateComparison.messages = { countHeader: 'Rate', categoryHeader: 'Value' };
+  rateComparison.messages = { showData: 'Data', countHeader: 'Rate', categoryHeader: 'Value' };
   rateComparison.explanation =
     '<p>The FFY 2023 rate was 0.83%, 0.16 percentage points below the 0.99% target and 0.20 percentage points below the FFY 2022 rate of 1.03%. Higher is better.</p>';
   rateComparison.formatValue = ({ value }) => `${value.toFixed(2)}%`;
-  rateComparison.theme = { color: '#1f4093' };
   rateComparison.data = [
     { id: 'previous', label: 'FFY 2022 actual', value: 1.03 },
     { id: 'target', label: 'FFY 2023 target', value: 0.99 },
@@ -244,8 +225,7 @@ if (settings) {
     showDetails: true,
     dataView: 'dialog'
   };
-  settings.messages = { total: 'Infants with IFSPs' };
-  settings.theme = { color: '#1f4093' };
+  settings.messages = { showData: 'Data', total: 'Infants with IFSPs' };
   settings.data = [
     { id: 'home', label: 'Home', value: 89, definition: 'Services provided in the child’s home.' },
     { id: 'community', label: 'Community-based setting', value: 25, definition: 'Services in a community setting, such as a child care program.' },

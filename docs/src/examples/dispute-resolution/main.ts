@@ -71,7 +71,7 @@ function viewLink(id: string, text: string) {
 function applyDisplaySettings() {
   document.querySelectorAll<A11ySegmentedBarChartElement>('a11y-segmented-bar-chart').forEach(chart => {
     chart.config = { ...chart.config, showPercentages: percentages };
-    chart.theme = { ...chart.theme, segments: Object.fromEntries(chart.data.map((item, index) => [item.id, { color: index === 0 ? '#1f4093' : '#c6cace', pattern: patterned ? 'diagonal' : 'none' }])) };
+    chart.theme = { ...chart.theme, segments: Object.fromEntries(chart.data.map(item => [item.id, { pattern: patterned ? 'diagonal' : 'none' }])) };
   });
   document.querySelectorAll<A11yBarChartElement>('a11y-bar-chart').forEach(chart => {
     chart.config = { ...chart.config, showPercentages: percentages };
@@ -91,7 +91,6 @@ function addSingleValueBreakdown(panel: Panel) {
   const eyebrow = document.createElement('p'); eyebrow.className = 'single-value-eyebrow';
   eyebrow.textContent = copy.eyebrow;
   const chart = document.createElement('a11y-segmented-bar-chart') as A11ySegmentedBarChartElement;
-  chart.className = 'theme-adapt';
   chart.chartTitle = copy.title ?? panel.title;
   chart.subtitle = copy.question ?? panel.question;
   chart.total = panel.base;
@@ -128,7 +127,6 @@ function addChart(panel: Panel, index: number) {
   const note = document.createElement('p');
   note.className = 'chart-note'; note.textContent = panel.note;
   const chart = document.createElement('a11y-bar-chart') as A11yBarChartElement;
-  chart.className = 'theme-adapt a11y-bar-chart--endpoint-values';
   chart.chartTitle = panel.title;
   chart.total = panel.base;
   chart.context = `Reporting period: 2022–23. Base: ${count(panel.base)} ${panel.baseLabel}.`;
@@ -161,7 +159,6 @@ function render() {
       const heading = document.createElement('h3'); heading.append(link);
       const arrow = document.createElement('span'); arrow.className = 'overview-arrow'; arrow.textContent = '→'; arrow.setAttribute('aria-hidden', 'true');
       const chart = document.createElement('a11y-segmented-bar-chart') as A11ySegmentedBarChartElement;
-      chart.className = 'theme-adapt';
       chart.total = s.total;
       chart.totalLabel = s.unit;
       chart.config = { mode: 'breakdown', presentation: 'compact', showSummary: false, showDetails: false, showActions: false, showPercentages: false };
@@ -172,7 +169,6 @@ function render() {
         value: s.panels[0].rows[rowIndex][1],
         label: statusLabels[s.id][index],
       }));
-      chart.theme = { segments: Object.fromEntries(chart.data.map((item, index) => [item.id, { color: ['#1f4093', '#73b3e7', '#c6cace'][index], pattern: 'none' }])) };
       card.append(heading, arrow, chart); cards.append(card);
     });
     $('#view-body').append(cards);

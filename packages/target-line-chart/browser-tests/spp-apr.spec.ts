@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('report switches measures, preserves share state, and states missing history plainly', async ({
+test('report switches measures, preserves share state, and shows history and planned targets', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -17,17 +17,26 @@ test('report switches measures, preserves share state, and states missing histor
     '6B · Separate class, school, or facility',
   );
   await expect(page.locator('.result-summary')).toContainText('18.29%');
-  await expect(page.locator('.result-summary .outcome')).toHaveText(
+  await expect(page.locator('.badges .outcome')).toHaveText([
     'Target not met',
+    'No slippage',
+  ]);
+  await expect(page.locator('.result-summary')).toContainText(
+    '7.91 percentage points above the 2019 baseline of 20.21%',
   );
   await expect(page.locator('.view-description')).toContainText(
-    'Earlier history is unavailable',
+    'Targets after FFY 2023 are planned',
   );
   await expect(page.locator('#chart-stage a11y-target-line-chart')).toHaveJSProperty(
     'data',
     [
-      { x: '2022', actual: 27.58, target: null },
+      { x: '2019', actual: 20.21, target: 20.21 },
+      { x: '2020', actual: 21.71, target: 19.73 },
+      { x: '2021', actual: 21.67, target: 19.25 },
+      { x: '2022', actual: 27.58, target: 18.77 },
       { x: '2023', actual: 28.12, target: 18.29 },
+      { x: '2024', actual: null, target: 17.81 },
+      { x: '2025', actual: null, target: 17.31 },
     ],
   );
   await page
@@ -49,7 +58,7 @@ test('report switches measures, preserves share state, and states missing histor
   await expect(page.locator('#pattern')).toHaveValue('diagonal');
   await page.locator('#source-notes summary').click();
   await expect(page.locator('#source-list')).toContainText(
-    'Baselines and earlier years are not available for 6B and 6C',
+    'The 6C baseline year is 2020',
   );
   await expect(page.locator('#population-note')).toContainText('4,981');
   await expect(page.locator('body')).not.toContainText(/review notes|supplied|\.pdf/i);
@@ -62,7 +71,7 @@ test('report remains within the viewport and chart dialogs work with a keyboard'
   await page.goto('/reports/spp-apr/');
   const data = page
     .locator('#chart-stage')
-    .getByRole('button', { name: /^(Data|View complete data)$/ });
+    .getByRole('button', { name: 'Data', exact: true });
   await page
     .getByRole('button', { name: 'Restore full Y-axis', exact: true })
     .click();
@@ -133,7 +142,7 @@ test('comparison data and explanation describe independent rates', async ({
   await expect(stage).not.toContainText('The total is Unavailable');
   await expect(stage).not.toContainText('Count:');
   await stage
-    .getByRole('button', { name: 'View complete data', exact: true })
+    .getByRole('button', { name: 'Data', exact: true })
     .click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('columnheader')).toHaveText([
@@ -143,7 +152,7 @@ test('comparison data and explanation describe independent rates', async ({
   await expect.poll(() => dialog.innerText()).not.toContain('Unavailable');
   await page.keyboard.press('Escape');
   await expect(
-    stage.getByRole('button', { name: 'View complete data', exact: true }),
+    stage.getByRole('button', { name: 'Data', exact: true }),
   ).toBeFocused();
 });
 
@@ -182,7 +191,7 @@ test('text-spacing and reflow keep the report and open data dialogs contained', 
     .toBeLessThanOrEqual(320);
   await page
     .locator('#chart-stage')
-    .getByRole('button', { name: /^(Data|View complete data)$/ })
+    .getByRole('button', { name: 'Data', exact: true })
     .click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect
@@ -207,4 +216,107 @@ test('the current measure can be shared from inside the panel', async ({
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('measure=6B');
   expect(copied).toContain('view=comparison');
+});
+
+test('targets set by age give each age its own result, slippage and link', async ({
+  page,
+}) => {
+  await page.goto('/reports/spp-apr/?indicator=6&measure=6B');
+  await expect(page.locator('#age-panel')).toBeHidden();
+  await page.getByRole('button', { name: /A target for each age/ }).click();
+  await expect(page.locator('[data-setup="by-age"]')).toBeFocused();
+  await expect(page.locator('#report-context')).toContainText(
+    'Minnesota · IDEA Part B · FFY 2024',
+  );
+  await expect(page.locator('.age-results li')).toHaveCount(9);
+  // The measure is kept, and an age is always chosen.
+  await expect(page.locator('#measure-content h3')).toContainText('age 3');
+  await expect(page.locator('.result-summary')).toContainText('31.95%');
+  await expect(page.locator('.result-summary')).toContainText('28.80%');
+  await expect(page.locator('.badges')).toContainText('Slippage');
+  await page.locator('.slippage summary').click();
+  await expect(page.locator('.slippage blockquote')).toContainText(
+    'increased by 103 students',
+  );
+  await page.locator('#age-nav [data-age="5"]').click();
+  await expect(page.locator('#age-nav [data-age="5"]')).toBeFocused();
+  await expect(page.locator('#report-status')).toContainText(
+    'Measure 6B, age 5',
+  );
+  await expect(page.locator('.result-summary')).toContainText('12.16%');
+  await expect(page.locator('.badges')).toContainText('No slippage');
+  await expect(page.locator('.slippage')).toHaveCount(0);
+  await expect(page.locator('#population-description')).toContainText(
+    '3,018 preschool children with IEPs age 5',
+  );
+  await page.reload();
+  await expect(page.locator('.result-summary')).toContainText('12.16%');
+  await page.goBack();
+  await expect(page.locator('.result-summary')).toContainText('31.95%');
+  await page.goBack();
+  await expect(page.locator('#report-context')).toContainText('Hawaii');
+});
+
+test('an inclusive target filters only the category chart by age', async ({
+  page,
+}) => {
+  await page.goto('/reports/spp-apr/?indicator=6&measure=6A');
+  const summary = await page.locator('.result-summary').innerText();
+  await page.locator('#population-age-nav [data-age="3"]').click();
+  await expect(page.locator('#population-age-nav [data-age="3"]')).toBeFocused();
+  await expect(page.locator('#population-description')).toContainText('2,814');
+  await expect(page.locator('#population-chart')).toHaveJSProperty('total', 2814);
+  expect(await page.locator('.result-summary').innerText()).toBe(summary);
+  await page.getByRole('link', { name: '05 Education Environments' }).click();
+  await expect(page.locator('#setup-panel')).toBeHidden();
+  await expect(page.locator('#population-age')).toBeHidden();
+  await expect(page).not.toHaveURL(/setup=|age=/);
+});
+
+test('a target range is judged and described as a range in both views', async ({
+  page,
+}) => {
+  await page.goto('/reports/spp-apr/?indicator=6');
+  await page.getByRole('button', { name: /A target range for 6C/ }).click();
+  await expect(page.locator('[data-measure="6C"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('.result-summary')).toContainText(
+    '0.10% to 0.50% target range',
+  );
+  await expect(page.locator('.result-summary')).toContainText(
+    'Within the target range.',
+  );
+  await expect(page.locator('.direction')).toHaveText(
+    'Within the range is the goal',
+  );
+  const stage = page.locator('#chart-stage');
+  await stage.getByRole('button', { name: 'Data', exact: true }).click();
+  // 2021 was below the low end, so it missed the range.
+  await expect(
+    page.getByRole('dialog').getByRole('row', { name: /^2021/ }),
+  ).toContainText('Target not met');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '2023 comparison' }).click();
+  await expect(stage.locator('a11y-bar-chart')).toContainText(
+    '0.10% to 0.50%',
+  );
+  // Small rates get a smaller scale, so the bars and range stay visible.
+  await expect(stage).toContainText('percentage scale from 0% to 1%');
+  await expect(stage).not.toContainText('FFY 2023 target');
+});
+
+test('every target setup stays within a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const setup of ['inclusive', 'by-age', 'range'])
+    for (const view of ['trend', 'comparison']) {
+      await page.goto(
+        `/reports/spp-apr/?indicator=6&measure=6C&setup=${setup}&view=${view}`,
+      );
+      await expect(page.locator('#chart-stage > *')).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(320);
+    }
 });

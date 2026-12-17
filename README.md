@@ -326,6 +326,9 @@ A clean automated scan does not certify spoken screen-reader behavior.
 
 The full-page `/reports/spp-apr/` prototype in the docs site uses the actual line
 and bar components to explore Hawaii Part B FFY 2023 Indicators 2, 5, and 6.
+Indicator 6 also switches between the ways a state can set targets: one target
+for all ages (Hawaii), a target for each age (Minnesota, FFY 2024), and a target
+range for 6C (made-up ranges).
 
 ```bash
 npm run docs:dev
@@ -335,20 +338,16 @@ npm run docs:build
 npm run browser:spp-apr
 ```
 
-Copy-link preserves the selected indicator, measure, chart view, and display
-settings. Links become externally shareable when this build is deployed to the
-existing host. Review notes are stored locally on explicit save and can be
-downloaded as a text file; no feedback service is connected.
+Copy-link preserves the selected indicator, target setup, measure, age, chart
+view, and display settings. Links become externally shareable when this build is
+deployed to the existing host.
 
-Report content and transcribed values live in
-[`docs/src/examples/spp-apr/data.ts`](./docs/src/examples/spp-apr/data.ts), with their source
-page references and unresolved data issues. The supplied PDFs are reference
-examples, not independently validated official data. Missing history and baseline
-placeholders remain unavailable. Measure 6B uses the detailed comparison's
-18.29% target and explicitly flags the conflicting summary. Incomplete population
-breakdowns retain the full supplied denominator. No future target values are
-invented. Update this data file and the visible source notes together when
-feedback resolves these issues.
+Report content lives in
+[`docs/src/examples/spp-apr/data.ts`](./docs/src/examples/spp-apr/data.ts). Values
+for Indicators 5 and 6 come from the December 2026 report mockups and have not
+been checked against the published SPP/APRs. Targets after the reporting year are
+planned values from the same mockups. Incomplete category breakdowns keep the
+full reported denominator. Update the data file and its visible notes together.
 
 ## Dispute resolution interactive report demo
 

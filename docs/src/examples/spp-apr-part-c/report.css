@@ -43,7 +43,7 @@ summary {
 
 .skip-link {
   background: #fff;
-  border: 2px solid #202b9e;
+  border: 2px solid #1f4093;
   color: #222fbf;
   font-weight: 700;
   left: 0.75rem;
@@ -91,7 +91,7 @@ summary {
 }
 
 .breadcrumbs li:not(:last-child) a {
-  color: #202b9e;
+  color: #1f4093;
   text-decoration: none;
 }
 
@@ -166,7 +166,7 @@ summary {
 }
 
 .report-sections li {
-  color: #202b9e;
+  color: #1f4093;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
@@ -254,7 +254,7 @@ summary {
 
 summary:focus-visible,
 .skip-link:focus-visible {
-  outline: 3px solid #202b9e;
+  outline: 3px solid #1f4093;
   outline-offset: 2px;
 }
 
@@ -278,9 +278,7 @@ summary:focus-visible,
 }
 
 .report-chart a11y-target-line-chart {
-  --a11y-target-line-chart-focus-color: #202b9e;
   --a11y-target-line-chart-per-point-min-width: 70;
-  font-family: "Source Sans 3", "Source Sans Pro", system-ui, sans-serif;
   min-width: 0;
 }
 
@@ -291,26 +289,13 @@ summary:focus-visible,
   padding: 8px 8px 16px;
 }
 
-.report-chart a11y-target-line-chart .a11y-target-line-chart__header {
+.report-chart a11y-target-line-chart :is(.a11y-target-line-chart__header, .a11y-target-line-chart__actions, .a11y-target-line-chart__explanation, .a11y-target-line-chart__glossary) {
   order: 1;
-}
-
-.report-chart a11y-target-line-chart .a11y-target-line-chart__title {
-  font-family: "Public Sans", system-ui, sans-serif;
-  font-size: 24px;
-  line-height: 1.15;
 }
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__summary {
   max-width: none;
   order: 2;
-}
-
-.report-chart a11y-target-line-chart .a11y-target-line-chart__summary-narrative,
-.report-chart a11y-target-line-chart .a11y-target-line-chart__summary-context {
-  color: #21272a;
-  font-size: 17px;
-  line-height: 1.5;
 }
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__viewport {
@@ -323,11 +308,6 @@ summary:focus-visible,
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__stepper {
   order: 4;
-}
-
-.report-chart a11y-target-line-chart .a11y-target-line-chart__stepper-button,
-.report-chart a11y-target-line-chart .a11y-target-line-chart__stepper-status {
-  font-size: 16px;
 }
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__controls {
@@ -402,12 +382,12 @@ summary:focus-visible,
 }
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__controls input[type="checkbox"]:checked {
-  background-color: #202b9e;
+  background-color: #1f4093;
   background-image: url("/reports/spp-apr-part-c/report-assets/chart-checkbox-checked.svg");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 20px 20px;
-  border-color: #202b9e;
+  border-color: #1f4093;
 }
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__controls label:hover input[type="checkbox"] {
@@ -419,7 +399,7 @@ summary:focus-visible,
 }
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__controls input[type="checkbox"]:focus-visible {
-  outline: 3px solid #202b9e;
+  outline: 3px solid #1f4093;
   outline-offset: 2px;
 }
 
@@ -453,7 +433,7 @@ summary:focus-visible,
 }
 
 .report-chart a11y-target-line-chart .report-chart-switch input.report-chart-switch__input[type="checkbox"]:checked {
-  background: #202b9e;
+  background: #1f4093;
   background-image: none;
 }
 
@@ -470,7 +450,7 @@ summary:focus-visible,
 .report-chart-pattern-control select {
   appearance: none;
   background-color: #fff;
-  background-image: linear-gradient(45deg, transparent 50%, #202b9e 50%), linear-gradient(135deg, #202b9e 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, #1f4093 50%), linear-gradient(135deg, #1f4093 50%, transparent 50%);
   background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
   background-repeat: no-repeat;
   background-size: 5px 5px, 5px 5px;
@@ -485,7 +465,7 @@ summary:focus-visible,
 }
 
 .report-chart-pattern-control select:focus-visible {
-  outline: 3px solid #202b9e;
+  outline: 3px solid #1f4093;
   outline-offset: 2px;
 }
 
@@ -508,30 +488,6 @@ summary:focus-visible,
 
 .report-chart a11y-target-line-chart .a11y-target-line-chart__table-region {
   order: 6;
-}
-
-.report-chart a11y-target-line-chart .perf-tooltip {
-  border: 1px solid #a2a9b0;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 50%);
-  max-width: min(20rem, calc(100vw - 3rem));
-  min-width: 175px;
-  padding: 8px 12px;
-}
-
-.report-chart a11y-target-line-chart .perf-tooltip__year {
-  font-size: 26px;
-  margin-bottom: 4px;
-}
-
-.report-chart a11y-target-line-chart .perf-tooltip__row {
-  font-size: 16px;
-  margin-top: 4px;
-}
-
-.report-chart a11y-target-line-chart .perf-tooltip__diff {
-  font-size: 14px;
-  margin-top: 4px;
 }
 
 .how-to-read {
@@ -622,7 +578,7 @@ summary:focus-visible,
 }
 
 .slippage-details summary::after {
-  color: #202b9e;
+  color: #1f4093;
   content: "+  Expand";
   font-size: 12px;
   font-weight: 400;
@@ -845,7 +801,7 @@ summary:focus-visible,
 }
 
 .site-header a {
-  color: #202b9e;
+  color: #1f4093;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -871,7 +827,7 @@ summary:focus-visible,
 }
 
 .breadcrumbs a {
-  color: #202b9e;
+  color: #1f4093;
   text-underline-offset: 2px;
 }
 
@@ -901,7 +857,7 @@ summary:focus-visible,
 }
 
 .report-sections a {
-  color: #202b9e;
+  color: #1f4093;
   display: block;
   margin: -8px -16px;
   min-height: 44px;
@@ -947,7 +903,7 @@ summary:focus-visible,
 }
 
 .report-footer a {
-  color: #202b9e;
+  color: #1f4093;
 }
 
 @media (max-width: 520px) {

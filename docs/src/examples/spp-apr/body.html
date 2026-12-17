@@ -10,9 +10,9 @@
       <a class="brand" href="./">ADAPT <span>Report explorer</span></a
       ><a href="/examples/">All chart examples</a>
     </header>
-    <main>
+    <main class="theme-adapt">
       <div class="report-intro">
-        <p class="eyebrow">Hawaii · IDEA Part B · FFY 2023</p>
+        <p class="eyebrow" id="report-context"></p>
         <h1>State Performance Plan /<br />Annual Performance Report</h1>
         <p>
           Explore outcomes for children and youth with disabilities. Compare
@@ -48,7 +48,7 @@
           <section aria-labelledby="indicator-title">
             <div class="section-topline">
               <p class="eyebrow" id="indicator-number"></p>
-              <span>Federal fiscal year 2023</span>
+              <span id="report-year"></span>
             </div>
             <h2 id="indicator-title" tabindex="-1"></h2>
             <p id="indicator-description" class="section-description"></p>
@@ -56,6 +56,20 @@
               <summary>How is it measured?</summary>
               <p id="measurement-text"></p>
             </details>
+            <div id="setup-panel" class="setup-panel" hidden>
+              <h3 id="setup-heading">Example only: how the state sets targets</h3>
+              <p>
+                States can choose how to set targets for this indicator. Switch
+                examples to see each option.
+              </p>
+              <div
+                id="setup-nav"
+                class="choice-nav"
+                role="group"
+                aria-labelledby="setup-heading"
+              ></div>
+              <p id="setup-note" class="setup-note"></p>
+            </div>
             <div id="overview" class="overview"></div>
           </section>
           <section class="measure-panel" aria-labelledby="measure-heading">
@@ -69,6 +83,15 @@
               role="group"
               aria-label="Choose a measure"
             ></div>
+            <div id="age-panel" class="age-panel" hidden>
+              <p id="age-label">Age</p>
+              <div
+                id="age-nav"
+                class="choice-nav"
+                role="group"
+                aria-labelledby="age-label"
+              ></div>
+            </div>
             <div
               id="measure-content"
               role="region"
@@ -90,9 +113,17 @@
               <h2 id="population-heading"></h2>
               <p id="population-description"></p>
             </div>
+            <div id="population-age" class="age-panel" hidden>
+              <p id="population-age-label">Age (this chart only)</p>
+              <div
+                id="population-age-nav"
+                class="choice-nav"
+                role="group"
+                aria-labelledby="population-age-label"
+              ></div>
+            </div>
             <a11y-bar-chart
               id="population-chart"
-              class="theme-adapt"
             ></a11y-bar-chart>
             <p id="population-note" class="data-note"></p>
           </section>
@@ -115,6 +146,11 @@
               <dd>
                 Federal fiscal year, the reporting period used in these
                 examples.
+              </dd>
+              <dt>Slippage</dt>
+              <dd>
+                A drop in performance from the year before, large enough to
+                report, when the target was also not met.
               </dd>
               <dt>Percentage point</dt>
               <dd>
@@ -140,7 +176,7 @@
         </div>
       </div>
       <footer>
-        SPP/APR example report · Hawaii Part B · FFY 2023 · Illustrative data<a href="#"
+        <span id="footer-context"></span><a href="#"
           >Back to top ↑</a
         >
       </footer>

@@ -24,12 +24,14 @@ test('Adapt token adapter inherits scoped values while neighboring themes stay i
 
   expect(adapt.fontFamily).toContain('Public Sans Web');
   expect(adapt.barColor).toBe('#1f4093');
-  expect(adapt.trackColor).toBe('rgba(0, 0, 0, 0)');
-  expect(adapt.borderRadius).toBe('8px');
+  expect(adapt.trackColor).toBe('rgb(240, 240, 240)');
+  // Fluid values: 8px to 10px, and 2px to 2.5px, which browsers draw as 2px.
+  expect(parseFloat(adapt.borderRadius)).toBeGreaterThanOrEqual(8);
+  expect(parseFloat(adapt.borderRadius)).toBeLessThanOrEqual(10);
   expect(adapt.borderWidth).toBe('2px');
   expect(adapt.titleFontFamily).toContain('Public Sans Web');
   expect(adapt.valueLayout).toBe('column');
-  expect(adapt.percentageSurface).toBe('#dfe1e2');
+  expect(adapt.percentageSurface).toBe('transparent');
   expect(alternate.fontFamily).toContain('Georgia');
   expect(alternate.barColor).toBe('#176b57');
   expect(alternate.borderRadius).not.toBe(adapt.borderRadius);
@@ -46,9 +48,9 @@ test('Adapt token adapter inherits scoped values while neighboring themes stay i
       childChartTrack: getComputedStyle(chart.querySelector('.a11y-bar-chart__track')!).backgroundColor
     };
   });
-  expect(groupStyles.font).toContain('system-ui');
+  expect(groupStyles.font).toContain('Public Sans Web');
   expect(groupStyles.background).not.toBe('rgba(0, 0, 0, 0)');
-  expect(groupStyles.childChartTrack).toBe('rgba(0, 0, 0, 0)');
+  expect(groupStyles.childChartTrack).toBe('rgb(240, 240, 240)');
 
   const report = page.locator('#adapt-report-preview a11y-bar-chart');
   await expect(report.locator('.a11y-bar-chart__title')).toHaveText('By Sex (Suppressed)');
@@ -82,11 +84,10 @@ test('Adapt token adapter inherits scoped values while neighboring themes stay i
   await expect(explanation).toContainText('14 children were male and 13 children were female');
   await expect(explanation).not.toContainText('undefined');
   const desktopBandBounds = await explanation.evaluate(band => {
-    const root = band.closest('.a11y-bar-chart__root')!;
+    const rows = band.closest('.a11y-bar-chart__root')!.querySelector('.a11y-bar-chart__rows')!;
     const bandRect = band.getBoundingClientRect();
-    const rootRect = root.getBoundingClientRect();
-    const border = Number.parseFloat(getComputedStyle(root).borderLeftWidth);
-    return { leftDelta: bandRect.left - (rootRect.left + border), rightDelta: (rootRect.right - border) - bandRect.right };
+    const rowsRect = rows.getBoundingClientRect();
+    return { leftDelta: bandRect.left - rowsRect.left, rightDelta: rowsRect.right - bandRect.right };
   });
   expect(Math.abs(desktopBandBounds.leftDelta)).toBeLessThanOrEqual(1);
   expect(Math.abs(desktopBandBounds.rightDelta)).toBeLessThanOrEqual(1);
@@ -104,7 +105,8 @@ test('Adapt token adapter inherits scoped values while neighboring themes stay i
   });
   expect(endpoints).toHaveLength(2);
   expect(endpoints[0]!.barRight).toBeGreaterThan(endpoints[1]!.barRight);
-  expect(endpoints[0]!.valueLeft).toBeGreaterThan(endpoints[1]!.valueLeft);
+  // Values sit in one right-hand column instead of following each bar.
+  expect(endpoints[0]!.valueRight).toBeCloseTo(endpoints[1]!.valueRight, 0);
   for (const endpoint of endpoints) {
     expect(endpoint.valueLeft).toBeGreaterThanOrEqual(endpoint.rootLeft);
     expect(endpoint.valueRight).toBeLessThanOrEqual(endpoint.rootRight);
@@ -125,11 +127,10 @@ test('Adapt token adapter inherits scoped values while neighboring themes stay i
   expect(mobileReport.scrollWidth).toBeLessThanOrEqual(mobileReport.clientWidth);
   expect(mobileReport.values.every(rightOffset => rightOffset <= 0)).toBe(true);
   const mobileBandBounds = await explanation.evaluate(band => {
-    const root = band.closest('.a11y-bar-chart__root')!;
+    const rows = band.closest('.a11y-bar-chart__root')!.querySelector('.a11y-bar-chart__rows')!;
     const bandRect = band.getBoundingClientRect();
-    const rootRect = root.getBoundingClientRect();
-    const border = Number.parseFloat(getComputedStyle(root).borderLeftWidth);
-    return { leftDelta: bandRect.left - (rootRect.left + border), rightDelta: (rootRect.right - border) - bandRect.right };
+    const rowsRect = rows.getBoundingClientRect();
+    return { leftDelta: bandRect.left - rowsRect.left, rightDelta: rowsRect.right - bandRect.right };
   });
   expect(Math.abs(mobileBandBounds.leftDelta)).toBeLessThanOrEqual(1);
   expect(Math.abs(mobileBandBounds.rightDelta)).toBeLessThanOrEqual(1);
@@ -138,4 +139,30 @@ test('Adapt token adapter inherits scoped values while neighboring themes stay i
     return getComputedStyle(layout).gridTemplateColumns;
   });
   expect(groupLayout.trim().split(/\s+/)).toHaveLength(1);
+});
+
+test('Adapt theme keeps data table headers readable in every report chart', async ({ page }) => {
+  const contrast = (cell: Element): number => {
+    const luminance = (color: string) => {
+      const [r, g, b] = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const style = getComputedStyle(cell);
+    const [light, dark] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+    return (light! + 0.05) / (dark! + 0.05);
+  };
+  for (const [route, chart] of [
+    ['/reports/dispute-resolution/?section=written', 'a11y-bar-chart'],
+    ['/reports/dispute-resolution/?section=written', 'a11y-segmented-bar-chart'],
+    ['/reports/spp-apr/?indicator=6&view=trend', 'a11y-target-line-chart']
+  ] as const) {
+    await page.goto(route);
+    await page.locator(chart).first().getByRole('button', { name: 'Data', exact: true }).click();
+    const headers = page.locator('dialog[open] thead th');
+    await expect(headers.first()).toBeVisible();
+    for (const header of await headers.all()) expect(await header.evaluate(contrast), chart).toBeGreaterThanOrEqual(7);
+  }
 });
