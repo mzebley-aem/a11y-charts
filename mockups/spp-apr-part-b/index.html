@@ -34,19 +34,20 @@
           <details class="measurement">
             <summary>How is it measured?</summary>
             <p id="measurement-text"></p>
+            <dl id="measure-definitions"></dl>
           </details>
-          <p id="setup-note" class="setup-note" hidden></p>
-          <div id="overview" class="overview"></div>
         </section>
-        <section class="measure-panel" aria-labelledby="measure-heading">
-          <div class="panel-heading">
-            <h2 id="measure-heading">Results by measure</h2>
-          </div>
+        <section
+          id="chooser"
+          class="report-panel chooser"
+          aria-labelledby="measure-heading"
+        >
+          <h3 id="measure-heading">Choose a measure</h3>
           <div
             id="measure-nav"
             class="measure-nav"
             role="group"
-            aria-label="Choose a measure"
+            aria-labelledby="measure-heading"
           ></div>
           <div id="age-panel" class="age-panel" hidden>
             <p id="age-label">Age</p>
@@ -57,26 +58,28 @@
               aria-labelledby="age-label"
             ></div>
           </div>
-          <div
-            id="measure-content"
-            role="region"
-            aria-label="Selected measure"
-          ></div>
-          <p
-            id="report-status"
-            class="sr-only"
-            role="status"
-            aria-atomic="true"
-          ></p>
+          <p id="setup-note" class="setup-note" hidden></p>
+          <div class="showing">
+            <p>Showing: <strong id="showing"></strong></p>
+            <button type="button" id="measure-share">
+              Copy link to this measure
+            </button>
+          </div>
+          <p id="measure-share-status" role="status"></p>
         </section>
+        <div id="measure-content"></div>
+        <p
+          id="report-status"
+          class="sr-only"
+          role="status"
+          aria-atomic="true"
+        ></p>
         <section
-          class="population-panel"
+          class="report-panel"
           aria-labelledby="population-heading"
         >
-          <div class="panel-heading">
-            <h2 id="population-heading"></h2>
-            <p id="population-description"></p>
-          </div>
+          <h3 id="population-heading"></h3>
+          <p id="population-description"></p>
           <div id="population-age" class="age-panel" hidden>
             <p id="population-age-label">Age (this chart only)</p>
             <div

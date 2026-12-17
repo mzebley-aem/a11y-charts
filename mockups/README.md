@@ -19,14 +19,20 @@ From the repository root:
 
 Each built page is one HTML file with everything inside. Send the file, or use
 the deployed site: `/reports/spp-apr/` and `/reports/spp-apr-part-c/`. Share
-links keep the reader's indicator, measure, age, view, and display settings,
+links keep the reader's indicator, measure, age, and display settings,
 but only for the deployed copy; a link to a file works on one computer.
 
-Part B Indicator 6 opens on Hawaii, with one target for all ages. Two other ways
-a state can set targets have no control on the page; open them with a link:
+Part B follows the December 2026 measure selector requirements: one measure at a
+time, with every section below the selector showing that measure (and age, when a
+state sets targets by age).
+
+Part B Indicator 6 opens on one target for all ages. The other ways a state can
+set targets have no control on the page; open them with a link:
 
 - `?indicator=6&setup=by-age`: a target for each age (Minnesota, FFY 2024)
-- `?indicator=6&measure=6C&setup=range`: a target range for 6C (made-up ranges)
+- `?indicator=6&measure=6C&setup=range`: a 6C target range (made-up ranges)
+- `?indicator=6&measure=6C&setup=range-by-age`: a 6C range for each age (made-up ranges)
+- `?indicator=6&measure=6C&setup=no-target`: no 6C target or baseline (made-up counts)
 
 ## Data
 
@@ -35,3 +41,7 @@ Part B content is in `spp-apr-part-b/data.ts`; Part C content is in its
 December 2026 report mock-ups and have not been checked against the published
 SPP/APRs. The footer and data notes say the data is illustrative. Keep that until
 the numbers are confirmed.
+
+"Example State" stands in for a state whose name is unconfirmed. The source
+mock-ups say Hawaii, but the Indicator 6 values match an APR page that describes
+an Arkansas program.

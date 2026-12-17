@@ -3,7 +3,8 @@ import type {
   A11yTargetLineChartTarget,
 } from '@mzebley-aem/target-line-chart';
 export type Age = '3' | '4' | '5';
-export type Target = A11yTargetLineChartTarget;
+/** Null when the state set no target. */
+export type Target = A11yTargetLineChartTarget | null;
 /** One rate measured against one target. */
 export interface Result {
   /** Set only when the state sets a separate target for each age. */
@@ -13,7 +14,8 @@ export interface Result {
   previous: number;
   count: number;
   total: number;
-  baseline: { year: number; value: number };
+  /** Null when the state set no baseline. */
+  baseline: { year: number; value: number } | null;
   history: A11yTargetLineChartDatum[];
   slippage: boolean;
   /** The state's own explanation, when slippage was reported. */
@@ -21,9 +23,12 @@ export interface Result {
 }
 export interface Measure {
   id: string;
-  title: string;
-  /** A short label for the measure buttons. */
-  shortTitle?: string;
+  /** The name readers choose and see, without the measure letter. */
+  name: string;
+  /** How the percentage is calculated. */
+  definition: string;
+  /** Completes "23.11% of children …", in the past tense. */
+  phrase: string;
   /** Applies to single-value targets; a range is met from its low to its high end. */
   direction: 'above' | 'below';
   /** One result for an inclusive target, or one for each age. */
@@ -56,13 +61,15 @@ export interface Indicator {
 }
 /** Fiscal year, reported rate (null for planned years), and target. */
 type Row = [year: number, actual: number | null, target: Target];
-/** The baseline is always the first year in the rows. */
+/** The baseline is the first year in the rows, unless the state set none. */
 function result(
   year: number,
   count: number,
   total: number,
   rows: Row[],
-  extra: Pick<Result, 'age' | 'slippageExplanation'> = {},
+  { noBaseline, ...extra }: Pick<Result, 'age' | 'slippageExplanation'> & {
+    noBaseline?: boolean;
+  } = {},
 ): Result {
   const current = rows.find((row) => row[0] === year)!;
   const previous = rows.find((row) => row[0] === year - 1)!;
@@ -73,7 +80,7 @@ function result(
     previous: previous[1]!,
     count,
     total,
-    baseline: { year: rows[0][0], value: rows[0][1]! },
+    baseline: noBaseline ? null : { year: rows[0][0], value: rows[0][1]! },
     history: rows.map(([x, actual, target]) => ({
       x: String(x),
       actual,
@@ -83,24 +90,40 @@ function result(
   };
 }
 
+/** The same result measured against another target in every year. */
+const withTarget = (r: Result, target: Target): Result => ({
+  ...r,
+  target,
+  history: r.history.map((row) => ({ ...row, target })),
+  slippage: false,
+  slippageExplanation: undefined,
+});
+
 const preschoolMeasures = {
   A: {
     id: '6A',
-    title: 'Regular early childhood program, with most services received there',
-    shortTitle: 'Regular early childhood program',
+    name: 'Regular early childhood program',
+    definition:
+      'Children ages 3, 4, and 5 with IEPs attending a regular early childhood program and receiving the majority of special education and related services there, divided by all children ages 3, 4, and 5 with IEPs, times 100.',
+    phrase:
+      'attended a regular early childhood program and received the majority of their services there',
     direction: 'above',
   },
   B: {
     id: '6B',
-    title:
-      'Separate special education class, separate school, or residential facility',
-    shortTitle: 'Separate class, school, or facility',
+    name: 'Separate class, school or residential facility',
+    definition:
+      'Children ages 3, 4, and 5 with IEPs attending a separate special education class, separate school, or residential facility, divided by all children ages 3, 4, and 5 with IEPs, times 100.',
+    phrase:
+      'attended a separate special education class, separate school, or residential facility',
     direction: 'below',
   },
   C: {
     id: '6C',
-    title: 'Special education and related services in the home',
-    shortTitle: 'Services in the home',
+    name: 'Home',
+    definition:
+      'Children ages 3, 4, and 5 with IEPs receiving special education and related services in the home, divided by all children ages 3, 4, and 5 with IEPs, times 100.',
+    phrase: 'received special education and related services in the home',
     direction: 'below',
   },
 } as const;
@@ -111,8 +134,8 @@ const preschoolCategories = (counts: number[]): [string, number][] => [
   ['Residential facility', counts[3]],
   ['Services in the home', counts[4]],
 ];
-const hawaiiPreschool = {
-  state: 'Hawaii',
+const examplePreschool = {
+  state: 'Example State',
   year: 2023,
   total: 10244,
   categories: preschoolCategories([2367, 87, 2790, 4, 15]),
@@ -122,7 +145,7 @@ const hawaiiPreschool = {
     '5': { total: 2248, counts: [563, 24, 530, 1, 0] },
   },
 };
-const hawaii6A: Measure = {
+const example6A: Measure = {
   ...preschoolMeasures.A,
   results: [
     result(2023, 2367, 10244, [
@@ -136,7 +159,7 @@ const hawaii6A: Measure = {
     ]),
   ],
 };
-const hawaii6B: Measure = {
+const example6B: Measure = {
   ...preschoolMeasures.B,
   results: [
     result(2023, 2881, 10244, [
@@ -150,10 +173,146 @@ const hawaii6B: Measure = {
     ]),
   ],
 };
-const hawaiiNotes = [
+const exampleNotes = [
   'The listed categories account for 5,263 of 10,244 children. The remaining 4,981 children are in environments outside these categories.',
   'The 6A and 6B baseline year is 2019. The 6C baseline year is 2020, so its trend starts one year later.',
 ];
+/** Illustrative 6C ranges by age: above the range, within it, and within it. */
+const illustrativeRanges: Record<Age, Target> = {
+  '3': { min: 5, max: 7 },
+  '4': { min: 1.5, max: 2 },
+  '5': { min: 0.5, max: 1.5 },
+};
+const minnesota: Setup = {
+  id: 'by-age',
+  state: 'Minnesota',
+  year: 2024,
+  note: 'Minnesota sets a separate baseline and target for each age. Choose an age to see its results.',
+  total: 14527,
+  categories: preschoolCategories([7882, 3069, 31, 1, 528]),
+  byAge: {
+    '3': { total: 4416, counts: [1866, 1398, 13, 0, 353] },
+    '4': { total: 7093, counts: [4138, 1308, 14, 1, 139] },
+    '5': { total: 3018, counts: [1878, 363, 4, 0, 36] },
+  },
+  measures: [
+    {
+      ...preschoolMeasures.A,
+      results: [
+        result(2024, 1866, 4416, [
+          [2020, 42.03, 45.3],
+          [2021, 42.68, 46.5],
+          [2022, 44.37, 47.7],
+          [2023, 42.86, 48.9],
+          [2024, 42.26, 50.1],
+          [2025, null, 51.3],
+        ], {
+          age: '3',
+        }),
+        result(2024, 4138, 7093, [
+          [2020, 58.42, 59],
+          [2021, 58.35, 60.3],
+          [2022, 58.74, 61.6],
+          [2023, 59.25, 62.9],
+          [2024, 58.34, 64.2],
+          [2025, null, 65.5],
+        ], {
+          age: '4',
+        }),
+        result(2024, 1878, 3018, [
+          [2020, 64.33, 64.25],
+          [2021, 63.24, 64.75],
+          [2022, 62.37, 65.25],
+          [2023, 65.53, 65.75],
+          [2024, 62.23, 66.25],
+          [2025, null, 66.75],
+        ], {
+          age: '5',
+          slippageExplanation:
+            'The percentage of students receiving services in a regular early childhood program decreased by 1.19% from last year. In addition, there was an increase in the percentage of 5-year-olds receiving services in a restrictive setting. This is likely due to limitations in serving 5-year-olds in state-funded preschool programs in Minnesota. When children are age 5 by September 1st, their access to preschool environments with typically developing peers often significantly decreases because our state-funded preschool programs cannot serve children that are otherwise eligible for kindergarten. We have seen an increase in the number of children not advancing to kindergarten when age-eligible and is the likely source of the slippage.',
+        }),
+      ],
+    },
+    {
+      ...preschoolMeasures.B,
+      results: [
+        result(2024, 1411, 4416, [
+          [2020, 29.25, 30],
+          [2021, 29.83, 29.7],
+          [2022, 29.29, 29.4],
+          [2023, 29.17, 29.1],
+          [2024, 31.95, 28.8],
+          [2025, null, 28.5],
+        ], {
+          age: '3',
+          slippageExplanation:
+            'The December 1 enrollment count for children age 3 served in separate settings increased by 103 students total. There were 119 more students being served in a separate class but a decrease of 41 students being serviced in separate schools or service provider location. Overall, there was an increase of 3 year old children of 79 students so a greater portion of the increase was in the restrictive settings and a significant decrease of students in programming of greater than 10 hours per week in which special education services were provided in a different location. The slippage is attributed to this imbalance.',
+        }),
+        result(2024, 1323, 7093, [
+          [2020, 17.99, 18],
+          [2021, 18.04, 17.4],
+          [2022, 18.3, 16.8],
+          [2023, 17.91, 16.2],
+          [2024, 18.65, 15.6],
+          [2025, null, 15],
+        ], {
+          age: '4',
+        }),
+        result(2024, 367, 3018, [
+          [2020, 10.74, 10.7],
+          [2021, 11.07, 10.6],
+          [2022, 12.52, 10.5],
+          [2023, 12.03, 10.4],
+          [2024, 12.16, 10.3],
+          [2025, null, 10.2],
+        ], {
+          age: '5',
+        }),
+      ],
+    },
+    {
+      ...preschoolMeasures.C,
+      results: [
+        result(2024, 353, 4416, [
+          [2020, 12.69, 6.7],
+          [2021, 9.52, 6.65],
+          [2022, 7.86, 6.6],
+          [2023, 8.51, 6.55],
+          [2024, 7.99, 6.5],
+          [2025, null, 6.45],
+        ], {
+          age: '3',
+        }),
+        result(2024, 139, 7093, [
+          [2020, 3.47, 1.95],
+          [2021, 2.94, 1.9],
+          [2022, 2.51, 1.85],
+          [2023, 1.93, 1.8],
+          [2024, 1.96, 1.75],
+          [2025, null, 1.7],
+        ], {
+          age: '4',
+        }),
+        result(2024, 36, 3018, [
+          [2020, 3.02, 0.95],
+          [2021, 2.3, 0.94],
+          [2022, 1.19, 0.93],
+          [2023, 0.96, 0.92],
+          [2024, 1.19, 0.91],
+          [2025, null, 0.9],
+        ], {
+          age: '5',
+          slippageExplanation:
+            'The C3 data for FFY2022, FFY2023, and FFY2024 show three possible explanations for the slippage observed from FFY2023 to FFY2024. FFY2024 had a 10 student increase in the number of 5-year-olds with an IEP served at home compared to FFY2023. With the volatility that often occurs with small sample sizes, slippage could have occurred due to small number volatility. It is also possible that the FFY2023 C3 rate is anomalous and that the FFY2022 and FFY2024 data are more reflective of what is happening in Minnesota. Last, slippage may simply have occurred because there were more 5-year-old students that could be best served in their homes than in FFY2023.',
+        }),
+      ],
+    },
+  ],
+  notes: [
+    'Slippage explanations are the state’s wording. Where Minnesota writes “C3”, it means measure 6C for age 5.',
+    'Minnesota’s 6A explanation for age 5 describes a 1.19% decrease. The reported rates, 65.53% and 62.23%, differ by 3.30 percentage points.',
+  ],
+};
 export const indicators: Indicator[] = [
   {
     id: '2',
@@ -165,14 +324,16 @@ export const indicators: Indicator[] = [
       'The drop out rate is the number of youth with IEPs ages 14–21 who exited special education by dropping out, divided by all youth with IEPs in this age group who exited for any reported reason, multiplied by 100.',
     setups: [
       {
-        id: 'hawaii',
-        state: 'Hawaii',
+        id: 'example',
+        state: 'Example State',
         year: 2023,
         total: 4130,
         measures: [
           {
             id: '2',
-            title: 'Drop out rate',
+            name: 'Drop out rate',
+            definition: '',
+            phrase: 'did so by dropping out',
             direction: 'below',
             results: [
               result(2023, 319, 4130, [
@@ -208,18 +369,20 @@ export const indicators: Indicator[] = [
     description:
       'Where do school-age children with disabilities receive special education and related services?',
     measurement:
-      'Each measure divides the number of children served in the specified environment by all children with IEPs age 5 in kindergarten through age 21, multiplied by 100. These three measures do not include every educational environment.',
+      'These three measures do not include every educational environment.',
     setups: [
       {
-        id: 'hawaii',
-        state: 'Hawaii',
+        id: 'example',
+        state: 'Example State',
         year: 2023,
         total: 71532,
         measures: [
           {
             id: '5A',
-            title: 'Inside the regular class 80% or more of the day',
-            shortTitle: 'Regular class 80%+ of the day',
+            name: 'Children inside the regular class 80% or more of the day',
+            definition:
+              'Children with IEPs, age 5 in kindergarten through age 21, served inside the regular class 80% or more of the day, divided by all children with IEPs in this age group, times 100.',
+            phrase: 'were served inside the regular class 80% or more of the day',
             direction: 'above',
             results: [
               result(2023, 51017, 71532, [
@@ -235,8 +398,10 @@ export const indicators: Indicator[] = [
           },
           {
             id: '5B',
-            title: 'Inside the regular class less than 40% of the day',
-            shortTitle: 'Regular class under 40% of the day',
+            name: 'Children inside the regular class less than 40% of the day',
+            definition:
+              'Children with IEPs, age 5 in kindergarten through age 21, served inside the regular class less than 40% of the day, divided by all children with IEPs in this age group, times 100.',
+            phrase: 'were served inside the regular class less than 40% of the day',
             direction: 'below',
             results: [
               result(2023, 7269, 71532, [
@@ -252,8 +417,11 @@ export const indicators: Indicator[] = [
           },
           {
             id: '5C',
-            title: 'Separate schools, residential facilities, or homebound/hospital placements',
-            shortTitle: 'Separate settings',
+            name: 'Children in separate schools, residential facilities, or homebound/hospital placements',
+            definition:
+              'Children with IEPs, age 5 in kindergarten through age 21, served in separate schools, residential facilities, or homebound/hospital placements, divided by all children with IEPs in this age group, times 100.',
+            phrase:
+              'were served in separate schools, residential facilities, or homebound/hospital placements',
             direction: 'below',
             results: [
               result(2023, 1180, 71532, [
@@ -288,15 +456,15 @@ export const indicators: Indicator[] = [
     description:
       'Where do preschool children with disabilities receive special education and related services?',
     measurement:
-      'Each measure divides the number of preschool children served in the specified environment by all children with IEPs ages 3–5, multiplied by 100. Measure A includes children attending a regular early childhood program and receiving the majority of their services there.',
+      'When a state sets targets by age, each percentage uses only children of that age.',
     setups: [
       {
-        ...hawaiiPreschool,
+        ...examplePreschool,
         id: 'inclusive',
-        note: 'Hawaii sets one baseline and one target for ages 3–5 together.',
+        note: 'Example State sets one baseline and one target for ages 3–5 together.',
         measures: [
-          hawaii6A,
-          hawaii6B,
+          example6A,
+          example6B,
           {
             ...preschoolMeasures.C,
             results: [
@@ -311,145 +479,16 @@ export const indicators: Indicator[] = [
             ],
           },
         ],
-        notes: hawaiiNotes,
+        notes: exampleNotes,
       },
+      minnesota,
       {
-        id: 'by-age',
-        state: 'Minnesota',
-        year: 2024,
-        note: 'Minnesota sets a separate baseline and target for each age. Choose an age to see its results.',
-        total: 14527,
-        categories: preschoolCategories([7882, 3069, 31, 1, 528]),
-        byAge: {
-          '3': { total: 4416, counts: [1866, 1398, 13, 0, 353] },
-          '4': { total: 7093, counts: [4138, 1308, 14, 1, 139] },
-          '5': { total: 3018, counts: [1878, 363, 4, 0, 36] },
-        },
-        measures: [
-          {
-            ...preschoolMeasures.A,
-            results: [
-              result(2024, 1866, 4416, [
-                [2020, 42.03, 45.3],
-                [2021, 42.68, 46.5],
-                [2022, 44.37, 47.7],
-                [2023, 42.86, 48.9],
-                [2024, 42.26, 50.1],
-                [2025, null, 51.3],
-              ], {
-                age: '3',
-              }),
-              result(2024, 4138, 7093, [
-                [2020, 58.42, 59],
-                [2021, 58.35, 60.3],
-                [2022, 58.74, 61.6],
-                [2023, 59.25, 62.9],
-                [2024, 58.34, 64.2],
-                [2025, null, 65.5],
-              ], {
-                age: '4',
-              }),
-              result(2024, 1878, 3018, [
-                [2020, 64.33, 64.25],
-                [2021, 63.24, 64.75],
-                [2022, 62.37, 65.25],
-                [2023, 65.53, 65.75],
-                [2024, 62.23, 66.25],
-                [2025, null, 66.75],
-              ], {
-                age: '5',
-                slippageExplanation:
-                  'The percentage of students receiving services in a regular early childhood program decreased by 1.19% from last year. In addition, there was an increase in the percentage of 5-year-olds receiving services in a restrictive setting. This is likely due to limitations in serving 5-year-olds in state-funded preschool programs in Minnesota. When children are age 5 by September 1st, their access to preschool environments with typically developing peers often significantly decreases because our state-funded preschool programs cannot serve children that are otherwise eligible for kindergarten. We have seen an increase in the number of children not advancing to kindergarten when age-eligible and is the likely source of the slippage.',
-              }),
-            ],
-          },
-          {
-            ...preschoolMeasures.B,
-            results: [
-              result(2024, 1411, 4416, [
-                [2020, 29.25, 30],
-                [2021, 29.83, 29.7],
-                [2022, 29.29, 29.4],
-                [2023, 29.17, 29.1],
-                [2024, 31.95, 28.8],
-                [2025, null, 28.5],
-              ], {
-                age: '3',
-                slippageExplanation:
-                  'The December 1 enrollment count for children age 3 served in separate settings increased by 103 students total. There were 119 more students being served in a separate class but a decrease of 41 students being serviced in separate schools or service provider location. Overall, there was an increase of 3 year old children of 79 students so a greater portion of the increase was in the restrictive settings and a significant decrease of students in programming of greater than 10 hours per week in which special education services were provided in a different location. The slippage is attributed to this imbalance.',
-              }),
-              result(2024, 1323, 7093, [
-                [2020, 17.99, 18],
-                [2021, 18.04, 17.4],
-                [2022, 18.3, 16.8],
-                [2023, 17.91, 16.2],
-                [2024, 18.65, 15.6],
-                [2025, null, 15],
-              ], {
-                age: '4',
-              }),
-              result(2024, 367, 3018, [
-                [2020, 10.74, 10.7],
-                [2021, 11.07, 10.6],
-                [2022, 12.52, 10.5],
-                [2023, 12.03, 10.4],
-                [2024, 12.16, 10.3],
-                [2025, null, 10.2],
-              ], {
-                age: '5',
-              }),
-            ],
-          },
-          {
-            ...preschoolMeasures.C,
-            results: [
-              result(2024, 353, 4416, [
-                [2020, 12.69, 6.7],
-                [2021, 9.52, 6.65],
-                [2022, 7.86, 6.6],
-                [2023, 8.51, 6.55],
-                [2024, 7.99, 6.5],
-                [2025, null, 6.45],
-              ], {
-                age: '3',
-              }),
-              result(2024, 139, 7093, [
-                [2020, 3.47, 1.95],
-                [2021, 2.94, 1.9],
-                [2022, 2.51, 1.85],
-                [2023, 1.93, 1.8],
-                [2024, 1.96, 1.75],
-                [2025, null, 1.7],
-              ], {
-                age: '4',
-              }),
-              result(2024, 36, 3018, [
-                [2020, 3.02, 0.95],
-                [2021, 2.3, 0.94],
-                [2022, 1.19, 0.93],
-                [2023, 0.96, 0.92],
-                [2024, 1.19, 0.91],
-                [2025, null, 0.9],
-              ], {
-                age: '5',
-                slippageExplanation:
-                  'The C3 data for FFY2022, FFY2023, and FFY2024 show three possible explanations for the slippage observed from FFY2023 to FFY2024. FFY2024 had a 10 student increase in the number of 5-year-olds with an IEP served at home compared to FFY2023. With the volatility that often occurs with small sample sizes, slippage could have occurred due to small number volatility. It is also possible that the FFY2023 C3 rate is anomalous and that the FFY2022 and FFY2024 data are more reflective of what is happening in Minnesota. Last, slippage may simply have occurred because there were more 5-year-old students that could be best served in their homes than in FFY2023.',
-              }),
-            ],
-          },
-        ],
-        notes: [
-          'Slippage explanations are the state’s wording. Where Minnesota writes “C3”, it means measure 6C for age 5.',
-          'Minnesota’s 6A explanation for age 5 describes a 1.19% decrease. The reported rates, 65.53% and 62.23%, differ by 3.30 percentage points.',
-        ],
-      },
-      {
-        ...hawaiiPreschool,
+        ...examplePreschool,
         id: 'range',
         note: 'The 6C target is set as a range. A result within the range meets the target.',
         measures: [
-          hawaii6A,
-          hawaii6B,
+          example6A,
+          example6B,
           {
             ...preschoolMeasures.C,
             results: [
@@ -464,7 +503,63 @@ export const indicators: Indicator[] = [
             ],
           },
         ],
-        notes: [...hawaiiNotes, 'The 6C target ranges are illustrative, not Hawaii’s own targets.'],
+        notes: [...exampleNotes, 'The 6C target ranges are illustrative, not a state’s own targets.'],
+      },
+      {
+        ...minnesota,
+        id: 'range-by-age',
+        measures: minnesota.measures.map((m) =>
+          m.id === '6C'
+            ? {
+                ...m,
+                results: m.results.map((r) =>
+                  withTarget(r, illustrativeRanges[r.age!]),
+                ),
+              }
+            : m,
+        ),
+        notes: [
+          ...minnesota.notes,
+          'The 6C target ranges are illustrative, not Minnesota’s own targets.',
+        ],
+      },
+      {
+        // States need no 6C baseline or target while fewer than 10 children
+        // receive services in the home.
+        ...examplePreschool,
+        id: 'no-target',
+        categories: preschoolCategories([2367, 87, 2790, 4, 8]),
+        byAge: {
+          ...examplePreschool.byAge,
+          '3': { total: 2814, counts: [550, 22, 1052, 1, 3] },
+          '4': { total: 5182, counts: [1254, 41, 1208, 2, 5] },
+        },
+        note: 'Example State sets baselines and targets for ages 3–5 together. It has not set them for children served in the home.',
+        measures: [
+          example6A,
+          example6B,
+          {
+            ...preschoolMeasures.C,
+            results: [
+              result(
+                2023,
+                8,
+                10244,
+                [
+                  [2020, 0.06, null],
+                  [2021, 0.07, null],
+                  [2022, 0.07, null],
+                  [2023, 0.08, null],
+                ],
+                { noBaseline: true },
+              ),
+            ],
+          },
+        ],
+        notes: [
+          'A state does not have to set a 6C baseline or target while fewer than 10 children receive services in the home.',
+          'The 6C counts and rates here are illustrative.',
+        ],
       },
     ],
   },

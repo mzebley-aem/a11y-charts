@@ -10,27 +10,27 @@ test('report switches measures, preserves share state, and shows history and pla
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/spp-apr-part-b.html');
   await expect(page.locator('#indicator-title')).toHaveText('Indicator 2: Drop Out');
-  await expect(page.locator('.result-summary')).toContainText('7.72%');
+  await expect(page.locator('.quick-summary')).toContainText('7.72%');
   // One measure: nothing to choose between, so no measure buttons.
-  await expect(page.locator('#measure-nav')).toBeHidden();
+  await expect(page.locator('#chooser')).toBeHidden();
   await page.getByRole('link', { name: 'Indicator 6 Preschool Environments' }).click();
   await expect(page.locator('#measure-nav')).toBeVisible();
   await page.locator('[data-measure="6B"]').click();
   await expect(page.locator('[data-measure="6B"]')).toHaveText(
-    '6B · Separate class, school, or facility',
+    'Separate class, school or residential facility',
   );
-  await expect(page.locator('.result-summary')).toContainText('18.29%');
-  await expect(page.locator('.badges .outcome')).toHaveText([
+  await expect(page.locator('.quick-summary')).toContainText('18.29%');
+  await expect(page.locator('.outcomes .outcome')).toHaveText([
     'Target not met',
     'No slippage',
   ]);
-  await expect(page.locator('.result-summary')).toContainText(
-    '7.91 percentage points above the 2019 baseline of 20.21%',
+  await expect(page.locator('.quick-summary')).toContainText(
+    '7.91 percentage points above the baseline',
   );
   await expect(page.locator('.view-description')).toContainText(
     'Targets after FFY 2023 are planned',
   );
-  await expect(page.locator('#chart-stage a11y-target-line-chart')).toHaveJSProperty(
+  await expect(page.locator('#trend-chart a11y-target-line-chart')).toHaveJSProperty(
     'data',
     [
       { x: '2019', actual: 20.21, target: 20.21 },
@@ -42,23 +42,32 @@ test('report switches measures, preserves share state, and shows history and pla
       { x: '2025', actual: null, target: 17.31 },
     ],
   );
-  await page
-    .getByRole('button', { name: '2023 comparison', exact: true })
-    .click();
-  await expect(page.locator('#chart-stage a11y-bar-chart')).toBeVisible();
-  await expect(page.locator('#chart-stage')).toContainText('28.12%');
+  // Both charts show together, and follow the same measure.
+  await expect(page.locator('#rate-chart')).toContainText('28.12%');
+  await expect(page.locator('.rate-count')).toContainText('2,881 of 10,244');
+  await expect(page.locator('#showing')).toHaveText(
+    '6B · Separate class, school or residential facility · Ages 3–5',
+  );
+  await page.locator('.past-results summary').click();
+  await expect(
+    page.locator('.past-results').getByRole('row', { name: /^2022/ }),
+  ).toHaveText('202227.58%18.77%Target not met');
+  await page.locator('[data-measure="6A"]').click();
+  // An open section stays open, with the new measure's rows.
+  await expect(
+    page.locator('.past-results').getByRole('row', { name: /^2022/ }),
+  ).toContainText('17.89%');
+  await expect(page.locator('#measure-content')).not.toContainText('6B');
+  await page.locator('[data-measure="6B"]').click();
   await page.locator('.display-settings summary').click();
-  await page.locator('#pattern').selectOption('diagonal');
+  await page.locator('#labels').check();
   const sharedURL = page.url();
   await page.goto(sharedURL);
   await expect(page.locator('[data-measure="6B"]')).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(
-    page.getByRole('button', { name: '2023 comparison', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#pattern')).toHaveValue('diagonal');
+  await expect(page.locator('#labels')).toBeChecked();
   await page.locator('#source-notes summary').click();
   await expect(page.locator('#source-list')).toContainText(
     'The 6C baseline year is 2020',
@@ -72,7 +81,7 @@ test('report remains within the viewport and chart dialogs work with a keyboard'
 }) => {
   await page.goto('/spp-apr-part-b.html');
   const data = page
-    .locator('#chart-stage')
+    .locator('#trend-chart')
     .getByRole('button', { name: 'Data', exact: true });
   await page
     .getByRole('button', { name: 'Restore full Y-axis', exact: true })
@@ -106,19 +115,7 @@ test('skip link moves focus; Back and Forward restore report choices', async ({
   await expect(page.locator('#report-main')).toBeFocused();
   await page.getByRole('link', { name: 'Indicator 6 Preschool Environments' }).click();
   await page.locator('[data-measure="6B"]').click();
-  await expect(page.locator('#report-status')).toContainText('Measure 6B');
-  await page
-    .getByRole('button', { name: '2023 comparison', exact: true })
-    .click();
-  await page.goBack();
-  await expect(page.locator('[data-view="trend"]')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page.locator('[data-measure="6B"]')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(page.locator('#report-status')).toContainText('Showing 6B');
   await page.goBack();
   await expect(page.locator('[data-measure="6A"]')).toHaveAttribute(
     'aria-pressed',
@@ -134,8 +131,10 @@ test('skip link moves focus; Back and Forward restore report choices', async ({
 test('comparison data and explanation describe independent rates', async ({
   page,
 }) => {
-  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B&view=comparison');
-  const stage = page.locator('#chart-stage');
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B&zoom=false');
+  const stage = page.locator('#rate-chart');
+  await stage.getByRole('button', { name: 'Glossary', exact: true }).click();
+  await expect(stage).toContainText('2,881 divided by 10,244');
   await stage.getByRole('button', { name: 'Explain', exact: true }).click();
   await expect(stage).toContainText('percentage scale from 0% to 100%');
   await expect(stage).toContainText('The target was not met.');
@@ -190,7 +189,7 @@ test('text-spacing and reflow keep the report and open data dialogs contained', 
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(320);
   await page
-    .locator('#chart-stage')
+    .locator('#trend-chart')
     .getByRole('button', { name: 'Data', exact: true })
     .click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -205,7 +204,7 @@ test('the current measure can be shared from inside the panel', async ({
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B&view=comparison');
+  await page.goto('/spp-apr-part-b.html?indicator=6&measure=6B&zoom=false');
   await page.setViewportSize({ width: 390, height: 844 });
   await page
     .getByRole('button', { name: 'Copy link to this measure', exact: true })
@@ -215,7 +214,7 @@ test('the current measure can be shared from inside the panel', async ({
   );
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('measure=6B');
-  expect(copied).toContain('view=comparison');
+  expect(copied).toContain('zoom=false');
 });
 
 test('targets set by age give each age its own result, slippage and link', async ({
@@ -227,51 +226,58 @@ test('targets set by age give each age its own result, slippage and link', async
   await expect(page.locator('#report-context')).toContainText(
     'Minnesota · IDEA Part B · FFY 2024',
   );
-  await expect(page.locator('.age-results li')).toHaveCount(9);
   // An age is always chosen.
-  await expect(page.locator('#measure-content h3')).toContainText('age 3');
-  await expect(page.locator('.result-summary')).toContainText('31.95%');
-  await expect(page.locator('.result-summary')).toContainText('28.80%');
-  await expect(page.locator('.badges')).toContainText('Slippage');
+  await expect(page.locator('#showing')).toContainText('Age 3');
+  await expect(page.locator('.quick-summary')).toContainText('31.95%');
+  await expect(page.locator('.quick-summary')).toContainText('28.80%');
+  await expect(page.locator('.outcomes')).toContainText('Slippage');
   await page.locator('.slippage summary').click();
   await expect(page.locator('.slippage blockquote')).toContainText(
     'increased by 103 students',
   );
+  // The age is kept when the measure changes.
+  await page.locator('#age-nav [data-age="4"]').click();
+  await page.locator('[data-measure="6A"]').click();
+  await expect(page.locator('#showing')).toHaveText(
+    '6A · Regular early childhood program · Age 4',
+  );
+  await page.goBack();
+  await page.goBack();
   await page.locator('#age-nav [data-age="5"]').click();
   await expect(page.locator('#age-nav [data-age="5"]')).toBeFocused();
   await expect(page.locator('#report-status')).toContainText(
-    'Measure 6B, age 5',
+    'Showing 6B, age 5',
   );
-  await expect(page.locator('.result-summary')).toContainText('12.16%');
-  await expect(page.locator('.badges')).toContainText('No slippage');
+  await expect(page.locator('.quick-summary')).toContainText('12.16%');
+  await expect(page.locator('.outcomes')).toContainText('No slippage');
   await expect(page.locator('.slippage')).toHaveCount(0);
   await expect(page.locator('#population-description')).toContainText(
     '3,018 preschool children with IEPs age 5',
   );
   await page.reload();
-  await expect(page.locator('.result-summary')).toContainText('12.16%');
+  await expect(page.locator('.quick-summary')).toContainText('12.16%');
   await page.goBack();
-  await expect(page.locator('.result-summary')).toContainText('31.95%');
+  await expect(page.locator('.quick-summary')).toContainText('31.95%');
   await page.goBack();
-  await expect(page.locator('#report-context')).toContainText('Hawaii');
+  await expect(page.locator('#report-context')).toContainText('Example State');
 });
 
 test('an inclusive target filters only the category chart by age', async ({
   page,
 }) => {
   await page.goto('/spp-apr-part-b.html?indicator=6&measure=6A');
-  const summary = await page.locator('.result-summary').innerText();
+  const summary = await page.locator('.quick-summary').innerText();
   await page.locator('#population-age-nav [data-age="3"]').click();
   await expect(page.locator('#population-age-nav [data-age="3"]')).toBeFocused();
   await expect(page.locator('#population-description')).toContainText('2,814');
   await expect(page.locator('#population-chart')).toHaveJSProperty('total', 2814);
-  expect(await page.locator('.result-summary').innerText()).toBe(summary);
+  expect(await page.locator('.quick-summary').innerText()).toBe(summary);
   await page.getByRole('link', { name: 'Indicator 5 Education Environments' }).click();
   await expect(page.locator('#population-age')).toBeHidden();
   await expect(page).not.toHaveURL(/setup=|age=/);
 });
 
-test('a target range is judged and described as a range in both views', async ({
+test('a target range is judged and described as a range everywhere', async ({
   page,
 }) => {
   await page.goto('/spp-apr-part-b.html?indicator=6&measure=6C&setup=range');
@@ -279,43 +285,79 @@ test('a target range is judged and described as a range in both views', async ({
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.result-summary')).toContainText(
-    '0.10% to 0.50% target range',
+  await expect(page.locator('.quick-summary')).toContainText(
+    'within the 0.10%–0.50% target range',
   );
-  await expect(page.locator('.result-summary')).toContainText(
+  await expect(page.locator('.rate-difference')).toHaveText(
     'Within the target range.',
   );
   await expect(page.locator('.direction')).toHaveText(
     'Within the range is the goal',
   );
-  const stage = page.locator('#chart-stage');
-  await stage.getByRole('button', { name: 'Data', exact: true }).click();
+  const stage = page.locator('#rate-chart');
+  await page
+    .locator('#trend-chart')
+    .getByRole('button', { name: 'Data', exact: true })
+    .click();
   // 2021 was below the low end, so it missed the range.
   await expect(
     page.getByRole('dialog').getByRole('row', { name: /^2021/ }),
   ).toContainText('Target not met');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '2023 comparison' }).click();
   await expect(stage.locator('a11y-bar-chart')).toContainText(
-    '0.10% to 0.50%',
+    'Current Year (2023) Target Range: 0.10%–0.50%',
   );
   // Small rates get a smaller scale, so the bars and range stay visible.
   await expect(stage).toContainText('percentage scale from 0% to 1%');
-  await expect(stage).not.toContainText('FFY 2023 target');
+});
+
+test('6C ranges can differ by age', async ({ page }) => {
+  await page.goto(
+    '/spp-apr-part-b.html?indicator=6&measure=6C&setup=range-by-age&age=3',
+  );
+  await expect(page.locator('.rate-difference')).toHaveText(
+    '0.99 percentage points above the target range.',
+  );
+  await page.locator('#age-nav [data-age="4"]').click();
+  await expect(page.locator('#showing')).toContainText(
+    'Age 4 · Target range 1.50%–2.00%',
+  );
+  await expect(page.locator('.rate-difference')).toHaveText(
+    'Within the target range.',
+  );
+});
+
+test('a missing target or baseline is stated, never shown as zero', async ({
+  page,
+}) => {
+  await page.goto(
+    '/spp-apr-part-b.html?indicator=6&measure=6C&setup=no-target',
+  );
+  await expect(page.locator('.outcomes .outcome').first()).toHaveText(
+    'No target set',
+  );
+  await expect(page.locator('#rate-chart')).toContainText('No target set');
+  await expect(page.locator('.quick-summary')).toContainText(
+    'has not set a baseline',
+  );
+  await expect(page.locator('#target')).toHaveCount(0);
+  await expect(page.locator('#report')).not.toContainText('0.00% target');
+  await page.locator('[data-measure="6A"]').click();
+  await expect(page.locator('.outcomes .outcome').first()).toHaveText(
+    'Target not met',
+  );
 });
 
 test('every target setup stays within a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  for (const setup of ['inclusive', 'by-age', 'range'])
-    for (const view of ['trend', 'comparison']) {
-      await page.goto(
-        `/spp-apr-part-b.html?indicator=6&measure=6C&setup=${setup}&view=${view}`,
-      );
-      await expect(page.locator('#chart-stage > *')).toBeVisible();
-      await expect
-        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
-        .toBeLessThanOrEqual(320);
-    }
+  for (const setup of ['inclusive', 'by-age', 'range', 'range-by-age', 'no-target']) {
+    await page.goto(`/spp-apr-part-b.html?indicator=6&measure=6C&setup=${setup}`);
+    await expect(page.locator('#trend-chart > *')).toBeVisible();
+    await page.locator('.past-results summary').click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(320);
+  }
 });
 
 for (const name of pages) {
@@ -337,7 +379,7 @@ for (const name of pages) {
     if (name.includes('part-b')) {
       await page.getByRole('link', { name: 'Indicator 6' }).click();
       await page.locator('[data-measure="6B"]').click();
-      await expect(page.locator('.result-summary')).toContainText('18.29%');
+      await expect(page.locator('.quick-summary')).toContainText('18.29%');
     }
     expect(problems).toEqual([]);
   });
@@ -348,7 +390,7 @@ for (const name of pages) {
       document.querySelectorAll('details').forEach((d) => (d.open = true)),
     );
     await expect(page.locator('body')).not.toContainText(
-      /A11y Charts|chart docs|example|prototype|component|npm/i,
+      /A11y Charts|chart docs|example(?! State)|prototype|component|npm/i,
     );
     await expect(page.locator('.adapt-footer')).toContainText(
       'Mock-up with illustrative data',
@@ -376,7 +418,9 @@ for (const name of pages) {
     test(`AAA automated sweep: ${name} at ${width}px`, async ({ page }) => {
       test.setTimeout(90_000);
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/${name}`);
+      await page.goto(
+        `/${name}${name.includes('part-b') ? '?indicator=6&setup=by-age&measure=6B' : ''}`,
+      );
       await expect(page.locator('a11y-target-line-chart canvas').first()).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
