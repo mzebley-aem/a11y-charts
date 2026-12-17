@@ -259,7 +259,7 @@ describe('buildChartOptions', () => {
     expect(baselineLine?.['data']).toEqual([38, 38]);
     expect(baselineLine?.['symbol']).toBe('none');
     expect(baselineMarker?.['data']).toEqual([['2024', 38]]);
-    expect((baselineMarker?.['label'] as Record<string, unknown>)['formatter']).toBe('2024 baseline: 38%');
+    expect((series.find((item) => item['id'] === 'baseline-label')?.['label'] as Record<string, unknown>)['formatter']).toBe('2024 baseline: 38%');
     expect(legend.data.map((entry) => entry.name)).toEqual(['Actual', 'Target', 'Baseline']);
     expect(yAxis.min).toBeLessThanOrEqual(38);
   });
