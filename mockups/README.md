@@ -37,6 +37,7 @@ set targets have no control on the page; open them with a link:
 
 ## Data
 
+Styles, status badges, and chart setup for both reports are in `shared/`.
 Part B content is in `spp-apr-part-b/data.ts`; Part C content is in its
 `index.html` and `main.ts`. Values for Part B Indicators 5 and 6 come from the
 December 2026 report mock-ups and have not been checked against the published

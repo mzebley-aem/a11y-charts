@@ -39,14 +39,6 @@ h3 {
 p {
   margin-bottom: 1rem;
 }
-.eyebrow {
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  font-weight: 700;
-  color: var(--muted);
-  margin-bottom: 0.75rem;
-}
 /* Links styled as ADAPT's report tabs. */
 .report-tabs ul {
   display: flex;
@@ -114,23 +106,6 @@ p {
 }
 .source-notes li {
   margin-bottom: 1rem;
-}
-.outcome {
-  justify-self: start;
-  display: inline-block;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
-  line-height: 1.5;
-}
-.met {
-  background: #e5f1df;
-  color: #245622;
-}
-.unmet {
-  background: #fbe5e3;
-  color: #9c2117;
 }
 .report-panel {
   background: white;
@@ -241,9 +216,6 @@ a11y-bar-chart {
   }
 }
 
-.unmet {
-  color: #881d13;
-}
 h1,
 h2,
 h3,
@@ -304,9 +276,6 @@ dd {
     outline: 2px solid Highlight;
     outline-offset: -4px;
   }
-  .outcome {
-    border: 1px solid CanvasText;
-  }
 }
 .report-content p {
   max-width: 75ch;
@@ -337,10 +306,6 @@ dd {
 .age-panel > p {
   font-weight: 600;
   margin-bottom: 0.5rem;
-}
-.neutral {
-  background: #e6e8ec;
-  color: #3d4551;
 }
 .slippage {
   margin: 1.5rem 0;

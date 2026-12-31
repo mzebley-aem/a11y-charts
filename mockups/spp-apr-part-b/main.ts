@@ -4,8 +4,19 @@ import '@mzebley-aem/target-line-chart/styles.css';
 import '@mzebley-aem/bar-chart/styles.css';
 import '../../docs/src/examples/adapt-report-theme.css';
 import '../shared/frame.css';
-import './report.css';
+import '../shared/report.css';
 import { openShare } from '../shared/frame.js';
+import { badgeChart } from '../shared/badges.js';
+import {
+  categoryConfig,
+  categoryMessages,
+  comparisonMaximum,
+  isRange,
+  percent,
+  showRateComparison,
+  trendConfig,
+  trendMessages,
+} from '../shared/charts.js';
 import type { A11yTargetLineChartElement } from '@mzebley-aem/target-line-chart';
 import type { A11yBarChartElement } from '@mzebley-aem/bar-chart';
 import {
@@ -18,12 +29,9 @@ import {
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 const ages: Age[] = ['3', '4', '5'];
-const percent = (n: number) => `${n.toFixed(2)}%`;
 const count = (n: number) => n.toLocaleString('en-US');
 const lowerFirst = (text: string) =>
   text.replace(/^[A-Z]/, (letter) => letter.toLowerCase());
-const isRange = (t: Target): t is Exclude<Target, number | null> =>
-  t !== null && typeof t !== 'number';
 const targetText = (t: Target) =>
   t === null
     ? 'No target set'
@@ -49,10 +57,12 @@ const outcomeLabel = (m: Measure, actual: number, target: Target) =>
   ({ true: 'Target met', false: 'Target not met', null: 'No target set' })[
     String(met(m, actual, target)) as 'true' | 'false' | 'null'
   ];
-const outcomeClass = (m: Measure, r: Result) =>
-  ({ true: 'met', false: 'unmet', null: 'neutral' })[
-    String(met(m, r.actual, r.target)) as 'true' | 'false' | 'null'
+const outcomeBadge = (m: Measure, actual: number, target: Target) => {
+  const style = { true: 'met', false: 'unmet', null: 'neutral' }[
+    String(met(m, actual, target)) as 'true' | 'false' | 'null'
   ];
+  return `<span class="outcome ${style}">${outcomeLabel(m, actual, target)}</span>`;
+};
 const points = (n: number) => `${Math.abs(n).toFixed(2)} percentage points`;
 function targetDifference({ actual, target }: Result) {
   if (target === null) return 'No target was set for this measure.';
@@ -65,17 +75,6 @@ function targetDifference({ actual, target }: Result) {
   if (actual > target.max)
     return `${points(actual - target.max)} above the target range.`;
   return 'Within the target range.';
-}
-/** 0–100% for most rates; a smaller round maximum when every value is under 10%. */
-function comparisonMaximum({ actual, previous, target }: Result) {
-  const highest = Math.max(
-    actual,
-    previous,
-    isRange(target) ? target.max : (target ?? 0),
-  );
-  return highest >= 10
-    ? 100
-    : [0.5, 1, 2, 5, 10].find((maximum) => maximum > highest)!;
 }
 /** The population with its ages narrowed to one, for example "age 3". */
 const populationFor = (age?: string) =>
@@ -266,7 +265,7 @@ function renderMeasure() {
     <section class="report-panel" aria-labelledby="summary-heading">
       <h3 id="summary-heading">Quick Summary</h3>
       <div class="quick-summary">
-        <div><h4>Comparison to Target</h4><p>In FFY ${year}, <strong>${percent(result.actual)}</strong> of ${people} ${measure.phrase} (${code()})${targetPhrase}. ${changeText}</p></div>
+        <div><h4>Comparison to Target</h4><p class="summary-status">${outcomeBadge(measure, result.actual, goal)}</p><p>In FFY ${year}, <strong>${percent(result.actual)}</strong> of ${people} ${measure.phrase} (${code()})${targetPhrase}. ${changeText}</p></div>
         <div><h4>Comparison to Baseline</h4><p>${baselineText}</p></div>
       </div>
     </section>
@@ -291,7 +290,7 @@ function renderMeasure() {
       <div id="rate-chart"></div>
       <p class="rate-difference"><strong>${targetDifference(result)}</strong></p>
       <dl class="outcomes">
-        <div><dt>Status</dt><dd><span class="outcome ${outcomeClass(measure, result)}">${outcomeLabel(measure, result.actual, goal)}</span></dd></div>
+        <div><dt>Status</dt><dd>${outcomeBadge(measure, result.actual, goal)}</dd></div>
         <div><dt>Slippage</dt><dd><span class="outcome ${result.slippage ? 'unmet' : 'neutral'}">${result.slippage ? 'Slippage' : 'No slippage'}</span></dd></div>
       </dl>
       ${result.slippageExplanation ? `<details class="slippage"><summary>Why did performance slip?</summary><p>${state}’s explanation:</p><blockquote>${result.slippageExplanation}</blockquote></details>` : ''}
@@ -303,7 +302,7 @@ function renderMeasure() {
         <tbody>${past
           .map(
             (row) =>
-              `<tr><th scope="row">${row.x}</th><td>${percent(row.actual!)}</td><td>${targetText(row.target ?? null)}</td><td>${outcomeLabel(measure, row.actual!, row.target ?? null)}</td></tr>`,
+              `<tr><th scope="row">${row.x}</th><td>${percent(row.actual!)}</td><td>${targetText(row.target ?? null)}</td><td>${outcomeBadge(measure, row.actual!, row.target ?? null)}</td></tr>`,
           )
           .join('')}</tbody>
       </table></div>
@@ -327,34 +326,18 @@ function renderTrend(result: Result) {
   });
   chart.chartTitle = `${code().replace(/^(?!Indicator)/, 'Indicator ')}, ${measure.name}: actual vs. target`;
   chart.config = {
-    headingLevel: 4,
-    valuePreset: 'percent',
-    decimalPlaces: 2,
+    ...trendConfig,
     // Very small rates need more decimals to keep axis labels distinct.
-    axisDecimalPlaces: comparisonMaximum(result) <= 0.5 ? 3 : 1,
+    axisDecimalPlaces:
+      comparisonMaximum(result.actual, result.previous, goal) <= 0.5 ? 3 : 1,
     positiveDirection: measure.direction,
-    showSummary: false,
-    showContext: false,
-    showActions: true,
-    showControls: false,
-    showExplanation: true,
-    showGlossary: false,
-    dataView: 'dialog',
-    fillActual: false,
     // Shade the band between the low and high ends of a range.
     fillTarget: isRange(goal),
     // Without a target, every gap in the data is a target that was not set.
     ...(hasTarget ? {} : { describeMissingAs: 'No target set' }),
-    yAxisBaseMin: 0,
-    yAxisBaseMax: 100,
-    xAxisTitle: 'Federal fiscal year',
-    yAxisTitle: 'Percent',
-    autoPerPointMinWidth: false,
-    dynamicMinWidth: false,
-    minWidth: 560,
     ...series(),
   };
-  chart.messages = { dataAction: 'Data', closeData: 'Close' };
+  chart.messages = trendMessages(hasTarget);
   chart.data = result.history;
   if (baseline)
     chart.baseline = {
@@ -376,6 +359,7 @@ function renderTrend(result: Result) {
     updateURL();
   });
   $('#trend-chart').append(chart);
+  badgeChart(chart);
   for (const id of boxes)
     box(id)?.addEventListener('change', () => {
       zoom = box('zoom')!.checked;
@@ -387,74 +371,19 @@ function renderTrend(result: Result) {
       updateSeriesStatus();
     });
 }
-/** The prior year, the target, and the current year on one percentage scale. */
 function renderRates(result: Result, changeText: string) {
   const { year } = setup;
   const { target: goal } = result;
-  const rangeTarget = isRange(goal);
   const success = met(measure, result.actual, goal);
-  const chart = document.createElement('a11y-bar-chart') as A11yBarChartElement;
-  chart.chartTitle = `${code()} · ${measure.name}`;
-  chart.config = {
-    headingLevel: 4,
-    scaleMode: 'largest',
-    scaleMaximum: comparisonMaximum(result),
-    inferTotal: false,
-    showTotal: false,
-    showPercentages: false,
-    showCounts: true,
-    countDecimals: 2,
-    showSummary: false,
-    showActions: true,
-    showExplanation: true,
-    showGlossary: true,
-    showDetails: false,
-    showExport: false,
-    dataView: 'dialog',
-  };
-  chart.data = [
-    {
-      id: 'previous',
-      label: `Previous Year Performance (${year - 1})`,
-      value: result.previous,
-      definition: 'The rate the state reported for the year before.',
-    },
-    // A single target is its own bar; a range is marked on the result's bar.
-    ...(rangeTarget
-      ? []
-      : [
-          {
-            id: 'target',
-            label: `Current Year (${year}) Target`,
-            value: goal as number | null,
-            definition: 'The rate the state aimed to reach this year.',
-          },
-        ]),
-    {
-      id: 'actual',
-      label: `Current Year Performance (${year})`,
-      value: result.actual,
-      definition: `${count(result.count)} divided by ${count(result.total)} ${lowerFirst(populationFor(result.age))}.${rangeTarget ? ' The marked band is the target range.' : ''}`,
-      ...(rangeTarget ? { target: goal } : {}),
-    },
-  ];
-  chart.messages = {
-    showData: 'Data',
-    countHeader: 'Rate',
-    categoryHeader: 'Reporting period',
-    missingValue: 'No target set',
-    targetRange: '{min}–{max}',
-    // The range has no bar of its own, so its label sits under the marked band.
-    targetBelow: `Current Year (${year}) Target Range: {target}`,
-    targetWithin: `Current Year (${year}) Target Range: {target}`,
-    targetAbove: `Current Year (${year}) Target Range: {target}`,
-    targetUnavailable: 'Not shown',
-    scaleShared: 'Bars use a percentage scale from 0% to {maximum}%',
-  };
-  chart.explanation = `<p>The rate was ${percent(result.actual)} in FFY ${year}. ${goal === null ? 'No target was set.' : `The target${rangeTarget ? ' range' : ''} was ${targetText(goal)}. ${direction(measure, result)}. The target was ${success ? 'met' : 'not met'}.`} ${changeText}</p>`;
-  chart.formatValue = ({ value }) => percent(value);
-  $('#rate-chart').classList.toggle('has-target-bar', typeof goal === 'number');
-  $('#rate-chart').append(chart);
+  showRateComparison($('#rate-chart'), {
+    title: `${code()} · ${measure.name}`,
+    year,
+    previous: result.previous,
+    actual: result.actual,
+    target: goal,
+    actualDefinition: `${count(result.count)} divided by ${count(result.total)} ${lowerFirst(populationFor(result.age))}.`,
+    explanation: `The rate was ${percent(result.actual)} in FFY ${year}. ${goal === null ? 'No target was set.' : `The target${isRange(goal) ? ' range' : ''} was ${targetText(goal)}. ${direction(measure, result)}. The target was ${success ? 'met' : 'not met'}.`} ${changeText}`,
+  });
 }
 function render() {
   document.title = `Indicator ${indicator.id}: ${indicator.title} · IDEA Part B SPP/APR · ADAPT`;
@@ -540,22 +469,8 @@ function renderPopulation() {
   const population = $<A11yBarChartElement>('#population-chart');
   population.chartTitle = 'Reported population by category';
   population.total = total;
-  population.config = {
-    headingLevel: 3,
-    scaleMode: 'population-share',
-    inferTotal: false,
-    showTotal: true,
-    showCounts: true,
-    showPercentages: true,
-    percentageDecimals: 2,
-    showSummary: false,
-    showActions: true,
-    showExplanation: true,
-    showGlossary: false,
-    showDetails: false,
-    dataView: 'dialog',
-  };
-  population.messages = { showData: 'Data' };
+  population.config = categoryConfig;
+  population.messages = categoryMessages;
   population.data = categories;
   const listed = categories.reduce((sum, { value }) => sum + value, 0);
   $('#population-note').textContent =
