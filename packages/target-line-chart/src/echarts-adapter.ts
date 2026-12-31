@@ -32,6 +32,16 @@ export class EchartsAdapter {
     this.#chart.resize();
   }
 
+  size(): { height: number; width: number } {
+    return { height: this.#chart.getHeight(), width: this.#chart.getWidth() };
+  }
+
+  /** The legend's live state, which is already current while the chart lays out. */
+  legendSelection(): Record<string, boolean> | undefined {
+    const options = this.#chart.getOption() as { legend?: Array<{ selected?: Record<string, boolean> }> } | undefined;
+    return options?.legend?.[0]?.selected;
+  }
+
   convertXToPixel(value: string): number | undefined {
     const pixel = this.#chart.convertToPixel({ xAxisIndex: 0 }, value);
     return typeof pixel === 'number' && Number.isFinite(pixel) ? pixel : undefined;

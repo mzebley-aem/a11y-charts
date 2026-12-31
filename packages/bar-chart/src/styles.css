@@ -12,8 +12,8 @@ a11y-bar-chart {
   --a11y-bar-chart-negative-pattern-size: var(--a11y-charts-bar-negative-pattern-size, auto);
   --a11y-bar-chart-target-offset: var(--a11y-charts-bar-target-offset, 0.5rem);
   --a11y-bar-chart-pattern-color: var(--a11y-charts-bar-pattern-color, rgb(255 255 255 / 75%));
-  --a11y-bar-chart-pattern-image: var(--a11y-charts-bar-pattern-image, none);
-  --a11y-bar-chart-pattern-size: var(--a11y-charts-bar-pattern-size, auto);
+  --a11y-bar-chart-pattern-image: var(--a11y-charts-bar-pattern-image, initial);
+  --a11y-bar-chart-pattern-size: var(--a11y-charts-bar-pattern-size, initial);
   --a11y-bar-chart-track: var(--a11y-charts-bar-track, #dce2ec);
   --a11y-bar-chart-text: var(--a11y-charts-bar-text, var(--a11y-charts-text, #172b3a));
   --a11y-bar-chart-muted: var(--a11y-charts-bar-muted, var(--a11y-charts-muted, #4b5b68));
@@ -170,7 +170,19 @@ a11y-bar-chart {
 .a11y-bar-chart__target { position: absolute; inset-block: calc(0px - var(--a11y-bar-chart-target-offset)); inset-inline-start: var(--a11y-bar-chart-target-start); width: var(--a11y-bar-chart-target-width); min-width: 0; border: 2px dashed var(--a11y-bar-chart-target-color); box-shadow: 0 0 0 2px var(--a11y-bar-chart-surface), inset 0 0 0 2px var(--a11y-bar-chart-surface); pointer-events: none; }
 .a11y-bar-chart__target--point { inset-inline-start: clamp(2px, var(--a11y-bar-chart-target-start), calc(100% - 2px)); width: 0; border-inline-end: 0; border-block: 0; }
 .a11y-bar-chart__target-text { margin: 0.5rem 0 0; font-size: 0.9rem; }
-.a11y-bar-chart__bar { display: block; height: 100%; width: var(--a11y-bar-chart-ratio, 0%); color: var(--a11y-bar-chart-pattern-color); background-color: var(--a11y-bar-chart-color); background-image: var(--a11y-bar-chart-pattern-image); background-size: var(--a11y-bar-chart-pattern-size); }
+/* Add a fallback without replacing a chart's own theme or outcome textures. */
+:where(html[data-wac-chart-patterns="on"]) a11y-bar-chart {
+  --reader-bar-pattern: repeating-linear-gradient(135deg, transparent 0 6px, currentColor 6px 8px);
+}
+:where(html[data-wac-chart-patterns="on"]) .a11y-bar-chart__bar--positive-color {
+  --reader-bar-pattern: var(--a11y-bar-chart-positive-pattern-image);
+  --reader-bar-size: var(--a11y-bar-chart-positive-pattern-size);
+}
+:where(html[data-wac-chart-patterns="on"]) .a11y-bar-chart__bar--negative-color {
+  --reader-bar-pattern: var(--a11y-bar-chart-negative-pattern-image);
+  --reader-bar-size: var(--a11y-bar-chart-negative-pattern-size);
+}
+.a11y-bar-chart__bar { display: block; height: 100%; width: var(--a11y-bar-chart-ratio, 0%); color: var(--a11y-bar-chart-pattern-color); background-color: var(--a11y-bar-chart-color); background-image: var(--a11y-bar-chart-pattern-image, var(--reader-bar-pattern, none)); background-size: var(--a11y-bar-chart-pattern-size, var(--reader-bar-size, auto)); }
 .a11y-bar-chart__bar--positive-color { background-color: var(--a11y-bar-chart-positive-color); }
 .a11y-bar-chart__bar--negative-color { background-color: var(--a11y-bar-chart-negative-color); }
 .a11y-bar-chart__bar--positive-texture { color: var(--a11y-bar-chart-positive-pattern-color); background-image: var(--a11y-bar-chart-positive-pattern-image); background-size: var(--a11y-bar-chart-positive-pattern-size); }

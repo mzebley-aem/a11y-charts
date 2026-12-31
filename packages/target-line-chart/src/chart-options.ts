@@ -9,6 +9,7 @@ import type {
   A11yTargetLineChartTooltipRenderer,
   A11yTargetLineChartXValue
 } from './model.js';
+import { BASELINE_LABEL_OFFSET, placeBaselineLabel, type LabelBox, type LabelObstacles, type LabelPoint } from './baseline-label.js';
 import { copyTarget, isTargetRange } from './target.js';
 import { ENGLISH_TARGET_LINE_CHART_MESSAGES, formatLineMessage } from './messages.js';
 import { normalizeLineData } from './semantic-model.js';
@@ -37,6 +38,10 @@ export interface ChartOptionContext {
   data: A11yTargetLineChartDatum[];
   formatValue: (value: number | null, series: 'actual' | 'target', x: A11yTargetLineChartXValue) => string;
   formatXValue: (value: A11yTargetLineChartXValue) => string;
+  /** Drawn size of the chart, read on every layout. Without it the baseline label keeps its default place. */
+  getChartSize?: () => { height: number; width: number };
+  /** Current legend selection, which can change without the options being rebuilt. */
+  getLegendSelection?: () => Record<string, boolean> | undefined;
   getVisibleViewport?: () => A11yTargetLineChartVisibleViewport;
   legendSelection?: Record<string, boolean>;
   model: A11yTargetLineChartSemanticModel;
@@ -72,6 +77,51 @@ export function calculateTooltipPosition(
   const y = Math.max(minY, Math.min(point[1] - contentSize[1] / 2, maxY));
 
   return [Math.round(x), Math.round(y)];
+}
+
+type LabelAlign = 'left' | 'center' | 'right';
+
+interface PlotSeries {
+  /** How each value label sits on its point. Centered when absent. */
+  labelAlign?: (index: number) => LabelAlign;
+  labels: string[] | undefined;
+  size: number;
+  values: Array<number | null>;
+}
+
+/** Range labels at either end are drawn inward, so they are not cut off at the chart edge. */
+function rangeLabelAlign(index: number | undefined, count: number): LabelAlign {
+  return index === 0 ? 'left' : index === count - 1 ? 'right' : 'center';
+}
+
+/** Pixel positions of everything the baseline label should stay clear of. */
+function plotObstacles(
+  series: PlotSeries[],
+  toX: (index: number) => number,
+  toY: (value: number) => number,
+  fontSize: number
+): LabelObstacles {
+  const lines: LabelPoint[][] = [];
+  const boxes: LabelBox[] = [];
+  for (const { labelAlign, labels, size, values } of series) {
+    let run: LabelPoint[] = [];
+    values.forEach((value, index) => {
+      if (value === null || !Number.isFinite(value)) { run = []; return; }
+      const point = { x: toX(index), y: toY(value) };
+      if (run.length === 0) lines.push(run);
+      run.push(point);
+      boxes.push({ left: point.x - size / 2, top: point.y - size / 2, width: size, height: size });
+      const text = labels?.[index];
+      if (text) {
+        // Value labels sit 5px above their point; 0.6em is a close average digit width.
+        const width = text.length * fontSize * 0.6;
+        const align = labelAlign?.(index) ?? 'center';
+        const left = point.x - (align === 'left' ? 0 : align === 'right' ? width : width / 2);
+        boxes.push({ left, top: point.y - size / 2 - 5 - fontSize, width, height: fontSize });
+      }
+    });
+  }
+  return { lines, boxes };
 }
 
 type YBounds = { max: number; min: number };
@@ -335,6 +385,7 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
   }
   const bounds = calculateYBounds(config, safeContext.model);
   const series: Array<Record<string, unknown>> = [];
+  const grid = { left: config.showYAxisTitle ? 70 : 42, right: 16, top: 54, bottom: config.showXAxisTitle ? 120 : 90 };
   const labelFormatter = (kind: 'actual' | 'target') => (parameter: { data?: number | null; dataIndex?: number }) => {
     const item = data[parameter.dataIndex ?? -1];
     return item ? kind === 'target'
@@ -371,12 +422,27 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
         borderColor: theme.pointBorderColor,
         borderWidth: theme.pointBorderWidth
       },
+      silent: true,
+      tooltip: { show: false },
+      z: 3
+    });
+    // The label is its own layer above the lines, so it stays readable when no
+    // place along the baseline is clear.
+    series.push({
+      id: 'baseline-label',
+      name: config.baselineSeriesLabel,
+      type: 'scatter',
+      data: [[categories[0], baseline.value]],
+      symbolSize: theme.baselineSymbolSize,
+      itemStyle: { opacity: 0 },
       label: {
         show: true,
+        // Otherwise the label takes the hidden marker's opacity.
+        opacity: 1,
         formatter: `${baseline.xLabel} ${config.baselineSeriesLabel.toLocaleLowerCase()}: ${baseline.formatted}`,
         position: 'right',
         distance: 8,
-        offset: [0, 14],
+        offset: [0, BASELINE_LABEL_OFFSET],
         backgroundColor: 'rgba(255,255,255,0.92)',
         borderRadius: 3,
         padding: [2, 4],
@@ -384,9 +450,54 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
         fontSize: theme.labelFontSize,
         fontWeight: 600
       },
+      labelLayout: ({ labelRect }: { labelRect: { height: number; width: number } }) => {
+        const size = context.getChartSize?.();
+        if (!size) return {};
+        const plot = {
+          left: grid.left, top: grid.top,
+          width: size.width - grid.left - grid.right, height: size.height - grid.top - grid.bottom
+        };
+        if (plot.width <= 0 || plot.height <= 0) return {};
+        const toX = (index: number): number => plot.left + plot.width * (data.length > 1 ? index / (data.length - 1) : 0.5);
+        const toY = (value: number): number => plot.top + plot.height * (bounds.max - value) / (bounds.max - bounds.min);
+        const selection = context.getLegendSelection?.() ?? context.legendSelection;
+        const shown: PlotSeries[] = [];
+        if (selection?.[config.actualSeriesLabel] ?? config.showActualLine) shown.push({
+          labels: config.showActualValues ? safeContext.model.points.map((point) => point.actualFormatted) : undefined,
+          size: theme.actualSymbolSize, values: actual
+        });
+        if (selection?.[config.targetSeriesLabel] ?? config.showTargetLine) {
+          const labels = config.showTargetValues ? safeContext.model.points.map((point) => point.targetFormatted) : undefined;
+          // A range's label sits on its upper bound; a single target's on its point.
+          const isRange = (index: number): boolean => isTargetRange(data[index]?.target);
+          shown.push({ labels: labels?.map((text, index) => isRange(index) ? '' : text), size: theme.targetSymbolSize, values: target });
+          if (hasRanges) shown.push({
+            labelAlign: (index) => rangeLabelAlign(index, data.length),
+            labels: labels?.map((text, index) => isRange(index) ? text : ''),
+            size: theme.targetSymbolSize, values: rangeUpper
+          });
+        }
+        const obstacles = plotObstacles(shown, toX, toY, theme.labelFontSize);
+        if (hasRanges && (selection?.[config.targetSeriesLabel] ?? config.showTargetLine)) {
+          // Each range also draws a whisker between its bounds.
+          data.forEach((item, index) => {
+            if (isTargetRange(item.target)) obstacles.lines.push([
+              { x: toX(index), y: toY(item.target.min) }, { x: toX(index), y: toY(item.target.max) }
+            ]);
+          });
+        }
+        const place = placeBaselineLabel({
+          plot,
+          label: { width: labelRect.width, height: labelRect.height },
+          y: toY(baseline.value),
+          preferredLeft: toX(0) + theme.baselineSymbolSize / 2 + 8,
+          obstacles
+        });
+        return { x: place.left, y: place.top, align: 'left', verticalAlign: 'top' };
+      },
       silent: true,
       tooltip: { show: false },
-      z: 3
+      z: 7
     });
   }
 
@@ -437,7 +548,7 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
       itemStyle: { color: theme.targetColor, borderColor: theme.pointBorderColor, borderWidth: theme.pointBorderWidth },
       label: { show: config.showTargetValues, formatter: labelFormatter('target'), position: 'top', color: theme.targetLabelColor, fontSize: theme.labelFontSize },
       labelLayout: ({ dataIndex }: { dataIndex?: number }) => ({
-        align: dataIndex === 0 ? 'left' : dataIndex === data.length - 1 ? 'right' : 'center', hideOverlap: true
+        align: rangeLabelAlign(dataIndex, data.length), hideOverlap: true
       }), z: 4
     });
   }
@@ -478,7 +589,7 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
     animationEasing: reducedMotion ? 'linear' : 'cubicOut',
     animationEasingUpdate: reducedMotion ? 'linear' : 'cubicInOut',
     aria: { enabled: false },
-    grid: { left: config.showYAxisTitle ? 70 : 42, right: 16, top: 54, bottom: config.showXAxisTitle ? 120 : 90 },
+    grid,
     legend: {
       top: 4,
       // Each series is drawn as several layers (fill, outline, main line) that

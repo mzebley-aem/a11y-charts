@@ -38,3 +38,34 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/publish-packages.mjs
+      - name: Install published versions from GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          echo '{"private":true}' > package.json
+          version="${GITHUB_REF_NAME#v}"
+          for attempt in 1 2 3 4 5; do
+            if npm install --ignore-scripts --no-audit --no-fund --prefer-online \
+              "@mzebley-aem/bar-chart@$version" "@mzebley-aem/target-line-chart@$version" \
+              "@mzebley-aem/segmented-bar-chart@$version" "@mzebley-aem/stage-funnel@$version"; then
+              break
+            fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 10
+          done
+          npm ls --depth=0
+          cp -R node_modules/@mzebley-aem packages
+          for chart in bar-chart target-line-chart segmented-bar-chart stage-funnel; do
+            test -s "packages/$chart/dist/chart.js"
+            test -s "packages/$chart/dist/styles.css"
+          done
+      - name: Save registry builds for integration testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-charts-${{ github.ref_name }}
+          path: |
+            ${{ runner.temp }}/consumer/packages
+            ${{ runner.temp }}/consumer/package-lock.json
+          retention-days: 7

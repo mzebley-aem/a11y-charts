@@ -81,6 +81,19 @@ a11y-segmented-bar-chart [data-index="2"] { background-color: var(--a11y-segment
 a11y-segmented-bar-chart [data-index="3"] { background-color: var(--a11y-segmented-bar-chart-segment-4, #74529e); }
 a11y-segmented-bar-chart [data-index="4"] { background-color: var(--a11y-segmented-bar-chart-segment-5, #b50909); }
 a11y-segmented-bar-chart [data-index="5"] { background-color: var(--a11y-segmented-bar-chart-segment-6, #5c6f14); }
+/* Match the legend to the category index, even for reordered or zero rows. */
+@media (forced-colors: none) {
+  :where(html[data-wac-chart-patterns="on"]) a11y-segmented-bar-chart :is(.a11y-segmented-bar-chart__segment, .a11y-segmented-bar-chart__swatch):not([data-pattern]) {
+    --hatch: var(--pattern-color, rgb(255 255 255 / 85%));
+    background-image: repeating-linear-gradient(135deg, transparent 0 5px, var(--hatch) 5px 7px);
+    &[data-index="1"] { background-image: radial-gradient(var(--hatch) 1.5px, transparent 2px); background-size: 7px 7px; }
+    &[data-index="2"] { background-image: repeating-linear-gradient(0deg, transparent 0 5px, var(--hatch) 5px 7px); }
+    &[data-index="3"] { background-image: repeating-linear-gradient(45deg, transparent 0 5px, var(--hatch) 5px 7px); }
+    &[data-index="4"] { background-image: repeating-linear-gradient(90deg, transparent 0 5px, var(--hatch) 5px 7px); }
+    &[data-index="5"] { background-image: radial-gradient(transparent 2px, var(--hatch) 2px 3px, transparent 3px); background-size: 9px 9px; }
+    &[data-other] { background-image: repeating-linear-gradient(45deg, transparent 0 7px, var(--hatch) 7px 8px), repeating-linear-gradient(135deg, transparent 0 7px, var(--hatch) 7px 8px); }
+  }
+}
 a11y-segmented-bar-chart [data-pattern="diagonal"] { background-image: repeating-linear-gradient(135deg, transparent 0 5px, var(--pattern-color, #fff) 5px 7px); }
 a11y-segmented-bar-chart [data-pattern="dots"] { background-image: radial-gradient(var(--pattern-color, #fff) 1px, transparent 2px); background-size: 7px 7px; }
 a11y-segmented-bar-chart [data-pattern="horizontal"] { background-image: repeating-linear-gradient(0deg, transparent 0 5px, var(--pattern-color, #fff) 5px 7px); }
