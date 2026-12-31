@@ -79,7 +79,20 @@ export function calculateTooltipPosition(
   return [Math.round(x), Math.round(y)];
 }
 
-interface PlotSeries { labels: string[] | undefined; size: number; values: Array<number | null> }
+type LabelAlign = 'left' | 'center' | 'right';
+
+interface PlotSeries {
+  /** How each value label sits on its point. Centered when absent. */
+  labelAlign?: (index: number) => LabelAlign;
+  labels: string[] | undefined;
+  size: number;
+  values: Array<number | null>;
+}
+
+/** Range labels at either end are drawn inward, so they are not cut off at the chart edge. */
+function rangeLabelAlign(index: number | undefined, count: number): LabelAlign {
+  return index === 0 ? 'left' : index === count - 1 ? 'right' : 'center';
+}
 
 /** Pixel positions of everything the baseline label should stay clear of. */
 function plotObstacles(
@@ -90,7 +103,7 @@ function plotObstacles(
 ): LabelObstacles {
   const lines: LabelPoint[][] = [];
   const boxes: LabelBox[] = [];
-  for (const { labels, size, values } of series) {
+  for (const { labelAlign, labels, size, values } of series) {
     let run: LabelPoint[] = [];
     values.forEach((value, index) => {
       if (value === null || !Number.isFinite(value)) { run = []; return; }
@@ -102,7 +115,9 @@ function plotObstacles(
       if (text) {
         // Value labels sit 5px above their point; 0.6em is a close average digit width.
         const width = text.length * fontSize * 0.6;
-        boxes.push({ left: point.x - width / 2, top: point.y - size / 2 - 5 - fontSize, width, height: fontSize });
+        const align = labelAlign?.(index) ?? 'center';
+        const left = point.x - (align === 'left' ? 0 : align === 'right' ? width : width / 2);
+        boxes.push({ left, top: point.y - size / 2 - 5 - fontSize, width, height: fontSize });
       }
     });
   }
@@ -456,7 +471,11 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
           // A range's label sits on its upper bound; a single target's on its point.
           const isRange = (index: number): boolean => isTargetRange(data[index]?.target);
           shown.push({ labels: labels?.map((text, index) => isRange(index) ? '' : text), size: theme.targetSymbolSize, values: target });
-          if (hasRanges) shown.push({ labels: labels?.map((text, index) => isRange(index) ? text : ''), size: theme.targetSymbolSize, values: rangeUpper });
+          if (hasRanges) shown.push({
+            labelAlign: (index) => rangeLabelAlign(index, data.length),
+            labels: labels?.map((text, index) => isRange(index) ? text : ''),
+            size: theme.targetSymbolSize, values: rangeUpper
+          });
         }
         const obstacles = plotObstacles(shown, toX, toY, theme.labelFontSize);
         if (hasRanges && (selection?.[config.targetSeriesLabel] ?? config.showTargetLine)) {
@@ -529,7 +548,7 @@ export function buildChartOptions(context: ChartOptionContext): EChartsCoreOptio
       itemStyle: { color: theme.targetColor, borderColor: theme.pointBorderColor, borderWidth: theme.pointBorderWidth },
       label: { show: config.showTargetValues, formatter: labelFormatter('target'), position: 'top', color: theme.targetLabelColor, fontSize: theme.labelFontSize },
       labelLayout: ({ dataIndex }: { dataIndex?: number }) => ({
-        align: dataIndex === 0 ? 'left' : dataIndex === data.length - 1 ? 'right' : 'center', hideOverlap: true
+        align: rangeLabelAlign(dataIndex, data.length), hideOverlap: true
       }), z: 4
     });
   }

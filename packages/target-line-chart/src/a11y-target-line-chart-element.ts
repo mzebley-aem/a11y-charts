@@ -407,12 +407,20 @@ export class A11yTargetLineChartElement extends HTMLElement {
     if (this.ownerDocument.documentElement.dataset['wacChartPatterns'] !== 'on') return config;
     const theme = resolvedTheme ?? resolveTheme(this.#theme, this);
     // A local selection (including None) wins. Retain existing CSS and JS theme patterns.
+    // Raw fields only show that a pattern was set; its value comes from the validated copy.
+    const pick = (
+      key: 'actualPattern' | 'targetPattern',
+      themeKey: 'actualPatternType' | 'targetPatternType',
+      readerDefault: A11yTargetLineChartPattern
+    ): A11yTargetLineChartPattern => {
+      if (this.#config[key] != null) return config[key];
+      if (this.#theme[themeKey] != null || theme[themeKey] !== 'none') return theme[themeKey];
+      return readerDefault;
+    };
     return {
       ...config,
-      actualPattern: this.#config.actualPattern ?? this.#theme.actualPatternType ??
-        (theme.actualPatternType === 'none' ? 'diagonal' : theme.actualPatternType),
-      targetPattern: this.#config.targetPattern ?? this.#theme.targetPatternType ??
-        (theme.targetPatternType === 'none' ? 'dots' : theme.targetPatternType)
+      actualPattern: pick('actualPattern', 'actualPatternType', 'diagonal'),
+      targetPattern: pick('targetPattern', 'targetPatternType', 'dots')
     };
   }
 

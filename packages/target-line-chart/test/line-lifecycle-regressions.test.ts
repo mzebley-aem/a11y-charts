@@ -150,4 +150,25 @@ describe('target line chart lifecycle regressions', () => {
     await settle();
     expect(chart.querySelector('tbody tr td')?.textContent).toBe('canonical 12.345');
   });
+
+  it.each(['config', 'theme'] as const)('keeps invalid %s patterns normalized when reader patterns are on', async (source) => {
+    try {
+      const chart = document.createElement(A11Y_TARGET_LINE_CHART_TAG_NAME) as A11yTargetLineChartElement;
+      chart.config = {
+        showControls: true,
+        ...(source === 'config' ? { actualPattern: 'invalid' as never, targetPattern: 'horizontal' as const } : {})
+      };
+      if (source === 'theme') chart.theme = { actualPatternType: 'invalid' as never, targetPatternType: 'horizontal' };
+      chart.data = [{ x: '2024', actual: 1, target: 2 }, { x: '2025', actual: 3, target: 4 }];
+      document.body.append(chart);
+      await settle();
+      document.documentElement.dataset['wacChartPatterns'] = 'on';
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      const value = (key: string) => chart.querySelector<HTMLSelectElement>(`select[data-control="${key}"]`)?.value;
+      expect(value('actualPattern')).toBe('none');
+      expect(value('targetPattern')).toBe('horizontal');
+    } finally {
+      document.documentElement.removeAttribute('data-wac-chart-patterns');
+    }
+  });
 });

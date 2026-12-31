@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { labelCollision, placeBaselineLabel, type LabelObstacles } from '../src/baseline-label.js';
 import { buildChartOptions } from '../src/chart-options.js';
 import { resolveConfig, resolveTheme } from '../src/config.js';
-import type { A11yTargetLineChartConfig, A11yTargetLineChartDatum } from '../src/model.js';
+import type { A11yTargetLineChartConfig, A11yTargetLineChartDatum, A11yTargetLineChartTheme } from '../src/model.js';
 import { buildSemanticModel } from '../src/semantic-model.js';
 
 const plot = { left: 40, top: 50, width: 600, height: 200 };
@@ -61,7 +61,8 @@ describe('baseline label layout', () => {
   const layout = (
     chartData: A11yTargetLineChartDatum[],
     config: A11yTargetLineChartConfig = {},
-    live: { selection?: Record<string, boolean>; size?: { height: number; width: number } } = { size: { height: 400, width: 700 } }
+    live: { selection?: Record<string, boolean>; size?: { height: number; width: number } } = { size: { height: 400, width: 700 } },
+    theme: A11yTargetLineChartTheme = {}
   ) => {
     const resolved = resolveConfig(config);
     const shared = { config: resolved, data: chartData, formatValue: (value: number | null) => `${value}%`, formatXValue: String };
@@ -71,7 +72,7 @@ describe('baseline label layout', () => {
       getLegendSelection: () => live.selection,
       model: buildSemanticModel({ ...shared, baseline: { x: 2020, value: 50 }, formatDifference: ({ value }) => `${value}%` }),
       reducedMotion: true,
-      theme: resolveTheme({})
+      theme: resolveTheme(theme)
     });
     const series = (options['series'] as Array<Record<string, unknown>>).find((item) => item['id'] === 'baseline-label')!;
     return (series['labelLayout'] as Layout)({ labelRect: label });
@@ -114,6 +115,33 @@ describe('baseline label layout', () => {
     ];
     const at = (showTargetValues: boolean) => layout(mixed, { showTargetValues }, { size: { height: 400, width: 330 } });
     expect(at(true)).not.toEqual(at(false));
+  });
+
+  it('avoids the first range label, which is drawn rightward from its point', () => {
+    // A wide marker starts the baseline label past where a centered range label
+    // would end, but inside the left-aligned one.
+    const first = [
+      { x: 2020, actual: null, target: { min: 20, max: 40 } },
+      { x: 2021, actual: null, target: null },
+      { x: 2022, actual: null, target: null }
+    ];
+    const at = (showTargetValues: boolean) =>
+      layout(first, { showTargetValues }, { size: { height: 400, width: 700 } }, { baselineSymbolSize: 60 });
+    expect(at(false).y).toBeGreaterThan(baselineY);
+    expect(at(true).y).toBeLessThan(baselineY);
+  });
+
+  it('avoids the last range label, which is drawn leftward from its point', () => {
+    // The baseline label ends short of where a centered range label would start,
+    // but inside the right-aligned one.
+    const last = [
+      { x: 2020, actual: null, target: null },
+      { x: 2021, actual: null, target: null },
+      { x: 2022, actual: null, target: { min: 20, max: 40 } }
+    ];
+    const at = (showTargetValues: boolean) => layout(last, { showTargetValues }, { size: { height: 400, width: 240 } });
+    expect(at(false).y).toBeGreaterThan(baselineY);
+    expect(at(true).y).toBeLessThan(baselineY);
   });
 
   it('keeps its default place when the chart size is unknown', () => {
