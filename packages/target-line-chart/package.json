@@ -1,6 +1,6 @@
 {
   "name": "@mzebley-aem/target-line-chart",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Framework-free, accessible actual-versus-target line chart custom element",
   "license": "MIT",
   "repository": {

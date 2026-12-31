@@ -323,12 +323,29 @@ export class A11yTargetLineChartElement extends HTMLElement {
   get autoPerPointMaxWidth(): boolean { return this.#resolvedConfig().autoPerPointMaxWidth; }
   set autoPerPointMaxWidth(value: boolean) { this.#setConfigField('autoPerPointMaxWidth', value); }
 
+  #preferences?: MutationObserver;
+
   connectedCallback(): void {
+    this.#preferences ??= new MutationObserver(() => {
+      if (!this.isConnected) return;
+      // Keep the navigator, dialogs and focus intact. Do not write reader
+      // defaults back to config or emit a chart-local settings change.
+      const config = this.#displayConfig(this.#resolvedConfig());
+      for (const key of ['actualPattern', 'targetPattern'] as const) {
+        const select = this.#ownedRoot?.querySelector<HTMLSelectElement>(`select[data-control="${key}"]`);
+        if (select) select.value = config[key];
+      }
+      this.#chartUpdate?.();
+    });
+    this.#preferences.observe(this.ownerDocument.documentElement, {
+      attributeFilter: ['data-wac-chart-patterns', 'data-wac-motion']
+    });
     upgradeOwnProperties(this);
     this.#queueRender();
   }
 
   disconnectedCallback(): void {
+    this.#preferences?.disconnect();
     this.#lifecycleGeneration++;
     this.#renderQueued = false;
     if (this.#liveClearTimer) clearTimeout(this.#liveClearTimer);
@@ -384,6 +401,19 @@ export class A11yTargetLineChartElement extends HTMLElement {
     this.append(root);
     this.#ownedRoot = root;
     return root;
+  }
+
+  #displayConfig(config: ResolvedA11yTargetLineChartConfig, resolvedTheme?: ReturnType<typeof resolveTheme>): ResolvedA11yTargetLineChartConfig {
+    if (this.ownerDocument.documentElement.dataset['wacChartPatterns'] !== 'on') return config;
+    const theme = resolvedTheme ?? resolveTheme(this.#theme, this);
+    // A local selection (including None) wins. Retain existing CSS and JS theme patterns.
+    return {
+      ...config,
+      actualPattern: this.#config.actualPattern ?? this.#theme.actualPatternType ??
+        (theme.actualPatternType === 'none' ? 'diagonal' : theme.actualPatternType),
+      targetPattern: this.#config.targetPattern ?? this.#theme.targetPatternType ??
+        (theme.targetPatternType === 'none' ? 'dots' : theme.targetPatternType)
+    };
   }
 
   #resolvedConfig(): ResolvedA11yTargetLineChartConfig {
@@ -659,7 +689,7 @@ export class A11yTargetLineChartElement extends HTMLElement {
       messageError.textContent = this.#t('invalidMessages');
       root.append(messageError);
     }
-    if (config.showControls) root.append(this.#createControls(config));
+    if (config.showControls) root.append(this.#createControls(this.#displayConfig(config)));
 
     const help = document.createElement('p');
     help.className = 'a11y-target-line-chart__visually-hidden';
@@ -1302,7 +1332,7 @@ export class A11yTargetLineChartElement extends HTMLElement {
   }
 
   #changeControl(key: keyof A11yTargetLineChartConfig, value: A11yTargetLineChartConfig[keyof A11yTargetLineChartConfig], label: string, source: HTMLElement): void {
-    const previous = this.#resolvedConfig()[key];
+    const previous = this.#displayConfig(this.#resolvedConfig())[key];
     this.#config = { ...this.#config, [key]: value };
     const resolved = this.#resolvedConfig();
     if (key === 'showActualLine' || key === 'showTargetLine') {
@@ -1554,7 +1584,8 @@ export class A11yTargetLineChartElement extends HTMLElement {
   }
 
   #reducedMotion(config: ResolvedA11yTargetLineChartConfig): boolean {
-    return config.reducedMotion === 'always' || (config.reducedMotion === 'auto' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true);
+    return this.ownerDocument.documentElement.dataset['wacMotion'] === 'reduced' ||
+      config.reducedMotion === 'always' || (config.reducedMotion === 'auto' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true);
   }
 
   #mountChart(
@@ -1589,7 +1620,8 @@ export class A11yTargetLineChartElement extends HTMLElement {
     updateTooltipWidth();
     if (!this.#chartAdapter) this.#chartAdapter = new EchartsAdapter(container);
     this.#chartUpdate = (): void => {
-      const currentConfig = this.#resolvedConfig();
+      const theme = resolveTheme(this.#theme, this);
+      const currentConfig = this.#displayConfig(this.#resolvedConfig(), theme);
       this.#chartAdapter?.update(buildChartOptions({
         ...(this.#buildTooltipAriaLabel ? { buildTooltipAriaLabel: this.#buildTooltipAriaLabel } : {}),
         ...(this.#buildTooltipHtml ? { buildTooltipHtml: this.#buildTooltipHtml } : {}),
@@ -1604,7 +1636,7 @@ export class A11yTargetLineChartElement extends HTMLElement {
         reducedMotion: this.#reducedMotion(currentConfig),
         ...(this.#renderTooltip ? { renderTooltip: this.#renderTooltip } : {}),
         ...(this.subtitle ? { subtitle: this.subtitle } : {}),
-        theme: resolveTheme(this.#theme, this)
+        theme
       }));
     };
     this.#chartUpdate();

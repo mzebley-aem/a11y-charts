@@ -180,3 +180,60 @@ for (const [kind, fixture] of Object.entries(resetFixtures)) {
     expect(gaps.left).toBeGreaterThan(8);
   });
 }
+
+for (const kind of ['bar', 'segmented', 'funnel'] as const) {
+  test(`${kind} responds to reader patterns without replacing chart data or text`, async ({ page }) => {
+    const fixture = resetFixtures[kind];
+    await page.goto('/' + kind);
+    await page.waitForFunction(tag => customElements.get(tag), fixture.tag);
+    await page.evaluate(({ tag, properties }) => {
+      Object.assign(document.querySelector(tag)!, properties);
+    }, fixture);
+    const chart = page.locator(fixture.tag);
+    const fills = chart.locator({
+      bar: '.a11y-bar-chart__bar',
+      segmented: '.a11y-segmented-bar-chart__segment, .a11y-segmented-bar-chart__swatch',
+      funnel: '.a11y-stage-funnel__fill'
+    }[kind]);
+    await expect(fills.first()).toBeVisible();
+    const text = await chart.textContent();
+    const images = () => fills.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundImage));
+    const before = await images();
+    await page.evaluate(() => document.documentElement.dataset.wacChartPatterns = 'on');
+    const after = await images();
+    expect(after.every(image => image.includes('gradient'))).toBe(true);
+    if (kind === 'segmented') {
+      expect(after[0]).not.toBe(after[1]);
+      expect(after.slice(2)).toEqual(after.slice(0, 2));
+    }
+    expect(await chart.textContent()).toBe(text);
+    await page.evaluate(() => document.documentElement.removeAttribute('data-wac-chart-patterns'));
+    expect(await images()).toEqual(before);
+  });
+}
+
+test('line reader defaults update the canvas and controls, preserving local choices and focus', async ({ page }) => {
+  await page.goto('/line');
+  await page.evaluate(() => document.documentElement.dataset.wacMotion = 'reduced');
+  await populate(page, ['line']);
+  const line = page.locator('a11y-target-line-chart');
+  const canvas = line.locator('canvas').first();
+  await expect(canvas).toBeVisible();
+  const actual = line.locator('select[data-control="actualPattern"]');
+  const target = line.locator('select[data-control="targetPattern"]');
+  const nav = line.locator('.a11y-target-line-chart__navigator');
+  await nav.focus();
+  const before = await canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  await page.evaluate(() => document.documentElement.dataset.wacChartPatterns = 'on');
+  await expect(actual).toHaveValue('diagonal');
+  await expect(target).toHaveValue('dots');
+  await expect(nav).toBeFocused();
+  await expect.poll(() => canvas.evaluate((el, value) => (el as HTMLCanvasElement).toDataURL() !== value, before)).toBe(true);
+  await actual.evaluate(el => {
+    (el as HTMLSelectElement).value = 'horizontal';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.evaluate(() => document.documentElement.removeAttribute('data-wac-chart-patterns'));
+  await expect(actual).toHaveValue('horizontal');
+  await expect(target).toHaveValue('none');
+});

@@ -183,6 +183,11 @@ a11y-stage-funnel .a11y-stage-funnel__data-tools { display: flex; flex-wrap: wra
 @media (max-width: 36rem) {
   a11y-stage-funnel dialog { padding: .75rem; }
 }
+@media (forced-colors: none) {
+  :where(html[data-wac-chart-patterns="on"]) a11y-stage-funnel .a11y-stage-funnel__fill {
+    background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--a11y-stage-funnel-pattern-color, rgb(255 255 255 / 75%)) 6px 8px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   a11y-stage-funnel *, a11y-stage-funnel *::after { transition: none !important; animation: none !important; }
 }

@@ -384,3 +384,27 @@ does not represent an additional reported meeting outcome.
 ## License
 
 MIT, copyright (c) 2026 Weiss Center. See [LICENSE](./LICENSE). The target line chart bundles ECharts, ZRender, and tslib; their licenses ship in its `dist/` folder.
+
+## Document-wide reader preferences
+
+Charts work independently of the Weiss Accessibility Center. Its optional
+Charts preference sets `data-wac-chart-patterns="on"` on the document element.
+A host can also set or remove that attribute directly. Load each package's
+updated stylesheet and script. Removing the attribute restores chart defaults.
+
+- Bar charts add hatching, with dots for positive and stripes for negative
+  color-coded targets. Existing theme images and explicit textures take priority.
+- Segmented charts match each segment to its legend swatch using the same
+  six repeating category indices. A grouped Other category gets crosshatching.
+  Set a segment's pattern explicitly, including `none`, to override the fallback.
+- Stage funnels use one consistent hatch for the sequence. Customize its ink
+  with `--a11y-stage-funnel-pattern-color`.
+- Target-line charts add diagonals for actuals and dots for targets where
+  fills are enabled. Per-chart selections and configured patterns win.
+  Global changes update the controls and canvas without writing to chart
+  config or emitting local settings events. `data-wac-motion="reduced"`
+  disables ECharts animation and smooth navigation while active.
+
+Continue to label values and outcomes. Test custom fill and pattern colors
+together, especially on pale surfaces. Forced-colors mode retains its
+own rendering rules. No chart stores reader preferences independently.

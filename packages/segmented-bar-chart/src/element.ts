@@ -484,7 +484,7 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
       const theme = display.kind === 'other' ? this.#theme.other : this.#theme.segments?.[display.row.id];
       if (theme?.color && CSS.supports('color', theme.color))
         segment.style.backgroundColor = theme.color;
-      if (theme?.pattern && theme.pattern !== 'none')
+      if (theme?.pattern)
         segment.dataset.pattern = theme.pattern;
       if (theme?.patternColor && CSS.supports('color', theme.patternColor))
         segment.style.setProperty('--pattern-color', theme.patternColor);
@@ -516,7 +516,7 @@ export class A11ySegmentedBarChartElement extends HTMLElement {
       const theme = display.kind === 'other' ? this.#theme.other : this.#theme.segments?.[display.row.id];
       if (theme?.color && CSS.supports('color', theme.color))
         swatch.style.backgroundColor = theme.color;
-      if (theme?.pattern && theme.pattern !== 'none')
+      if (theme?.pattern)
         swatch.dataset.pattern = theme.pattern;
       if (theme?.patternColor && CSS.supports('color', theme.patternColor))
         swatch.style.setProperty('--pattern-color', theme.patternColor);
